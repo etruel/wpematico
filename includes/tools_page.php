@@ -598,7 +598,7 @@ if (!class_exists('WPeMatico_Tools')) :
 					// other pages, so whenever the typed text is not what the server
 					// already searched for, the hint offers the global search.
 					function filter() {
-						var needle = $.trim($box.val()).toLowerCase(),
+						var needle = String($box.val()).trim().toLowerCase(),
 							shown  = 0;
 
 						$rows.each(function () {

@@ -43,7 +43,7 @@ msgid ""
 msgstr ""
 "Una extensión más nueva que el plugin principal desactiva sus propias "
 "características y dice qué versión de WPeMatico necesita, en vez de "
-"funcionar con un núcleo que no la soporta."
+"funcionar con un núcleo con el que no es compatible."
 
 #: includes/addons_help.php:105
 msgid "No update showing when you expect one."
@@ -169,7 +169,7 @@ msgstr ""
 
 #: includes/addons_help.php:48 includes/campaigns_list_help.php:91
 msgid "Bulk actions."
-msgstr "Acciones masivas."
+msgstr "Acciones en lote."
 
 #: includes/addons_help.php:49
 msgid ""
@@ -221,8 +221,8 @@ msgid ""
 "WordPress emails the site administrator after it installs an update, and "
 "when one fails."
 msgstr ""
-"WordPress envía un correo al administrador del sitio cuando instala una "
-"actualización y cuando alguna falla."
+"WordPress envía un correo electrónico al administrador del sitio cuando "
+"instala una actualización y cuando alguna falla."
 
 #: includes/addons_help.php:61
 msgid "WPeMatico updates first, always."
@@ -287,9 +287,9 @@ msgid ""
 "Some hosts manage updates themselves, and a site under version control, or "
 "one with automatic updates disabled by a constant, does not run them either."
 msgstr ""
-"Algunos hostings gestionan ellos mismos las actualizaciones, y un sitio bajo "
-"control de versiones, o con las actualizaciones automáticas desactivadas por "
-"una constante, tampoco las ejecuta."
+"Algunos alojamientos gestionan ellos mismos las actualizaciones, y un sitio "
+"bajo control de versiones, o con las actualizaciones automáticas "
+"desactivadas por una constante, tampoco las ejecuta."
 
 #: includes/addons_help.php:74
 msgid ""
@@ -346,7 +346,7 @@ msgid ""
 "pasted."
 msgstr ""
 "Caducada: renuévala, y el botón te lleva al pago con tu clave y el producto "
-"ya rellenados. Clave no aceptada: revisa la clave que pegaste."
+"ya rellenados. Clave no aceptada: comprueba la clave que pegaste."
 
 #: includes/addons_help.php:89
 msgid "A license that expires stops the automatic updates too."
@@ -387,8 +387,8 @@ msgid ""
 "so a bulk update does not attempt what it cannot install."
 msgstr ""
 "En Escritorio &rsaquo; Actualizaciones no se puede seleccionar una extensión "
-"que está esperando, para que una actualización en lote no intente lo que no "
-"puede instalar."
+"que está esperando, para que una actualización por lotes no intente lo que "
+"no puede instalar."
 
 #: includes/addons_page.php:1016
 msgid "Go to %s WebPage"
@@ -460,7 +460,7 @@ msgstr "Ver plugins"
 
 #: includes/addons_page.php:584
 msgid "See plugins in membership at etruel's store"
-msgstr "Ver plugins en la tienda de etruel"
+msgstr "Ver los plugins de la membresía en la tienda de etruel"
 
 #: includes/addons_page.php:587
 msgid "Purchase"
@@ -610,7 +610,7 @@ msgstr "Enlazar cada entrada al artículo en el sitio de la publicación"
 
 #: includes/campaign-types/googlo_news.php:399
 msgid "Skip the item when its article is not found"
-msgstr "Saltar el elemento cuando no se encuentra su artículo"
+msgstr "Omitir el elemento cuando no se encuentra su artículo"
 
 #: includes/campaign-types/googlo_news.php:402
 msgid ""
@@ -771,8 +771,8 @@ msgid ""
 "Status</a>, if everything is ok try again."
 msgstr ""
 "Se produjo un error. Puede que el servidor web no cumpla todos los "
-"requisitos de WPeMatico: revisa el <a href=\"%s\">estado del sistema</a> y, "
-"si todo está bien, inténtalo de nuevo."
+"requisitos de WPeMatico: comprueba el <a href=\"%s\">estado del sistema</a> "
+"y, si todo está bien, inténtalo de nuevo."
 
 #: includes/campaign_edit.php:135
 msgid "Wizard"
@@ -849,7 +849,7 @@ msgstr "Recarga la página en el navegador e inténtalo de nuevo."
 #: includes/wpematico_functions.php:3208 includes/wpematico_functions.php:3387
 #: includes/xml-importer.php:361 includes/settings/page.php:1277
 msgid "You are not allowed to do this."
-msgstr "No tienes permiso para hacer esto."
+msgstr "No tienes permisos para hacer esto."
 
 #: includes/campaign_edit.php:205
 msgid ""
@@ -877,7 +877,7 @@ msgstr "No se pudo analizar el feed %1$s. (SimplePie dijo: %2$s)"
 
 #: includes/campaign_edit.php:517
 msgid "Feed %s could not be parsed: its address has a space in it."
-msgstr "El feed %s no se pudo interpretar: su dirección tiene un espacio."
+msgstr "El feed %s no se pudo analizar: su dirección tiene un espacio."
 
 #: includes/campaign_edit_functions.php:1010 includes/campaign_help.php:119
 msgid "Activate scheduling"
@@ -885,7 +885,7 @@ msgstr "Activar el cronograma"
 
 #: includes/campaign_edit_functions.php:1014
 msgid "Working as %s job schedule:"
-msgstr "De trabajo como: %s programación del trabajo:"
+msgstr "Programación de trabajo como %s:"
 
 #: includes/campaign_edit_functions.php:1016
 msgid "Next runtime:"
@@ -893,7 +893,7 @@ msgstr "Siguiente ejecución:"
 
 #: includes/campaign_edit_functions.php:1021 includes/campaign_help.php:124
 msgid "Preset schedules"
-msgstr "Programaciones predefinidas"
+msgstr "Preajustes de programación"
 
 #: includes/campaign_edit_functions.php:1025
 msgid "Pick one to fill in the fields below."
@@ -1042,12 +1042,12 @@ msgstr "- Crear nuevos foros -"
 
 #: includes/campaign_edit_functions.php:129
 msgid "Break fetching and restore campaign"
-msgstr "Romper la búsqueda y restaurar la campaña"
+msgstr "Interrumpir la búsqueda y restaurar la campaña"
 
 #: includes/campaign_edit_functions.php:1290
 #: includes/campaign_edit_functions.php:1291
 msgid "Topic"
-msgstr "Tópico"
+msgstr "Tema"
 
 #: includes/campaign_edit_functions.php:1304
 msgid "- Create new topics -"
@@ -1111,7 +1111,7 @@ msgstr "Estado"
 #: includes/campaigns_list.php:1380
 #: includes/migration/views/migration-box.php:421
 msgid "Post type"
-msgstr "Tipo de entrada"
+msgstr "Tipo de contenido"
 
 #: includes/campaign_edit_functions.php:1504
 msgid "CAMPAIGN WIZARD"
@@ -1195,7 +1195,7 @@ msgstr "Tipo de campaña"
 
 #: includes/campaign_edit_functions.php:25
 msgid "Campaign Posts Format"
-msgstr "Campaña guardada"
+msgstr "Formato de entrada de la campaña"
 
 #: includes/campaign_edit_functions.php:26
 msgid "Campaign Categories"
@@ -1243,7 +1243,7 @@ msgstr "Reenlazar a:"
 
 #: includes/campaign_edit_functions.php:33
 msgid "bbPress Forums Options"
-msgstr "Opciones de foros de bbPress"
+msgstr "Opciones para Foros bbPress"
 
 #: includes/campaign_edit_functions.php:346
 #: includes/campaign_edit_functions.php:417
@@ -1325,11 +1325,11 @@ msgstr "Opciones de palabra a categoría"
 
 #: includes/campaign_edit_functions.php:482
 msgid "Click to Show/Hide the examples"
-msgstr "Pulsa para mostrar u ocultar los ejemplos"
+msgstr "Haz clic para mostrar u ocultar los ejemplos"
 
 #: includes/campaign_edit_functions.php:483
 msgid "Click here to see more info of the template feature."
-msgstr "Pulsa aquí para saber más sobre las plantillas."
+msgstr "Haz clic aquí para saber más sobre las plantillas."
 
 #: includes/campaign_edit_functions.php:487 includes/campaign_help.php:275
 msgid "Supported tags"
@@ -1340,7 +1340,7 @@ msgid ""
 "A tag is a piece of text that gets replaced dynamically when the post is "
 "created. Currently, these tags are supported:"
 msgstr ""
-"Una etiqueta es una porción de texto que será reemplazado dinamicamente "
+"Una etiqueta es una porción de texto que será reemplazada dinámicamente "
 "cuando la entrada sea creada. Actualmente, estas etiquetas están permitidas:"
 
 #: includes/campaign_edit_functions.php:49
@@ -1463,7 +1463,7 @@ msgid ""
 "does the same for media files:"
 msgstr ""
 "Para mostrar los vídeos o audios de la entrada como un reproductor, el "
-"shortcode playlist hace lo mismo con los archivos multimedia:"
+"shortcode playlist hace lo mismo con los archivos de medios:"
 
 #: includes/campaign_edit_functions.php:518 includes/campaign_help.php:305
 msgid "Read more at"
@@ -1507,7 +1507,7 @@ msgstr "Leer el atributo srcset de la etiqueta <img>"
 #: includes/campaign_edit_functions.php:583 includes/campaign_help.php:154
 #: includes/settings/help.php:53 includes/settings/page.php:221
 msgid "Set the first image as featured"
-msgstr "Usar la primera imagen como destacada"
+msgstr "Establecer la primera imagen como destacada"
 
 #: includes/campaign_edit_functions.php:585 includes/campaign_help.php:164
 msgid "Choose which image is the featured one"
@@ -1540,7 +1540,7 @@ msgstr "Imagen destacada desde la URL"
 #: includes/campaign_edit_functions.php:609 includes/campaign_help.php:158
 #: includes/settings/help.php:58 includes/settings/page.php:273
 msgid "Use Featured Image from URL"
-msgstr "Usar Featured Image from URL"
+msgstr "Usar imagen destacada desde la URL"
 
 #: includes/campaign_edit_functions.php:615
 msgid "%s has to be installed and activated for this to work."
@@ -1549,7 +1549,7 @@ msgstr "%s tiene que estar instalado y activo para que esto funcione."
 #: includes/campaign_edit_functions.php:615 includes/campaign_help.php:160
 #: includes/settings/help.php:60 includes/module/actions.php:569
 msgid "Featured Image from URL"
-msgstr "Imagen destacada del URL"
+msgstr "Imagen destacada de la URL"
 
 #: includes/campaign_edit_functions.php:621
 msgid "Use the video link as featured when available"
@@ -1569,7 +1569,7 @@ msgstr "Extensión Professional"
 
 #: includes/campaign_edit_functions.php:640
 msgid "Strip query variables."
-msgstr "Quitar las variables de la URL."
+msgstr "Quitar las variables de consulta."
 
 #: includes/campaign_edit_functions.php:641
 msgid "Determine image extension."
@@ -1597,7 +1597,7 @@ msgstr "Una imagen destacada por defecto cuando el contenido no trae ninguna."
 
 #: includes/campaign_edit_functions.php:647
 msgid "Keep or skip images by their dimensions."
-msgstr "Aceptar o descartar imágenes según sus dimensiones."
+msgstr "Conserva u omite imágenes según sus dimensiones."
 
 #: includes/campaign_edit_functions.php:648
 msgid "and more..."
@@ -1616,12 +1616,12 @@ msgstr "Adjuntar los audios a las entradas"
 #: includes/campaign_edit_functions.php:688 includes/campaign_help.php:198
 #: includes/settings/help.php:100 includes/settings/page.php:380
 msgid "Remove link to source audios"
-msgstr "Eliminar el enlace de origen a las audios"
+msgstr "Eliminar el enlace de origen a los audios"
 
 #: includes/campaign_edit_functions.php:70 includes/tools_page.php:495
 #: includes/tools_page.php:664
 msgid "Feed URL"
-msgstr "URL para el canal"
+msgstr "URL del feed"
 
 #: includes/campaign_edit_functions.php:727 includes/campaign_help.php:211
 #: includes/settings/help.php:118 includes/settings/page.php:299
@@ -1636,7 +1636,7 @@ msgstr "Adjuntar los vídeos a las entradas"
 #: includes/campaign_edit_functions.php:734 includes/campaign_help.php:220
 #: includes/settings/help.php:129 includes/settings/page.php:316
 msgid "Remove link to source videos"
-msgstr "Eliminar el enlace de origen a las videos"
+msgstr "Eliminar el enlace de origen a los vídeos"
 
 #: includes/campaign_edit_functions.php:775 includes/campaign_help.php:237
 #: includes/settings/help.php:206 includes/settings/page.php:498
@@ -1719,7 +1719,7 @@ msgstr "Quitar los enlaces del contenido"
 #: includes/campaign_edit_functions.php:884
 #: includes/campaign_edit_functions.php:886
 msgid "Strip "
-msgstr "Tira "
+msgstr "Quitar "
 
 #: includes/campaign_edit_functions.php:888
 msgid "With none selected, all of them apply."
@@ -1750,7 +1750,7 @@ msgstr "No seguir las redirecciones para obtener el enlace"
 #: includes/campaign_edit_functions.php:92 includes/class-tour-helper.php:193
 #: includes/feed_viewer_help.php:30 includes/tools_tabs.php:65
 msgid "Feed Viewer"
-msgstr "Visor de feed"
+msgstr "Visor de feeds"
 
 #: includes/campaign_edit_functions.php:92 includes/tools_page.php:544
 #: includes/tools_page.php:546
@@ -1779,7 +1779,7 @@ msgstr "Campaña ejecutada en %s seg."
 
 #: includes/campaign_fetch.php:1131
 msgid "WPeMatico Log "
-msgstr "Informe WPeMatico "
+msgstr "Informe WPeMatico"
 
 #: includes/campaign_fetch.php:1134
 msgid "Campaign Name:"
@@ -1832,7 +1832,7 @@ msgstr "Procesando feed %s."
 
 #: includes/campaign_fetch.php:276
 msgid "Jumping duplicated post. Continuing."
-msgstr "Saltando entrada duplicada. Continuando."
+msgstr "Omitiendo entrada duplicada. Continuando."
 
 #: includes/campaign_fetch.php:279
 msgid "Filtering duplicated posts."
@@ -1924,7 +1924,7 @@ msgstr "Etiquetas añadidas: "
 
 #: includes/campaign_fetch.php:916
 msgid "Post format added: "
-msgstr "Formato de entrada añadidos: "
+msgstr "Formato de entrada añadido: "
 
 #: includes/campaign_fetch.php:937
 msgid "Skip Featured Image."
@@ -1953,7 +1953,7 @@ msgstr "Limpiando enlaces del contenido."
 
 #: includes/campaign_fetch_functions.php:1093
 msgid "Parsing Youtube video and feed item contents."
-msgstr "Análisis de videos de Youtube y contenido de elementos de feed."
+msgstr "Análisis de vídeos de Youtube y contenido de elementos de feed."
 
 #: includes/campaign_fetch_functions.php:1205
 msgid "Looking for audios in content."
@@ -1970,7 +1970,7 @@ msgstr "Subida de archivos ha fallado:"
 
 #: includes/campaign_fetch_functions.php:1274
 msgid "Using remotely linked audios in content. No changes."
-msgstr "Uso de audios vinculados de forma remota en el contenido. Sin cambios."
+msgstr "Uso de audios enlazados de forma remota en el contenido. Sin cambios."
 
 #: includes/campaign_fetch_functions.php:129
 msgid "Can't find the featured image to add to the content."
@@ -1978,19 +1978,19 @@ msgstr "No se puede encontrar la imagen destacada para añadir al contenido."
 
 #: includes/campaign_fetch_functions.php:1360
 msgid "Looking for videos in content."
-msgstr "Buscando videos en el contenido."
+msgstr "Buscando vídeos en el contenido."
 
 #: includes/campaign_fetch_functions.php:1430
 msgid "Using remotely linked videos in content. No changes."
-msgstr "Uso de videos vinculados de forma remota en el contenido. Sin cambios."
+msgstr "Uso de vídeos enlazados de forma remota en el contenido. Sin cambios."
 
 #: includes/campaign_fetch_functions.php:1463
 msgid "Skipping standard videos..."
-msgstr "Omitiendo videos estándar..."
+msgstr "Omitiendo vídeos estándar..."
 
 #: includes/campaign_fetch_functions.php:1469
 msgid "Skipping Youtube Short..."
-msgstr "Omitiendo videos cortos de Youtube..."
+msgstr "Omitiendo vídeos cortos de Youtube..."
 
 #: includes/campaign_fetch_functions.php:246
 msgid "Processing Words to Category %s"
@@ -2126,7 +2126,7 @@ msgstr "Añadiendo meta de entrada de imagen destacada: "
 
 #: includes/campaign_help.php:101
 msgid "Use [embed]"
-msgstr "Usar [incrustar]"
+msgstr "Usar [embed]"
 
 #: includes/campaign_help.php:102
 msgid ""
@@ -2142,7 +2142,7 @@ msgid ""
 "size you set."
 msgstr ""
 "WordPress ajusta entonces el reproductor al ancho que le da tu tema, hasta "
-"el tamaño que definas."
+"el tamaño que establezcas."
 
 #: includes/campaign_help.php:106
 msgid "Video size"
@@ -2179,8 +2179,8 @@ msgid ""
 "The campaign runs on its own, at the times you set below. WP-cron fires "
 "within about 5 minutes of the hour; an external cron is exact."
 msgstr ""
-"La campaña se ejecuta sola, en los horarios que definas abajo. El WP-cron se "
-"dispara con unos 5 minutos de margen; un cron externo es exacto."
+"La campaña se ejecuta sola, en los horarios que establezcas abajo. El WP-"
+"cron se dispara con unos 5 minutos de margen; un cron externo es exacto."
 
 #: includes/campaign_help.php:121
 msgid "You can see some examples here:"
@@ -2195,8 +2195,8 @@ msgid ""
 "Pick one and the fields on the right are filled in for you, ready to edit. "
 "The preset itself is not saved."
 msgstr ""
-"Elige una y los campos de la derecha se completan, listos para editar. La "
-"predefinición en sí no se guarda."
+"Elige uno y los campos de la derecha se completan, listos para editar. El "
+"preajuste en sí no se guarda."
 
 #: includes/campaign_help.php:130
 msgid "Image options for this campaign"
@@ -2251,7 +2251,7 @@ msgid ""
 "featured image."
 msgstr ""
 "La primera imagen que aparece en el contenido se descarga, se adjunta y se "
-"marca como destacada."
+"establece como destacada."
 
 #: includes/campaign_help.php:159 includes/settings/help.php:59
 msgid ""
@@ -2752,7 +2752,7 @@ msgid ""
 "went wrong, or leave the field empty for no email at all."
 msgstr ""
 "Te envía lo que pasó en cada ejecución. Puedes pedirlo solo cuando algo "
-"salió mal, o dejar el campo vacío para no recibir ningún correo."
+"salió mal, o dejar el campo vacío para no recibir ningún correo electrónico."
 
 #: includes/campaign_help.php:40
 msgid ""
@@ -3049,7 +3049,7 @@ msgstr "Detener campañas"
 #: includes/campaigns_list.php:1433 includes/wpematico_functions.php:91
 #: includes/module/dashboard.php:66
 msgid "Yes"
-msgstr "Si"
+msgstr "Sí"
 
 #: includes/campaigns_list.php:1434 includes/debug_page.php:2375
 #: includes/wpematico_functions.php:91 includes/module/dashboard.php:65
@@ -3144,7 +3144,7 @@ msgstr "Hash borrado en la campaña"
 
 #: includes/campaigns_list.php:617
 msgid "Campaign cleared"
-msgstr "Campaña despejada"
+msgstr "Campaña vaciada"
 
 #: includes/campaigns_list.php:633 includes/campaigns_list.php:636
 msgid "Campaign updated."
@@ -3188,7 +3188,7 @@ msgstr "M j, Y @ G:i"
 
 #: includes/campaigns_list.php:648
 msgid "Campaign draft updated. "
-msgstr "Borrador de campaña actuañizado. "
+msgstr "Borrador de campaña actualizado. "
 
 #: includes/campaigns_list.php:702
 msgid "Edit this item"
@@ -3258,7 +3258,7 @@ msgstr "Ver registro"
 
 #: includes/campaigns_list.php:761
 msgid "Clear fetching and restore campaign"
-msgstr "Vaciar analisis y restaurar campaña"
+msgstr "Vaciar la búsqueda y restaurar la campaña"
 
 #: includes/campaigns_list.php:761
 msgid "Clear campaign"
@@ -3379,7 +3379,7 @@ msgstr "Cambia los campos principales sin abrir el editor de la campaña."
 
 #: includes/campaigns_list_help.php:53
 msgid "Send the campaign to the trash."
-msgstr "Envía la campaña a la basura."
+msgstr "Envía la campaña a la papelera."
 
 #: includes/campaigns_list_help.php:55
 msgid ""
@@ -3392,7 +3392,7 @@ msgstr ""
 #: includes/campaigns_list_help.php:57
 msgid "Clears the log, the last run data and the post count of the campaign."
 msgstr ""
-"Borra el registro, los datos de la última ejecución y el contador de "
+"Vacía el registro, los datos de la última ejecución y el contador de "
 "entradas de la campaña."
 
 #: includes/campaigns_list_help.php:59
@@ -3429,7 +3429,8 @@ msgstr "Ejecuta varias campañas a la vez."
 #: includes/campaigns_list_help.php:77
 msgid "Tick the checkbox in the first column of each campaign you want to run."
 msgstr ""
-"Marca la casilla de la primera columna en cada campaña que quieras ejecutar."
+"Marca la casilla de verificación de la primera columna en cada campaña que "
+"quieras ejecutar."
 
 #: includes/campaigns_list_help.php:79
 msgid "The orange button starts the run, which can take a long time."
@@ -3446,7 +3447,7 @@ msgstr ""
 #: includes/campaigns_list_help.php:95
 msgid "Bulk Edit changes the main fields of every campaign you select at once."
 msgstr ""
-"La edición en lote cambia los campos principales de todas las campañas que "
+"La edición por lotes cambia los campos principales de todas las campañas que "
 "selecciones a la vez."
 
 #: includes/campaigns_list_help.php:97
@@ -3511,8 +3512,8 @@ msgid ""
 "General, Advanced and Backend Tools hold WPeMatico's settings. Each "
 "extension adds its own tab below them."
 msgstr ""
-"General, Avanzado y Herramientas del panel guardan los ajustes de WPeMatico. "
-"Cada extensión suma su propia pestaña debajo."
+"General, Avanzado y Herramientas de administración guardan los ajustes de "
+"WPeMatico. Cada extensión suma su propia pestaña debajo."
 
 #: includes/class-tour-helper.php:141
 msgid "Boxes"
@@ -3564,7 +3565,7 @@ msgstr ""
 
 #: includes/class-tour-helper.php:177
 msgid "Your admin screens"
-msgstr "Tus pantallas del panel"
+msgstr "Tus pantallas de administración"
 
 #: includes/class-tour-helper.php:178
 msgid ""
@@ -3636,8 +3637,8 @@ msgstr ""
 msgid ""
 "Every WPeMatico add-on, installed or not. The free ones install from here."
 msgstr ""
-"Todos los add-ons de WPeMatico, instalados o no. Los gratuitos se instalan "
-"desde aquí."
+"Todas las extensiones de WPeMatico, instaladas o no. Las gratuitas se "
+"instalan desde aquí."
 
 #: includes/class-tour-helper.php:231
 msgid "Activate and license"
@@ -3954,7 +3955,7 @@ msgid ""
 "or local. Set with WP_ENVIRONMENT_TYPE."
 msgstr ""
 "Qué considera WordPress que es este sitio: producción, staging, desarrollo o "
-"local. Se define con WP_ENVIRONMENT_TYPE."
+"local. Se establece con WP_ENVIRONMENT_TYPE."
 
 #: includes/debug_page.php:1537
 msgid "Server Info:"
@@ -3970,7 +3971,7 @@ msgstr "Algunos usuarios han informado de problemas con %s."
 
 #: includes/debug_page.php:156
 msgid "The URL %s has been obtained."
-msgstr "La URL <strong>%s</strong> se ha obtenido."
+msgstr "La URL %s se ha obtenido."
 
 #: includes/debug_page.php:1561
 msgid "MySQL Version:"
@@ -4015,7 +4016,7 @@ msgstr "El espacio libre en ese sistema de archivos o partición."
 
 #: includes/debug_page.php:1626
 msgid "Mod Rewrite:"
-msgstr "Mod reescribir:"
+msgstr "Mod Rewrite:"
 
 #: includes/debug_page.php:163
 msgid "ERROR Headers."
@@ -4091,7 +4092,8 @@ msgstr ""
 #: includes/debug_page.php:1794
 msgid "%1$s - We recommend setting max execution time to at least 180. "
 msgstr ""
-"%1$s - Recomendamos poner el tiempo máximo de ejecución en 180 como mínimo. "
+"%1$s - Recomendamos establecer el tiempo máximo de ejecución en 180 como "
+"mínimo. "
 
 #: includes/debug_page.php:1798
 msgid "To give a campaign 5 minutes to run without timeouts, "
@@ -4130,7 +4132,7 @@ msgstr "La memoria (RAM) máxima que permite PHP en este servidor."
 #. translators: %1$s current PHP Memory limit value. %2$s URL.
 #: includes/debug_page.php:1846
 msgid "%s - We recommend setting memory to at least"
-msgstr "%s - se recomienda la configuración de la memoria de al menos"
+msgstr "%s - se recomienda establecer la memoria en al menos"
 
 #: includes/debug_page.php:1850
 msgid "Please define memory limit in php.ini file."
@@ -4168,11 +4170,11 @@ msgstr ""
 
 #: includes/debug_page.php:1922
 msgid "We recommend enabling ini_set() on your server. "
-msgstr "Recomendamos habilitar ini_set() en tu servidor. "
+msgstr "Recomendamos activar ini_set() en tu servidor. "
 
 #: includes/debug_page.php:1942
 msgid "PHP Disabled Functions:"
-msgstr "Funciones deshabilitadas de PHP:"
+msgstr "Funciones desactivadas de PHP:"
 
 #: includes/debug_page.php:1944
 msgid "PHP disabled functions to avoid potential unknown vulnerabilities."
@@ -4184,7 +4186,7 @@ msgstr "Errores de visualización de PHP:"
 
 #: includes/debug_page.php:1954
 msgid "Shows or hides the PHP errors and warnings of your site."
-msgstr "Muestra u oculta los errores y avisos de PHP de tu sitio."
+msgstr "Muestra u oculta los errores y advertencias de PHP de tu sitio."
 
 #: includes/debug_page.php:1956
 msgid "On"
@@ -4232,7 +4234,7 @@ msgid ""
 "post."
 msgstr ""
 "Full Content pasa por Tidy cada página que descarga. Algunas compilaciones "
-"de la librería ignoran el ajuste «no cortar líneas» y parten el texto "
+"de la biblioteca ignoran el ajuste «no cortar líneas» y parten el texto "
 "después de cada palabra, lo que se ve como un salto de línea entre todas las "
 "palabras de la entrada importada."
 
@@ -4248,9 +4250,9 @@ msgid ""
 "show a line break between all words. Ask your host to update libtidy."
 msgstr ""
 "Corte de líneas defectuoso (libtidy %s). Esta compilación ignora «wrap: 0» y "
-"parte el texto después de cada palabra. Las entradas importadas con Full "
-"Content mostrarán un salto de línea entre todas las palabras. Pide a tu "
-"alojamiento que actualice libtidy."
+"parte el texto después de cada palabra. Las entradas importadas con la "
+"extensión Full Content mostrarán un salto de línea entre todas las palabras. "
+"Pide a tu alojamiento que actualice libtidy."
 
 #: includes/debug_page.php:2088
 msgid "GD Library:"
@@ -4261,8 +4263,8 @@ msgid ""
 "WPeMatico uses this library to resize images and speed up your site's "
 "loading time"
 msgstr ""
-"WPeMatico usa esta librería para redimensionar imágenes y acelerar la carga "
-"de tu sitio"
+"WPeMatico usa esta biblioteca para redimensionar imágenes y acelerar la "
+"carga de tu sitio"
 
 #: includes/debug_page.php:2104
 msgid "XML (php.net/xml):"
@@ -4303,7 +4305,7 @@ msgstr "OpenSSL (php.net/openssl):"
 
 #: includes/debug_page.php:2231
 msgid "enabled:"
-msgstr "habilitado:"
+msgstr "activado:"
 
 #: includes/debug_page.php:2233
 msgid ""
@@ -4331,7 +4333,7 @@ msgstr "La ruta de la cookie de sesión."
 
 #: includes/debug_page.php:2263
 msgid "Save Path:"
-msgstr "Guardar ruta:"
+msgstr "Ruta de guardado:"
 
 #: includes/debug_page.php:2265
 msgid "The Session Save Path."
@@ -4371,7 +4373,7 @@ msgstr "URL de inicio:"
 
 #: includes/debug_page.php:2335
 msgid "The URL of your site's homepage."
-msgstr "La URL de la portada de tu sitio."
+msgstr "La URL de la página de inicio de tu sitio."
 
 #: includes/debug_page.php:2343
 msgid "Site URL:"
@@ -4391,7 +4393,7 @@ msgstr "La versión de WordPress instalada en tu sitio."
 
 #: includes/debug_page.php:2363
 msgid "WP Multisite:"
-msgstr "WP Multisite:"
+msgstr "Multisitio de WP:"
 
 #: includes/debug_page.php:2365
 msgid "Whether or not you have WordPress Multisite enabled."
@@ -4429,11 +4431,11 @@ msgstr "Idioma WPLANG:"
 msgid ""
 "The current language set in wp-config.php, WPLANG constant. Default = en_US"
 msgstr ""
-"El idioma definido en wp-config.php, constante WPLANG. Por defecto = en_US"
+"El idioma establecido en wp-config.php, constante WPLANG. Por defecto = en_US"
 
 #: includes/debug_page.php:2447
 msgid "Language Setting:"
-msgstr "Configuración de idioma:"
+msgstr "Ajuste de idioma:"
 
 #: includes/debug_page.php:2449
 msgid "The current language used by WordPress. Default = English"
@@ -4449,7 +4451,7 @@ msgstr "Tema activo:"
 
 #: includes/debug_page.php:2479
 msgid "Show On Front:"
-msgstr "Mostrar en el frente:"
+msgstr "Tu página de inicio muestra:"
 
 #: includes/debug_page.php:2481
 msgid "WordPress option Show On Front."
@@ -4501,7 +4503,7 @@ msgstr "La memoria (RAM) máxima que puede usar tu sitio a la vez."
 
 #: includes/debug_page.php:2545
 msgid "%s - We recommend setting memory to at least "
-msgstr "%s - se recomienda la configuración de la memoria de al menos "
+msgstr "%s - se recomienda establecer la memoria en al menos "
 
 #: includes/debug_page.php:2545
 msgid "Please define memory limit in wp-config.php file. To learn how, see: "
@@ -4515,7 +4517,7 @@ msgstr "Aumentar la memoria asignada a PHP."
 
 #: includes/debug_page.php:2559
 msgid "WP Max Upload Size:"
-msgstr "Tamaño máximo de carga de WP:"
+msgstr "Tamaño máximo de subida de WP:"
 
 #: includes/debug_page.php:2561
 msgid ""
@@ -4575,7 +4577,7 @@ msgid ""
 "Displays whether or not WordPress is showing in its site all warnings and "
 "errors reported by its Debug Mode."
 msgstr ""
-"Indica si WordPress muestra en el sitio los avisos y errores del modo "
+"Indica si WordPress muestra en el sitio las advertencias y errores del modo "
 "depuración."
 
 #: includes/debug_page.php:2659
@@ -4633,7 +4635,7 @@ msgstr "Plugins imprescindibles"
 
 #: includes/debug_page.php:2771 includes/debug_page.php:2873
 msgid "Visit plugin homepage"
-msgstr "Visitar la web del plugin"
+msgstr "Visitar la página de inicio del plugin"
 
 #: includes/debug_page.php:278
 msgid "Feed found by autodiscovery"
@@ -4646,7 +4648,7 @@ msgstr "actualizar a %s"
 #: includes/debug_page.php:2801 includes/debug_page.php:2903
 msgctxt "by author"
 msgid "by %s"
-msgstr "por autor %s"
+msgstr "por %s"
 
 #: includes/debug_page.php:281
 msgid "HTTP code"
@@ -4691,7 +4693,7 @@ msgstr "Gancho"
 
 #: includes/debug_page.php:303
 msgid "Headers."
-msgstr "Encabezados."
+msgstr "Cabeceras."
 
 #: includes/debug_page.php:353
 msgid "Paste a feed link here and the content will be shown on the textarea."
@@ -4702,7 +4704,7 @@ msgstr ""
 #: includes/debug_page.php:359 includes/feed_list_help.php:37
 #: includes/feed_viewer_help.php:38
 msgid "Feed URL."
-msgstr "Feed URL."
+msgstr "URL del feed."
 
 #: includes/debug_page.php:366
 msgid "Get Feed"
@@ -4717,7 +4719,7 @@ msgstr "Permiso denegado"
 
 #: includes/debug_page.php:374 includes/debug_page.php:411
 msgid "Fill in a Feed URL and click the Get Feed Button."
-msgstr "Escribe la URL de un feed y pulsa el botón «Obtener feed»."
+msgstr "Escribe la URL de un feed y haz clic en el botón «Obtener feed»."
 
 #: includes/debug_page.php:378
 msgid "Get Feed and see here its contents."
@@ -4736,7 +4738,7 @@ msgid ""
 "The request could not be completed. Check the browser console and your "
 "server error log."
 msgstr ""
-"No se pudo completar la petición. Revisa la consola del navegador y el "
+"No se pudo completar la petición. Comprueba la consola del navegador y el "
 "registro de errores del servidor."
 
 #: includes/debug_page.php:414
@@ -4765,7 +4767,7 @@ msgstr "Obtener el informe del sistema"
 
 #: includes/debug_page.php:641
 msgid "Click the button to see and download the system report."
-msgstr "Pulsa el botón para ver y descargar el informe del sistema."
+msgstr "Haz clic en el botón para ver y descargar el informe del sistema."
 
 #: includes/debug_page.php:649
 msgid "Include also PHPInfo() if available."
@@ -4904,7 +4906,7 @@ msgid ""
 msgstr ""
 "Cuándo terminó la campaña su última ejecución; de nuevo es un valor de la "
 "campaña, no de cada feed. «Nunca» significa que no se ha ejecutado desde que "
-"se creó o desde que se borró su registro."
+"se creó o desde que se vació su registro."
 
 #: includes/feed_list_help.php:53
 msgid ""
@@ -4980,7 +4982,7 @@ msgid ""
 "Click any underlined column header to sort by it, and again to reverse the "
 "order. Sorting applies to the whole list, not only to the page on screen."
 msgstr ""
-"Pulsa en cualquier cabecera subrayada para ordenar por ella, y otra vez para "
+"Haz clic en cualquier cabecera subrayada para ordenar por ella, y otra vez para "
 "invertir el orden. La ordenación se aplica a toda la lista, no solo a la "
 "página que ves."
 
@@ -4989,7 +4991,7 @@ msgid ""
 "How many rows each page shows is set under Screen Options, at the top right "
 "of this screen."
 msgstr ""
-"Cuántas filas muestra cada página se define en «Opciones de pantalla», "
+"Cuántas filas muestra cada página se establece en «Opciones de pantalla», "
 "arriba a la derecha."
 
 #: includes/feed_viewer_help.php:32
@@ -5171,9 +5173,9 @@ msgid ""
 "If several unrelated feeds fail the same way, check the outgoing request "
 "tests on the Tools &rsaquo; System tab before blaming the sources."
 msgstr ""
-"Si varios feeds sin relación fallan igual, revisa las pruebas de peticiones "
-"salientes en la pestaña Herramientas &rsaquo; Sistema antes de culpar a los "
-"orígenes."
+"Si varios feeds sin relación fallan igual, comprueba las pruebas de "
+"peticiones salientes en la pestaña Herramientas &rsaquo; Sistema antes de "
+"culpar a los orígenes."
 
 #: includes/feed_viewer_help.php:68
 msgid "Response headers."
@@ -5233,7 +5235,7 @@ msgstr ""
 #. translators: 1. opening anchor tag, do not translate 2. the new plugin version 3. closing anchor tag, do not translate.
 #: includes/lib/EDD_SL_Plugin_Updater.php:311
 msgid "%1$sView version %2$s details%3$s."
-msgstr "%1$sVer detalles %2$s de la versión%3$s ."
+msgstr "%1$sVer detalles %2$s de la versión%3$s."
 
 #: includes/lib/EDD_SL_Plugin_Updater.php:319
 msgid "%1$sView version %2$s details%3$s or %4$supdate now%5$s."
@@ -5250,7 +5252,7 @@ msgstr "No tienes permisos para instalar actualizaciones de plugins"
 #: includes/lib/licenses_handlers.php:281
 #: includes/lib/licenses_handlers.php:453
 msgid "Check License"
-msgstr "Verificar licencia"
+msgstr "Comprobar licencia"
 
 #: includes/lib/licenses_handlers.php:348
 msgid "Valid"
@@ -5262,7 +5264,7 @@ msgstr "Desactivar licencia"
 
 #: includes/lib/licenses_handlers.php:351
 msgid "Invalid"
-msgstr "Inválida"
+msgstr "No válida"
 
 #: includes/lib/licenses_handlers.php:353
 msgid "Expired"
@@ -5286,14 +5288,14 @@ msgstr "Introduce tu clave de licencia"
 
 #: includes/lib/licenses_handlers.php:380
 msgid "Lifetime"
-msgstr "Tiempo de vida"
+msgstr "De por vida"
 
 #: includes/lib/licenses_handlers.php:393
 msgid ""
 "No activations left. Click here to manage the sites you've activated "
 "licenses on."
 msgstr ""
-"No quedan activaciones. Pulsa aquí para gestionar los sitios donde has "
+"No quedan activaciones. Haz clic aquí para gestionar los sitios donde has "
 "activado licencias."
 
 #: includes/lib/licenses_handlers.php:400
@@ -5310,7 +5312,7 @@ msgstr "restantes"
 
 #: includes/lib/licenses_handlers.php:404
 msgid "Expires on"
-msgstr "Expira el"
+msgstr "Caduca el"
 
 #: includes/lib/licenses_handlers.php:406
 msgid "Registered to"
@@ -5403,12 +5405,12 @@ msgid ""
 "The store did not accept the license key of %s. Check the key to resume "
 "updates."
 msgstr ""
-"La tienda no aceptó la clave de licencia de %s. Revísala para reanudar las "
-"actualizaciones."
+"La tienda no aceptó la clave de licencia de %s. Compruébala para reanudar "
+"las actualizaciones."
 
 #: includes/lib/update_reasons.php:164
 msgid "Check your license key"
-msgstr "Revisa tu clave de licencia"
+msgstr "Comprueba tu clave de licencia"
 
 #: includes/lib/update_reasons.php:169
 msgid "%s needs a valid license to receive updates."
@@ -5564,9 +5566,9 @@ msgid ""
 "option that depends on another one now tells you so instead of silently "
 "doing nothing."
 msgstr ""
-"General, Avanzado y Herramientas del panel sustituyen a la única página "
-"larga, y una opción que depende de otra ahora te lo dice, en vez de quedarse "
-"callada sin hacer nada."
+"General, Avanzado y Herramientas de administración sustituyen a la única "
+"página larga, y una opción que depende de otra ahora te lo dice, en vez de "
+"quedarse callada sin hacer nada."
 
 #: includes/lib/welcome.php:292 includes/lib/welcome.php:659
 msgid "Open the Settings"
@@ -5836,7 +5838,7 @@ msgstr ""
 
 #: includes/lib/welcome.php:481 includes/lib/welcome.php:696
 msgid "Support ticket system for free"
-msgstr "Soporte de sistema de tickets gratis"
+msgstr "Soporte de sistema de tiques gratis"
 
 #: includes/lib/welcome.php:482
 msgid ""
@@ -5844,7 +5846,7 @@ msgid ""
 "is necessary we will look into your website to solve your issue."
 msgstr ""
 "Pregúntanos cualquier problema que tengas y te atenderemos gratis. Si hace "
-"falta, entraremos en tu web para resolverlo."
+"falta, entraremos en tu sitio web para resolverlo."
 
 #: includes/lib/welcome.php:482 includes/lib/welcome.php:704
 msgid "Premium Support"
@@ -5908,7 +5910,7 @@ msgid ""
 "If you would rather be guided, the Wizard button walks you through the boxes "
 "one by one."
 msgstr ""
-"Si prefieres que te guíen, el botón «Wizard» te lleva por las cajas una a "
+"Si prefieres que te guíen, el botón «Asistente» te lleva por las cajas una a "
 "una."
 
 #: includes/lib/welcome.php:598
@@ -6020,8 +6022,8 @@ msgid ""
 "Campaign column in your post lists."
 msgstr ""
 "En «Ajustes» está todo lo global: qué se hace con las imágenes y los vídeos, "
-"el programador que ejecuta tus campañas, y las herramientas del panel, como "
-"la columna «Campaña» en tus listas de entradas."
+"el programador que ejecuta tus campañas, y las herramientas de "
+"administración, como la columna «Campaña» en tus listas de entradas."
 
 #: includes/lib/welcome.php:668
 msgid "Test a feed before you use it"
@@ -6073,7 +6075,7 @@ msgid ""
 "problem or have a question, simply open a ticket using our "
 msgstr ""
 "Hacemos todo lo posible por dar el mejor soporte. Si tienes un problema o "
-"una duda, abre un ticket con nuestro "
+"una duda, abre un tique con nuestro "
 
 #: includes/lib/welcome.php:697
 msgid "support form"
@@ -6195,7 +6197,7 @@ msgstr "Suscríbete a"
 #: includes/lib/welcome.php:82 includes/lib/welcome.php:83
 #: includes/lib/welcome.php:582
 msgid "Getting started with WPeMatico"
-msgstr "Comenzando con WPeMatico"
+msgstr "Primeros pasos con WPeMatico"
 
 #: includes/lib/welcome.php:827
 msgid "Subscription saved"
@@ -6215,7 +6217,7 @@ msgstr "No se encontraron las condiciones de privacidad."
 
 #: includes/lib/wp_ratings.php:61
 msgid "Can't connect to WordPress Site"
-msgstr "No se puede conectar con WordPress.org"
+msgstr "No se puede conectar con el sitio de WordPress"
 
 #: includes/migration/class-migration-manager.php:188
 msgid "Installing RSS Feed Reader…"
@@ -6336,8 +6338,8 @@ msgid ""
 "campaigns; display-only feeds become RSS Feed Reader campaigns."
 msgstr ""
 "Importa las fuentes de WP RSS Aggregator. Los feeds que crean entradas pasan "
-"a ser campañas; los que solo muestran ítems pasan a ser campañas de RSS Feed "
-"Reader."
+"a ser campañas; los que solo muestran elementos pasan a ser campañas de RSS "
+"Feed Reader."
 
 #: includes/migration/class-migration-manager.php:648
 msgid "(no title)"
@@ -6388,7 +6390,7 @@ msgstr "Importado de %s"
 
 #: includes/migration/class-migration-manager.php:948
 msgid "(original #%s)"
-msgstr "(original n.º %s)"
+msgstr "(original #%s)"
 
 #: includes/migration/detect.php:228
 msgid "Import them now"
@@ -6539,9 +6541,9 @@ msgid ""
 "A checkbox only appears when the source really has that data. If the addon "
 "it needs is not active the checkbox is shown disabled, naming the addon."
 msgstr ""
-"Una casilla solo aparece si el origen tiene de verdad esos datos. Si la "
-"extensión que necesita no está activa, la casilla se muestra desactivada "
-"indicando cuál es."
+"Una casilla de verificación solo aparece si el origen tiene de verdad esos "
+"datos. Si la extensión que necesita no está activa, la casilla se muestra "
+"desactivada indicando cuál es."
 
 #: includes/migration/help.php:52
 msgid ""
@@ -6563,7 +6565,7 @@ msgid ""
 "imported and does not publish them a second time."
 msgstr ""
 "Lo más probable es que el plugin de origen lleve tiempo publicando. Esto "
-"vincula esas entradas a su nueva campaña para que WPeMatico sepa que esos "
+"enlaza esas entradas a su nueva campaña para que WPeMatico sepa que esos "
 "elementos ya se importaron y no los publique otra vez."
 
 #: includes/migration/help.php:57
@@ -6580,7 +6582,7 @@ msgid ""
 "The number shown is how many posts are still waiting to be linked, so the "
 "option disappears once they all are."
 msgstr ""
-"El número que se muestra es cuántas entradas quedan por vincular, así que la "
+"El número que se muestra es cuántas entradas quedan por enlazar, así que la "
 "opción desaparece cuando ya están todas."
 
 #: includes/migration/help.php:61
@@ -6674,14 +6676,14 @@ msgstr ""
 "«Desactivar los campos personalizados del plugin» está activado en los "
 "ajustes de WPeMatico, así que las entradas importadas no se pueden comparar "
 "con el enlace permanente de origen. Desactívalo si quieres que las campañas "
-"migradas se salten las entradas que ya publicó el plugin anterior."
+"migradas omitan las entradas que ya publicó el plugin anterior."
 
 #: includes/migration/importers/class-migrator-base.php:642
 msgid ""
 "The already published posts were linked to their campaigns in a previous "
 "import."
 msgstr ""
-"Las entradas ya publicadas se vincularon a sus campañas en una importación "
+"Las entradas ya publicadas se enlazaron a sus campañas en una importación "
 "anterior."
 
 #. translators: %d: number of already published posts linked to the migrated campaigns.
@@ -6693,11 +6695,11 @@ msgid_plural ""
 "Linked %d posts already published by the source plugin, so they will not be "
 "imported again."
 msgstr[0] ""
-"Se vinculó %d entrada que ya había publicado el plugin de origen, así que no "
+"Se enlazó %d entrada que ya había publicado el plugin de origen, así que no "
 "se importará de nuevo."
 msgstr[1] ""
-"Se vincularon %d entradas que ya había publicado el plugin de origen, así "
-"que no se importarán de nuevo."
+"Se enlazaron %d entradas que ya había publicado el plugin de origen, así que "
+"no se importarán de nuevo."
 
 #: includes/migration/importers/class-migrator-base.php:690
 msgid "another plugin"
@@ -6725,8 +6727,8 @@ msgstr "Importar los filtros por palabras clave"
 #: includes/migration/importers/class-migrator-feedzy-rss-feeds.php:344
 msgid "Maps Feedzy include/exclude keywords to WPeMatico keyword filters."
 msgstr ""
-"Convierte las palabras clave de inclusión y exclusión de Feedzy en filtros "
-"de WPeMatico."
+"Asigna las palabras clave de inclusión y exclusión de Feedzy a filtros de "
+"WPeMatico."
 
 #: includes/migration/importers/class-migrator-feedzy-rss-feeds.php:348
 #: includes/migration/importers/class-migrator-wp-rss-aggregator.php:266
@@ -6780,9 +6782,9 @@ msgid ""
 "Check the model: Etruel Rewriter for SpinnerChief/WordAI, GPT Machine for "
 "ChatGPT."
 msgstr ""
-"<strong>GPT Spinner necesita su API configurada en los ajustes</strong>. "
-"Revisa el modelo: Etruel Rewriter para SpinnerChief/WordAI, GPT Machine para "
-"ChatGPT."
+"WPeMatico <strong>GPT Spinner necesita su API configurada en los ajustes</"
+"strong>. Comprueba el modelo: Etruel Rewriter para SpinnerChief/WordAI, GPT "
+"Machine para ChatGPT."
 
 #: includes/migration/importers/class-migrator-feedzy-rss-feeds.php:462
 msgid "Feed %1$d of %2$d"
@@ -6834,10 +6836,10 @@ msgid_plural ""
 "Skipped %d display-only feeds: install the WPeMatico RSS Feed Reader addon "
 "and run the migration again to import them."
 msgstr[0] ""
-"Se omitió %d feed que solo muestra ítems: instala la extensión WPeMatico RSS "
-"Feed Reader y vuelve a lanzar la migración para importarlo."
+"Se omitió %d feed que solo muestra elementos: instala la extensión WPeMatico "
+"RSS Feed Reader y vuelve a lanzar la migración para importarlo."
 msgstr[1] ""
-"Se omitieron %d feeds que solo muestran ítems: instala la extensión "
+"Se omitieron %d feeds que solo muestran elementos: instala la extensión "
 "WPeMatico RSS Feed Reader y vuelve a lanzar la migración para importarlos."
 
 #. translators: %d: number of campaigns imported deactivated.
@@ -6864,8 +6866,8 @@ msgid ""
 "Maps WP RSS Aggregator import automations to WPeMatico include/exclude "
 "keyword filters."
 msgstr ""
-"Convierte las automatizaciones de importación de WP RSS Aggregator en "
-"filtros de inclusión y exclusión por palabras clave de WPeMatico."
+"Asigna las automatizaciones de importación de WP RSS Aggregator a filtros de "
+"inclusión y exclusión por palabras clave de WPeMatico."
 
 #: includes/migration/importers/class-migrator-wp-rss-aggregator.php:270
 msgid ""
@@ -6901,9 +6903,9 @@ msgid ""
 "Check the model: Etruel Rewriter for SpinnerChief/WordAI, GPT Machine for "
 "the AI engine."
 msgstr ""
-"<strong>GPT Spinner necesita su API configurada en los ajustes</strong>. "
-"Revisa el modelo: Etruel Rewriter para SpinnerChief/WordAI, GPT Machine para "
-"el motor de IA."
+"WPeMatico <strong>GPT Spinner necesita su API configurada en los ajustes</"
+"strong>. Comprueba el modelo: Etruel Rewriter para SpinnerChief/WordAI, GPT "
+"Machine para el motor de IA."
 
 #: includes/migration/views/migration-box.php:112
 msgid "Adopt the %d post already published by this plugin"
@@ -7045,7 +7047,7 @@ msgstr "Instalar y activar RSS Feed Reader"
 
 #: includes/migration/views/migration-box.php:330
 msgid "…or import now and skip the display-only feeds."
-msgstr "…o importa ahora y omite los feeds que solo muestran ítems."
+msgstr "…o importa ahora y omite los feeds que solo muestran elementos."
 
 #: includes/migration/views/migration-box.php:340
 msgid "Import"
@@ -7149,7 +7151,7 @@ msgstr "Feed a entrada"
 
 #: includes/module/actions.php:138
 msgid "AutoBlogging: Automated content curation system."
-msgstr "Autoblogging: sistema automático de curación de contenidos."
+msgstr "Autoblogging: sistema automático de selección de contenidos."
 
 #: includes/module/actions.php:144
 msgid "Used by default as Feed Fetcher Campaign Type."
@@ -7245,7 +7247,7 @@ msgstr ""
 #: includes/module/actions.php:218
 msgid "Set the words and the category each one maps to in the Settings page."
 msgstr ""
-"Define las palabras y la categoría de cada una en la página de ajustes."
+"Establece las palabras y la categoría de cada una en la página de ajustes."
 
 #: includes/module/actions.php:222
 msgid "Canonical URLs"
@@ -7310,11 +7312,12 @@ msgstr "Avisos por correo"
 #: includes/module/actions.php:251
 msgid "Get an email report every time a campaign finishes a run."
 msgstr ""
-"Recibe un informe por correo cada vez que una campaña termina de ejecutarse."
+"Recibe un informe por correo electrónico cada vez que una campaña termina de "
+"ejecutarse."
 
 #: includes/module/actions.php:257
 msgid "Deactivate in each campaign by clearing the email field."
-msgstr "Se desactiva en cada campaña vaciando el campo de correo."
+msgstr "Se desactiva en cada campaña vaciando el campo de correo electrónico."
 
 #: includes/module/actions.php:260
 msgid "Random Galleries"
@@ -7325,8 +7328,8 @@ msgid ""
 "Group images by topic and give each post a featured image picked at random "
 "from its gallery."
 msgstr ""
-"Agrupa imágenes por debate y da a cada entrada una imagen destacada elegida "
-"al azar de su galería."
+"Agrupa imágenes por tema y da a cada entrada una imagen destacada elegida al "
+"azar de su galería."
 
 #: includes/module/actions.php:267 includes/module/actions.php:278
 #: includes/module/actions.php:661 includes/module/actions.php:673
@@ -7534,7 +7537,7 @@ msgstr "Contenido completo"
 
 #: includes/module/actions.php:643
 msgid "Enable full content extraction from each source website."
-msgstr "Extrae el artículo completo desde la web de origen."
+msgstr "Extrae el artículo completo desde el sitio web de origen."
 
 #: includes/module/actions.php:650
 msgid "Requires WPeMatico Full Content addon"
@@ -7542,7 +7545,7 @@ msgstr "Necesita la extensión WPeMatico Full Content"
 
 #: includes/module/actions.php:654
 msgid "Bulk Add Sources"
-msgstr "Añadir fuentes en lote"
+msgstr "Añadir fuentes por lotes"
 
 #: includes/module/actions.php:655
 msgid ""
@@ -7563,7 +7566,7 @@ msgstr "Filtro por palabras clave"
 msgid ""
 "Keep or skip each item by the keywords found in its title or its content."
 msgstr ""
-"Conserva o descarta cada elemento según las palabras clave de su título o su "
+"Conserva u omite cada elemento según las palabras clave de su título o su "
 "contenido."
 
 #: includes/module/actions.php:677
@@ -7659,7 +7662,7 @@ msgid ""
 "one or in bulk."
 msgstr ""
 "Mira los elementos que traerá cada feed y publica los que elijas, uno a uno "
-"o en lote."
+"o por lotes."
 
 #: includes/module/actions.php:756
 msgid "Requires Manual Fetching addon"
@@ -7869,7 +7872,7 @@ msgid ""
 "Could not initialize filesystem API. Check file permissions (wp-content/"
 "plugins writable)."
 msgstr ""
-"No se pudo iniciar la API de archivos. Revisa los permisos (wp-content/"
+"No se pudo iniciar la API de archivos. Comprueba los permisos (wp-content/"
 "plugins debe permitir escritura)."
 
 #: includes/module/manager.php:388
@@ -7900,7 +7903,7 @@ msgstr "Plugin instalado y activado correctamente."
 
 #: includes/module/manager.php:44
 msgid "Content Parsers"
-msgstr "Procesado de contenido"
+msgstr "Analizadores de contenido"
 
 #: includes/module/manager.php:442
 msgid "Plugin installed successfully. Activation skipped."
@@ -7993,10 +7996,10 @@ msgid ""
 "%2$s to be translated in that language too, but unfortunately, it isn't "
 "right now. You can change that! Register at %4$s to help translate it!"
 msgstr ""
-"Estás usando WordPress en un lenguaje que no apoyamos todavía. Nos "
-"encantaría que %2$s se tradujera en ese idioma también, pero "
-"desafortunadamente, no es ahora mismo. ¡Puedes cambiar eso! Regístrate en "
-"%4$s para ayudar a traducirlo!"
+"Estás usando WordPress en un idioma que no apoyamos todavía. Nos encantaría "
+"que %2$s se tradujera en ese idioma también, pero desafortunadamente, no es "
+"ahora mismo. ¡Puedes cambiar eso! ¡Regístrate en %4$s para ayudar a "
+"traducirlo!"
 
 #: includes/plugin_functions.php:103
 msgid "💡 Remember, we offer FREE support on %s."
@@ -8118,7 +8121,7 @@ msgstr "Avanzado"
 
 #: includes/settings/functions.php:30
 msgid "Backend Tools"
-msgstr "Herramientas del panel"
+msgstr "Herramientas de administración"
 
 #: includes/settings/functions.php:58
 msgid "Hide/Show menu."
@@ -8276,7 +8279,7 @@ msgstr ""
 
 #: includes/settings/help.php:172
 msgid "Force the bundled SimplePie library"
-msgstr "Forzar la librería SimplePie incluida"
+msgstr "Forzar la biblioteca SimplePie incluida"
 
 #: includes/settings/help.php:173
 msgid ""
@@ -8288,7 +8291,7 @@ msgstr ""
 
 #: includes/settings/help.php:176 includes/settings/page.php:428
 msgid "Set SimplePie \"stupidly fast\""
-msgstr "Poner SimplePie en modo «stupidly fast»"
+msgstr "Establecer SimplePie en modo «stupidly fast»"
 
 #: includes/settings/help.php:177
 msgid ""
@@ -8305,7 +8308,7 @@ msgid ""
 "and attributes below."
 msgstr ""
 "No se quita nada del contenido: pasan todo el HTML, los estilos y los "
-"scripts. Úsalo solo con feeds en los que confíes; si no, ajusta abajo las "
+"scripts. Úsalo solo con feeds en los que confíes; si no, establece abajo las "
 "etiquetas y atributos permitidos."
 
 #: includes/settings/help.php:181 includes/settings/page.php:436
@@ -8334,7 +8337,7 @@ msgstr ""
 
 #: includes/settings/help.php:191 includes/settings/page.php:470
 msgid "Let campaigns skip the content filters"
-msgstr "Permitir que las campañas salten los filtros de contenido"
+msgstr "Permitir que las campañas omitan los filtros de contenido"
 
 #: includes/settings/help.php:192
 msgid ""
@@ -8355,7 +8358,7 @@ msgstr ""
 
 #: includes/settings/help.php:194
 msgid "See How WordPress Processes Post Content: "
-msgstr "Ver cómo WordPress procesa el contenido de una entrada: "
+msgstr "Ver cómo WordPress procesa el contenido de una entrada:"
 
 #: includes/settings/help.php:197
 msgid "Timeout for a running campaign"
@@ -8374,8 +8377,8 @@ msgstr ""
 #: includes/settings/help.php:199
 msgid "Set 0 to keep it blocked until you click \"Clear campaign\" yourself."
 msgstr ""
-"Pon 0 para que quede bloqueada hasta que hagas clic en «Vaciar campaña» tú "
-"mismo."
+"Establece 0 para que quede bloqueada hasta que hagas clic en «Vaciar "
+"campaña» tú mismo."
 
 #: includes/settings/help.php:202
 msgid "Pause after every post"
@@ -8674,7 +8677,8 @@ msgstr "Correo del remitente"
 
 #: includes/settings/help.php:318
 msgid "The address every email from this plugin is sent from."
-msgstr "La dirección desde la que se envía cada correo de este plugin."
+msgstr ""
+"La dirección desde la que se envía cada correo electrónico de este plugin."
 
 #: includes/settings/help.php:321
 msgid "Sender name"
@@ -8693,7 +8697,7 @@ msgid ""
 "Publish or skip an item depending on the keywords found in its title or "
 "content."
 msgstr ""
-"Publica o descarta un elemento según las palabras clave que aparezcan en su "
+"Publica u omite un elemento según las palabras clave que aparezcan en su "
 "título o contenido."
 
 #: includes/settings/help.php:336
@@ -8701,8 +8705,8 @@ msgid ""
 "Cut, publish or skip an item depending on how many words or letters its "
 "content has."
 msgstr ""
-"Corta, publica o descarta un elemento según cuántas palabras o letras tenga "
-"su contenido."
+"Corta, publica u omite un elemento según cuántas palabras o letras tenga su "
+"contenido."
 
 #: includes/settings/help.php:337
 msgid ""
@@ -8894,7 +8898,7 @@ msgstr ""
 
 #: includes/settings/page.php:1063
 msgid "Rate us on WordPress"
-msgstr "Califícanos en WordPress"
+msgstr "Valóranos en WordPress"
 
 #: includes/settings/page.php:1065
 msgid "YES!"
@@ -8974,9 +8978,9 @@ msgid ""
 "nothing picks the image to link &mdash; unless an addon such as Professional "
 "or Full Content supplies one."
 msgstr ""
-"«Usar la primera imagen del contenido como imagen destacada» está apagado, "
-"así que nada elige la imagen a enlazar, salvo que la aporte una extensión "
-"como Professional o Full Content."
+"«Establecer la primera imagen del contenido como imagen destacada» está "
+"apagado, así que nada elige la imagen a enlazar, salvo que la aporte una "
+"extensión como Professional o Full Content."
 
 #: includes/settings/page.php:292
 msgid "Global Settings for Videos"
@@ -9012,7 +9016,7 @@ msgstr "Ajustes de SimplePie"
 
 #: includes/settings/page.php:463
 msgid "Advanced Fetching"
-msgstr "Avanzados"
+msgstr "Búsqueda avanzada"
 
 #: includes/settings/page.php:472
 msgid ""
@@ -9070,7 +9074,7 @@ msgstr "o URL:"
 
 #: includes/settings/page.php:642
 msgid "This sets %1$s to %2$s, so the %3$s no longer runs on its own."
-msgstr "Esto pone %1$s en %2$s, así que el %3$s deja de ejecutarse solo."
+msgstr "Esto establece %1$s en %2$s, así que el %3$s deja de ejecutarse solo."
 
 #: includes/settings/page.php:642
 msgid "WordPress cron"
@@ -9130,7 +9134,7 @@ msgstr "Acciones avanzadas"
 
 #: includes/settings/page.php:77
 msgid "Invalid email."
-msgstr "Correo electrónico inválido."
+msgstr "Correo electrónico no válido."
 
 #: includes/settings/page.php:855
 msgid "Sending e-Mails"
@@ -9150,7 +9154,7 @@ msgstr "Ruta de Sendmail:"
 
 #: includes/settings/page.php:901
 msgid "WordPress Backend Tools"
-msgstr "Herramientas del panel de WordPress"
+msgstr "Herramientas de administración de WordPress"
 
 #: includes/settings/page.php:943
 msgid "Post types it applies to"
@@ -9174,7 +9178,7 @@ msgstr "Comentarios y tutoriales"
 
 #: includes/settings/widgets.php:200
 msgid "Addons store, FAQs and free support"
-msgstr "Tienda de extensiones, preguntas frecuentes y soporte gratuito"
+msgstr "Tienda de extensiones, FAQ y soporte gratuito"
 
 #: includes/settings/widgets.php:208
 msgid "Improve your Experience"
@@ -9240,7 +9244,8 @@ msgstr "Funcionalidades extendidas"
 
 #: includes/settings/widgets.php:267
 msgid "Many AddOns make up the %s with the most wanted features."
-msgstr "Muchos AddOns conforman los %s con las características más deseadas."
+msgstr ""
+"Muchas extensiones conforman los %s con las características más deseadas."
 
 #: includes/settings/widgets.php:271
 msgid ""
@@ -9258,7 +9263,7 @@ msgstr "Nivel Pro: ¡allá vamos!"
 
 #: includes/settings/widgets.php:291
 msgid "Have some questions?"
-msgstr "Tienes algunas preguntas?"
+msgstr "¿Tienes algunas preguntas?"
 
 #: includes/settings/widgets.php:293
 msgid "You may find answers in our"
@@ -9270,7 +9275,7 @@ msgstr "Puedes"
 
 #: includes/settings/widgets.php:296
 msgid "contact us"
-msgstr "contactanos"
+msgstr "contáctanos"
 
 #: includes/settings/widgets.php:296
 msgid "with customization requests and suggestions."
@@ -9280,7 +9285,7 @@ msgstr "con solicitudes de personalización y sugerencias."
 msgid ""
 "Please visit our website to learn about our free and premium services at"
 msgstr ""
-"Visita nuestra web para conocer nuestros servicios gratuitos y de pago en"
+"Visita nuestro sitio web para conocer nuestros servicios gratuitos y de pago en"
 
 #: includes/settings/widgets.php:318
 msgid "Languages"
@@ -9299,7 +9304,7 @@ msgid ""
 "Ready in %1$s languages. The plugin follows whatever language you set in "
 "WordPress."
 msgstr ""
-"Listo en %1$s idiomas. El plugin sigue el idioma que hayas puesto en "
+"Listo en %1$s idiomas. El plugin sigue el idioma que hayas establecido en "
 "WordPress."
 
 #: includes/settings/widgets.php:326
@@ -9359,11 +9364,11 @@ msgstr ""
 
 #: includes/smart_notifications.php:163
 msgid "Check all Campaign Options with the Wizard"
-msgstr "Repasa todas las opciones de la campaña con el asistente"
+msgstr "Comprueba todas las opciones de la campaña con el asistente"
 
 #: includes/smart_notifications.php:169
 msgid "Want to make sure your campaign settings are fine?"
-msgstr "¿Quieres asegurarte de que la configuración de tu campaña está bien?"
+msgstr "¿Quieres asegurarte de que los ajustes de tu campaña están bien?"
 
 #: includes/smart_notifications.php:171
 msgid "The wizard walks you through the boxes one by one."
@@ -9376,8 +9381,8 @@ msgstr "¡La serie 2.7 de WPeMatico está aquí!"
 #: includes/smart_notifications.php:209
 msgid "Join our giveaways to win “almost” FREE amazing prizes! 🎁"
 msgstr ""
-"¡Participa en nuestros sorteos para ganar \"casi\" GRATIS increíbles "
-"premios! 🎁"
+"¡Participa en nuestros sorteos para ganar «casi» GRATIS increíbles premios! "
+"🎁"
 
 #: includes/smart_notifications.php:211
 msgid ""
@@ -9393,7 +9398,7 @@ msgstr "¡Sí! ¡Solo UN dólar!"
 
 #: includes/tools_help.php:39
 msgid "Export Settings."
-msgstr "Exportar configuraciones."
+msgstr "Exportar ajustes."
 
 #: includes/tools_help.php:40
 msgid ""
@@ -9434,7 +9439,7 @@ msgstr ""
 
 #: includes/tools_page.php:1274 includes/tools_page.php:1280
 msgid "Export Settings"
-msgstr "Exportar configuraciones"
+msgstr "Exportar ajustes"
 
 #: includes/tools_page.php:1276
 msgid ""
@@ -9446,23 +9451,23 @@ msgstr ""
 
 #: includes/tools_page.php:1280
 msgid "Export and download settings"
-msgstr "Exportar y descargar configuraciones"
+msgstr "Exportar y descargar ajustes"
 
 #: includes/tools_page.php:1287
 msgid "Import Settings"
-msgstr "Importar configuración"
+msgstr "Importar ajustes"
 
 #: includes/tools_page.php:1289
 msgid "Import the WPeMatico settings for this site."
-msgstr "Importar la configuración de WPeMatico para este sitio."
+msgstr "Importar los ajustes de WPeMatico para este sitio."
 
 #: includes/tools_page.php:1293
 msgid "Upload and import a settings"
-msgstr "Cargar e importar una configuración"
+msgstr "Subir e importar unos ajustes"
 
 #: includes/tools_page.php:1293
 msgid "Import settings"
-msgstr "Importar configuraciones"
+msgstr "Importar ajustes"
 
 #: includes/tools_page.php:1299
 msgid ""
@@ -9470,7 +9475,7 @@ msgid ""
 "addons), do you agree?"
 msgstr ""
 "La importación sobrescribirá la configuración actual de WPeMatico (y sus "
-"addons), ¿estás de acuerdo?"
+"extensiones), ¿estás de acuerdo?"
 
 #. translators: %s Number of feeds, already formatted.
 #: includes/tools_page.php:256
@@ -9824,15 +9829,15 @@ msgstr "Categoría añadida por una campaña de WPeMatico"
 
 #: includes/wpematico_functions.php:1626
 msgid "Found duplicated hash '%s'"
-msgstr "Se encontró duplicado '%s'"
+msgstr "Se encontró hash duplicado «%s»"
 
 #: includes/wpematico_functions.php:1632
 msgid "Found duplicated hash of item '%s'"
-msgstr "Hash duplicado encontrado del elemento '%s'"
+msgstr "Hash duplicado encontrado del elemento «%s»"
 
 #: includes/wpematico_functions.php:1639
 msgid "Found duplicated title '%s'"
-msgstr "Título duplicado encontrado: '%s'"
+msgstr "Título duplicado encontrado: «%s»"
 
 #: includes/wpematico_functions.php:1701
 msgid "The feed URL is empty."
@@ -9909,7 +9914,7 @@ msgstr "Codificación de caracteres:"
 
 #: includes/wpematico_functions.php:2330
 msgid "Last Item Title:"
-msgstr "Título del último artículo:"
+msgstr "Título del último elemento:"
 
 #: includes/wpematico_functions.php:2337
 msgid "Description:"
@@ -9917,7 +9922,7 @@ msgstr "Descripción:"
 
 #: includes/wpematico_functions.php:2344 includes/wpematico_functions.php:2354
 msgid "The feed %1$s cannot be parsed. SimplePie said: %2$s"
-msgstr "El feed %1$s no se puede interpretar. SimplePie dijo: %2$s"
+msgstr "El feed %1$s no se puede analizar. SimplePie dijo: %2$s"
 
 #: includes/wpematico_functions.php:2361
 msgid "Undetected"
@@ -9939,11 +9944,11 @@ msgstr "Actualizar ahora"
 
 #: includes/wpematico_functions.php:2854
 msgid "Error with wp_remote_request:"
-msgstr "Error con wp_solicitud_remota:"
+msgstr "Error con wp_remote_request:"
 
 #: includes/wpematico_functions.php:2857
 msgid "Error with wp_remote_get:"
-msgstr "Error con wp_control_remoto:"
+msgstr "Error con wp_remote_get:"
 
 #: includes/wpematico_functions.php:3005
 msgid "Exporting failed"
@@ -10020,7 +10025,7 @@ msgstr "Valoraciones de 5 estrellas en WordPress"
 
 #: includes/wpematico_functions.php:3578
 msgid "Trying to set %1$s = %2$s: '%3$s' - Old value: %4$s."
-msgstr "Intentando poner %1$s = %2$s: «%3$s» - Valor anterior: %4$s."
+msgstr "Intentando establecer %1$s = %2$s: «%3$s» - Valor anterior: %4$s."
 
 #: includes/wpematico_functions.php:3585 includes/wpematico_functions.php:3593
 msgid "Failed"
@@ -10064,11 +10069,11 @@ msgstr "- ¡Se necesita PHP 5.3.0 o posterior!"
 
 #: includes/wpematico_functions.php:659
 msgid "- WP-Cron don't working please check it!"
-msgstr "- WP-Cron no está funcionando, ¡revísalo!"
+msgstr "- WP-Cron no está funcionando, ¡compruébalo!"
 
 #: includes/wpematico_functions.php:93
 msgid "Checking duplicated title '%s'"
-msgstr "Chequeando título duplicado '%s'"
+msgstr "Comprobando título duplicado «%s»"
 
 #: includes/xml-importer.php:133
 msgid "The XML could not be parsed."
@@ -10125,7 +10130,7 @@ msgstr "Contenido de la entrada"
 
 #: includes/xml-importer.php:476
 msgid "Post permalink"
-msgstr "Permalink de la entrada"
+msgstr "Enlace permanente de la entrada"
 
 #: includes/xml-importer.php:482
 msgid "Post date"
@@ -10168,7 +10173,7 @@ msgstr "añadir nueva campaña"
 
 #: wpematico_class.php:188 includes/lib/welcome.php:190
 msgid "Getting Started"
-msgstr "Empezando"
+msgstr "Primeros pasos"
 
 #: wpematico_class.php:194 wpematico_class.php:355 wpematico_class.php:356
 #: includes/dashboard-widgets.php:552 includes/debug_page.php:2927
@@ -10234,7 +10239,7 @@ msgstr ""
 
 #: wpematico_class.php:268
 msgid "Hide Reviews on Settings"
-msgstr "Ocultar las revisiones de los ajustes"
+msgstr "Ocultar las valoraciones en los ajustes"
 
 #: wpematico_class.php:274
 msgid ""
@@ -10280,7 +10285,7 @@ msgid ""
 "You must click the Save Changes button at the bottom of the screen for new "
 "settings to take effect."
 msgstr ""
-"Debe hacer clic en el botón Guardar cambios en la parte inferior de la "
+"Tienes que hacer clic en el botón Guardar cambios en la parte inferior de la "
 "pantalla para que los nuevos ajustes surtan efecto."
 
 #: wpematico_class.php:333 wpematico_class.php:334
@@ -10319,6 +10324,112 @@ msgstr "Extensiones WPeMatico"
 #: includes/plugin_functions.php:360
 msgid "Extensions"
 msgstr "Extensiones"
+
+#: includes/lib/licenses_handlers.php:415
+#: includes/lib/licenses_handlers.php:463
+#: includes/lib/licenses_handlers.php:474
+#: includes/lib/licenses_handlers.php:525
+msgid "The license server did not answer. Try again in a moment."
+msgstr ""
+"El servidor de licencias no respondió. Inténtalo de nuevo en un momento."
+
+#: includes/lib/licenses_handlers.php:418
+msgid "License activated for this site!"
+msgstr "¡Licencia activada para este sitio!"
+
+#: includes/lib/licenses_handlers.php:425
+msgid "This license has expired."
+msgstr "Esta licencia ha caducado."
+
+#: includes/lib/licenses_handlers.php:426
+#: includes/lib/licenses_handlers.php:427
+msgid "This license has been disabled."
+msgstr "Esta licencia ha sido desactivada."
+
+#: includes/lib/licenses_handlers.php:428
+#: includes/lib/licenses_handlers.php:429
+msgid "This license key does not exist."
+msgstr "Esta clave de licencia no existe."
+
+#: includes/lib/licenses_handlers.php:430
+msgid "This license has no activations left."
+msgstr "Esta licencia no tiene activaciones disponibles."
+
+#: includes/lib/licenses_handlers.php:431
+#: includes/lib/licenses_handlers.php:432
+msgid "This license key is for another product."
+msgstr "Esta clave de licencia es de otro producto."
+
+#: includes/lib/licenses_handlers.php:435
+msgid "The license could not be activated."
+msgstr "No se pudo activar la licencia."
+
+#: includes/lib/licenses_handlers.php:466
+msgid "This key is valid, please save settings."
+msgstr "Esta clave es válida, guarda los ajustes."
+
+#: includes/lib/licenses_handlers.php:470
+msgid "Save a license key first."
+msgstr "Primero guarda una clave de licencia."
+
+#: includes/lib/licenses_handlers.php:498
+msgid "License deactivated for this site."
+msgstr "Licencia desactivada para este sitio."
+
+#: includes/lib/licenses_handlers.php:498
+msgid "The license could not be deactivated."
+msgstr "No se pudo desactivar la licencia."
+
+#: includes/lib/licenses_handlers.php:501
+msgid "The license is valid and active for this site."
+msgstr "La licencia es válida y está activa en este sitio."
+
+#: includes/lib/licenses_handlers.php:504
+msgid "The license is valid but this site is not activated with it."
+msgstr "La licencia es válida, pero este sitio no está activado con ella."
+
+#: includes/lib/licenses_handlers.php:524
+msgid "Working…"
+msgstr "Trabajando…"
+
+#: includes/lib/licenses_handlers.php:598
+msgid "unlimited"
+msgstr "ilimitadas"
+
+#: includes/lib/licenses_handlers.php:463
+msgid "Please wait a few seconds before asking the store again."
+msgstr "Espera unos segundos antes de volver a consultar la tienda."
+
+#. translators: %d: number of campaigns
+#: includes/campaigns_list.php:157
+msgid ""
+"%d active campaign has been waiting for its scheduled run for more than two "
+"days."
+msgid_plural ""
+"%d active campaigns have been waiting for their scheduled run for more than "
+"two days."
+msgstr[0] ""
+"%d campaña activa lleva más de dos días esperando su ejecución programada."
+msgstr[1] ""
+"%d campañas activas llevan más de dos días esperando su ejecución programada."
+
+#. translators: 1: the option's name, 2: the external cron address
+#: includes/campaigns_list.php:163
+msgid ""
+"%1$s is on, so campaigns run only when %2$s is called. If your server cron "
+"calls wp-cron.php instead, turn that option off."
+msgstr ""
+"%1$s está activada, así que las campañas solo se ejecutan cuando se llama a "
+"%2$s. Si el cron de tu servidor llama a wp-cron.php, desactiva esa opción."
+
+#: includes/campaigns_list.php:168
+msgid ""
+"Check that WordPress scheduled tasks (WP-Cron) run on this site: if "
+"DISABLE_WP_CRON is set, a server cron has to call wp-cron.php."
+msgstr ""
+"Comprueba que las tareas programadas de WordPress (WP-Cron) se ejecutan en "
+"este sitio: si DISABLE_WP_CRON está definido, un cron del servidor tiene que "
+"llamar a wp-cron.php."
 
 #~ msgid "Click here to access Campaigns, Settings, Tools, and Extensions."
 #~ msgstr "Pulsa aquí para ir a Campañas, Ajustes, Herramientas y Extensiones."
@@ -12863,87 +12974,3 @@ msgstr "Extensiones"
 #~ "Haz clic en la casilla de verificación \"Ocultar reseñas en la "
 #~ "configuración\" para evitar esto y muestra sólo un enlace a la página de "
 #~ "reseñas de Wordpress."
-
-#: includes/lib/licenses_handlers.php:415 includes/lib/licenses_handlers.php:463 includes/lib/licenses_handlers.php:474 includes/lib/licenses_handlers.php:525
-msgid "The license server did not answer. Try again in a moment."
-msgstr "El servidor de licencias no respondió. Inténtalo de nuevo en un momento."
-
-#: includes/lib/licenses_handlers.php:418
-msgid "License activated for this site!"
-msgstr "¡Licencia activada para este sitio!"
-
-#: includes/lib/licenses_handlers.php:425
-msgid "This license has expired."
-msgstr "Esta licencia ha caducado."
-
-#: includes/lib/licenses_handlers.php:426 includes/lib/licenses_handlers.php:427
-msgid "This license has been disabled."
-msgstr "Esta licencia ha sido deshabilitada."
-
-#: includes/lib/licenses_handlers.php:428 includes/lib/licenses_handlers.php:429
-msgid "This license key does not exist."
-msgstr "Esta clave de licencia no existe."
-
-#: includes/lib/licenses_handlers.php:430
-msgid "This license has no activations left."
-msgstr "Esta licencia no tiene activaciones disponibles."
-
-#: includes/lib/licenses_handlers.php:431 includes/lib/licenses_handlers.php:432
-msgid "This license key is for another product."
-msgstr "Esta clave de licencia es de otro producto."
-
-#: includes/lib/licenses_handlers.php:435
-msgid "The license could not be activated."
-msgstr "No se pudo activar la licencia."
-
-#: includes/lib/licenses_handlers.php:466
-msgid "This key is valid, please save settings."
-msgstr "Esta clave es válida, guarda los ajustes."
-
-#: includes/lib/licenses_handlers.php:470
-msgid "Save a license key first."
-msgstr "Primero guarda una clave de licencia."
-
-#: includes/lib/licenses_handlers.php:498
-msgid "License deactivated for this site."
-msgstr "Licencia desactivada para este sitio."
-
-#: includes/lib/licenses_handlers.php:498
-msgid "The license could not be deactivated."
-msgstr "No se pudo desactivar la licencia."
-
-#: includes/lib/licenses_handlers.php:501
-msgid "The license is valid and active for this site."
-msgstr "La licencia es válida y está activa en este sitio."
-
-#: includes/lib/licenses_handlers.php:504
-msgid "The license is valid but this site is not activated with it."
-msgstr "La licencia es válida, pero este sitio no está activado con ella."
-
-#: includes/lib/licenses_handlers.php:524
-msgid "Working…"
-msgstr "Trabajando…"
-
-#: includes/lib/licenses_handlers.php:598
-msgid "unlimited"
-msgstr "ilimitadas"
-
-#: includes/lib/licenses_handlers.php:463
-msgid "Please wait a few seconds before asking the store again."
-msgstr "Espera unos segundos antes de volver a consultar la tienda."
-
-#. translators: %d: number of campaigns
-#: includes/campaigns_list.php:157
-msgid "%d active campaign has been waiting for its scheduled run for more than two days."
-msgid_plural "%d active campaigns have been waiting for their scheduled run for more than two days."
-msgstr[0] "%d campaña activa lleva más de dos días esperando su ejecución programada."
-msgstr[1] "%d campañas activas llevan más de dos días esperando su ejecución programada."
-
-#. translators: 1: the option's name, 2: the external cron address
-#: includes/campaigns_list.php:163
-msgid "%1$s is on, so campaigns run only when %2$s is called. If your server cron calls wp-cron.php instead, turn that option off."
-msgstr "%1$s está activada, así que las campañas solo se ejecutan cuando se llama a %2$s. Si el cron de tu servidor llama a wp-cron.php, desactiva esa opción."
-
-#: includes/campaigns_list.php:168
-msgid "Check that WordPress scheduled tasks (WP-Cron) run on this site: if DISABLE_WP_CRON is set, a server cron has to call wp-cron.php."
-msgstr "Comprueba que las tareas programadas de WordPress (WP-Cron) se ejecutan en este sitio: si DISABLE_WP_CRON está definido, un cron del servidor tiene que llamar a wp-cron.php."

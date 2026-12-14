@@ -436,7 +436,7 @@ function wpematico_addons_search_script() {
 			$empty.find('td').text(strings.none);
 
 			function filter() {
-				var needle = $.trim($box.val()).toLowerCase(),
+				var needle = String($box.val()).trim().toLowerCase(),
 					shown  = 0;
 
 				$rows.each(function () {

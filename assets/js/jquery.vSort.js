@@ -33,7 +33,7 @@
 		ph=el.prev().outerHeight()/2,
 		nh=el.next().outerHeight()/2;
 		el.addClass(Dragging);
-		d.bind(Moving,function(e){
+		d.on(Moving,function(e){
 			e.preventDefault();
 			tY=(e.pageY || e.originalEvent.touches[0].pageY)-mY;
 			if(t + tY < 0) tY=-1*t;
@@ -48,8 +48,8 @@
 			}
 			el.css({'top':tY+'px'});
 		});
-		d.bind(MoveEnd,function(e){
-			d.unbind(Moving+MoveEnd);
+		d.on(MoveEnd,function(e){
+			d.off(Moving+MoveEnd);
 			(function R(){
 				if(tY>3){tY-=3;}
 				else if(tY<-3){tY+=3;}
@@ -75,7 +75,7 @@
 		nh=el.next().outerHeight()/2;
 	};
 	$.fn.vSort = function(){
-		$(SortHandle).attr("unselectable","on").unbind(MoveStart,M).bind(MoveStart,M);
+		$(SortHandle).attr("unselectable","on").off(MoveStart,M).on(MoveStart,M);
 	};
 	$("<style>."+Sortitem+"{position:relative;}."+Sortitem+" "+SortHandle+"{cursor:move;}."+Sortitem+"."+Dragging+"{z-index:9999;opacity:.85;-webkit-"+BoxShadow+BoxShadow+"}</style>").appendTo("head");
 	d.ready(function(){d.vSort();});

@@ -71,8 +71,8 @@ jQuery(document).ready(function ($) {
 // number, and a campaign type can report a count of its own.
 function update_count_cell(c_ID) {
     var $count = jQuery("tr#post-" + c_ID + " > .count");
-    var bef_posts = jQuery.trim($count.text());
-    var ret_posts = jQuery.trim(jQuery('#log_message_' + c_ID).nextAll('.ret_countcell').first().text());
+    var bef_posts = $count.text().trim();
+    var ret_posts = jQuery('#log_message_' + c_ID).nextAll('.ret_countcell').first().text().trim();
 
     if (ret_posts === '') {
         return;

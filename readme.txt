@@ -2,7 +2,7 @@
 Contributors: etruel, khaztiel, gerarjos14, sniuk
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=B8V39NWK3NFQU
 Tags: RSS, XML, feed to post, rss aggregator, content curation
-Stable tag: 2.9.3
+Stable tag: 2.9.4
 Tested up to: 7.2
 Requires at least: 4.8
 Requires PHP: 7.0
@@ -227,6 +227,12 @@ We welcome tutorials, videos, PDFs, and feature suggestions. Send contributions 
 == Changelog ==
 
 > See all detailed changelog at [WPeMatico Releases](https://wpematico.com/releases/)
+
+= 2.9.4 =
+
+* **Improved:** Tested with WordPress 7.2.
+* **Improved:** The Spanish (Spain) translation follows the official WordPress.org glossary and the wording approved by the translation team.
+* **Improved:** The admin scripts are ready for the next jQuery version.
 
 = 2.9.3 – Nov 25, 2026 =
 

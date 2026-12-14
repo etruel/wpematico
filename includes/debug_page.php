@@ -423,7 +423,7 @@ function wpematico_tools_section_feed_viewer() {
 				if (running) {
 					return;
 				}
-				var url = $.trim($link.val());
+				var url = String($link.val()).trim();
 				if (url === '') {
 					setNotice('warning');
 					$label.text(strings.empty);
