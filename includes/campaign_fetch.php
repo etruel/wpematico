@@ -767,6 +767,10 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
             'post_parent' => $this->current_item['post_parent'],
             'ping_status' => ($this->current_item['allowpings']) ? "open" : "closed"
         );
+        // A draft with no GMT date gets the date of the moment it is published.
+        if (!empty($args['post_date'])) {
+            $args['post_date_gmt'] = get_gmt_from_date($args['post_date']);
+        }
 
         if (!empty($this->current_item['categories']) && is_object_in_taxonomy($args['post_type'], 'category')) {
             if (empty($args['post_category'])) {
