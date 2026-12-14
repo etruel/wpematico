@@ -1191,7 +1191,22 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
 				 */
 				apply_filters('wpematico_fetch_posts_summary', sprintf(__('Processed Posts: %s', 'wpematico'), $this->fetched_posts), $this->campaign, $this->fetched_posts);
         $message = '<p>' . $Suss . '  <a href="JavaScript:void(0);" style="font-weight: bold; text-decoration:none; display:inline;" onclick="jQuery(\'#log_message_' . $this->campaign_id . '\').fadeToggle().addClass(\'active\'); jQuery(\'body\').addClass(\'wpe_modal_log-is-active\');"><span class="dashicons dashicons-info-outline" title="'. __('Show detailed Log', 'wpematico') . '"></span>.</a></p>';
-        $campaign_log_message = $message . '<div id="log_message_' . $this->campaign_id . '" class="wpe_modal_log-box fade" style="display:none;"><div class="wpe_modal_log-body"><a href="JavaScript:void(0);" class="wpe_modal_log-close" onclick="jQuery(\'#log_message_' . $this->campaign_id . '\').fadeToggle().removeClass(\'active\'); jQuery(\'body\').removeClass(\'wpe_modal_log-is-active\');"><span class="dashicons dashicons-no-alt"></span></a><div class="wpe_modal_log-header"><h3>'. $this->campaign['campaign_title'] .' - #'. $this->campaign_id .'</h3></div><div class="wpe_modal_log-content">' . $campaign_log_message . '</div></div></div><span id="ret_lastruntime" style="display:none;">' . $this->campaign["lastruntime"] . '</span><span id="ret_lastposts" style="display:none;">' . $this->fetched_posts . '</span>' . $this->count_cell_marker();
+        $campaign_log_message = $message . '<div id="log_message_' . $this->campaign_id . '" class="wpe_modal_log-box fade" style="display:none;"><div class="wpe_modal_log-body"><a href="JavaScript:void(0);" class="wpe_modal_log-close" onclick="jQuery(\'#log_message_' . $this->campaign_id . '\').fadeToggle().removeClass(\'active\'); jQuery(\'body\').removeClass(\'wpe_modal_log-is-active\');"><span class="dashicons dashicons-no-alt"></span></a><div class="wpe_modal_log-header"><h3>'. $this->campaign['campaign_title'] .' - #'. $this->campaign_id .'</h3></div><div class="wpe_modal_log-content">' . $campaign_log_message . '</div></div></div><span id="ret_lastruntime" style="display:none;">' . $this->campaign["lastruntime"] . '</span><span id="ret_lastposts" style="display:none;">' . $this->fetched_posts . '</span>' . $this->count_cell_marker() . $this->run_dates_marker();
+    }
+
+    /**
+     * Last and next run of this campaign, so the list and the editor can show them
+     * after a manual run without a reload.
+     */
+    private function run_dates_marker() {
+        if (!wp_doing_ajax()) {
+            return '';
+        }
+        $marker = '<span class="ret_lastrun" style="display:none;">' . esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), $this->campaign['lastrun'])) . '</span>';
+        if (!empty($this->campaign['activated']) && !empty($this->campaign['cronnextrun'])) {
+            $marker .= '<span class="ret_nextrun" style="display:none;">' . WPeMatico::next_run_html($this->campaign['cronnextrun']) . '</span>';
+        }
+        return $marker;
     }
 
     /**

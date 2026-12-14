@@ -233,6 +233,7 @@ We welcome tutorials, videos, PDFs, and feature suggestions. Send contributions 
 * **Improved:** Tested with WordPress 7.2.
 * **Improved:** The Spanish (Spain) translation follows the official WordPress.org glossary and the wording approved by the translation team.
 * **Improved:** The admin scripts are ready for the next jQuery version.
+* **Improved:** After *Run Once*, the campaigns list and the campaign editor show the new last run, its runtime and the next scheduled run right away.
 * **Improved:** Drafts created with the original date of the feed item keep that date when they are published.
 
 = 2.9.3 – Nov 25, 2026 =

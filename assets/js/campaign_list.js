@@ -95,6 +95,16 @@ function update_runtime_cell(c_ID) {
     var $ret = jQuery('#campaign-running-' + c_ID + ' #ret_lastruntime');
     if ($runtime.length && $ret.length) {
         $runtime.html($ret.html()).attr('style', 'font-weight: bold;');
+        jQuery('tr#post-' + c_ID + ' .wpe_lastruntime').show();
+    }
+    var $answer = jQuery('#campaign-running-' + c_ID);
+    var $lastrun = $answer.find('.ret_lastrun');
+    if ($lastrun.length) {
+        jQuery('tr#post-' + c_ID + ' .wpe_lastrun').text($lastrun.text());
+    }
+    var $nextrun = $answer.find('.ret_nextrun');
+    if ($nextrun.length) {
+        jQuery('tr#post-' + c_ID + ' .wpe_nextrun').html($nextrun.html());
     }
 }
 

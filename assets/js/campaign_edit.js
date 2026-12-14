@@ -225,6 +225,15 @@ jQuery(document).ready(function ($) {
 				$("#poststuff").prepend('<div id="fieldserror" class="error fade">' + msgdev + '</div>');
 			} else {
 				$("#poststuff").prepend('<div id="fieldserror" class="updated fade">' + msgdev + '</div>');
+				var $answer = $('#fieldserror');
+				if ($answer.find('.ret_lastrun').length) {
+					$('.table_wpematico_details .wpe_lastrun').text($answer.find('.ret_lastrun').text());
+					$('.table_wpematico_details #lastruntime').text($answer.find('#ret_lastruntime').text());
+					$('.table_wpematico_details .wpe_lastrun_row').show();
+				}
+				if ($answer.find('.ret_nextrun .wpe_nextrun_date').length) {
+					$('.table_wpematico_details .wpe_nextrun_date').text($answer.find('.ret_nextrun .wpe_nextrun_date').text());
+				}
 			}
 			$('html').css('cursor', 'auto');
 			$('#run_now').removeClass('green');

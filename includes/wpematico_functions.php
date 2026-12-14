@@ -1321,6 +1321,16 @@ if (!class_exists('WPeMatico_functions')) {
 		}
 
 		/**
+		 * The "Next Run:" line of the campaigns list, also sent back by a manual run.
+		 *
+		 * @param  int $timestamp
+		 * @return string
+		 */
+		public static function next_run_html($timestamp) {
+			return '<b>' . esc_html__('Next Run:', 'wpematico') . '</b> <span class="wpe_nextrun_date">' . esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), $timestamp)) . '</span>';
+		}
+
+		/**
 		 * Clears the last run timeout marker of a campaign.
 		 *
 		 * @param  int $campaign_id

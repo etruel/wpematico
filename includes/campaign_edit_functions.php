@@ -150,20 +150,19 @@ class WPeMatico_Campaign_edit_functions {
 				?>
 				<tr>
 					<td><?php _e('Next Run:', 'wpematico'); ?></td>
-					<td><b class="red"><?php echo wp_date( get_option('date_format').' '. get_option('time_format'), $cronnextrun ); ?></b></td>
+					<td><b class="red wpe_nextrun_date"><?php echo esc_html(wp_date( get_option('date_format').' '. get_option('time_format'), $cronnextrun )); ?></b></td>
 				</tr>
 				<?php endif; ?>
-				<?php 
-				if ($lastrun) : ?>
-				<tr>
+				<?php // Printed even before the first run, so a manual run can fill them in place.
+				$lastrun_style = $lastrun ? '' : ' style="display:none;"'; ?>
+				<tr class="wpe_lastrun_row"<?php echo $lastrun_style; ?>>
 					<td><?php _e('Last run:', 'wpematico'); ?></td>
-					<td><?php echo wp_date( get_option('date_format').' '. get_option('time_format'), $lastrun ); ?></td>
+					<td class="wpe_lastrun"><?php echo $lastrun ? esc_html(wp_date( get_option('date_format').' '. get_option('time_format'), $lastrun )) : ''; ?></td>
 				</tr>
-				<tr>
+				<tr class="wpe_lastrun_row"<?php echo $lastrun_style; ?>>
 					<td><?php _e('Time taken:', 'wpematico'); ?></td>
 					<td><span id="lastruntime"><?php echo esc_html($lastruntime); ?></span> <?php _e('sec.', 'wpematico' ); ?></td>
 				</tr>
-				<?php endif; ?>
 				<?php if ($starttime <= 0 && !empty($last_timeout)) : ?>
 				<tr>
 					<td><?php _e('Run status:', 'wpematico'); ?></td>

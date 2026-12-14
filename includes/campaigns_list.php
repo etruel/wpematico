@@ -1014,14 +1014,9 @@ if (!class_exists('WPeMatico_Campaigns')) :
 						$lastrun	 = get_post_meta($post_id, 'lastrun', true);
 						$lastrun	 = (isset($lastrun) && !empty($lastrun) ) ? $lastrun : $campaign_data['lastrun'];
 						$lastruntime = (isset($campaign_data['lastruntime'])) ? $campaign_data['lastruntime'] : '';
-						if ($lastrun) {
-							echo esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), $lastrun));
-							if (isset($lastruntime) && !empty($lastruntime)) {
-								echo ' : ' . esc_html__('Runtime:', 'wpematico') . ' <span id="lastruntime">' . esc_html($lastruntime) . '</span> ' . esc_html__('sec.', 'wpematico');
-							}
-						} else {
-							echo esc_html__('None', 'wpematico');
-						}
+						// Both spans are always printed, so a manual run can fill them in place.
+						echo '<span class="wpe_lastrun">' . esc_html($lastrun ? wp_date(get_option('date_format') . ' ' . get_option('time_format'), $lastrun) : __('None', 'wpematico')) . '</span>';
+						echo '<span class="wpe_lastruntime"' . (($lastrun && '' !== (string) $lastruntime) ? '' : ' style="display:none;"') . '> : ' . esc_html__('Runtime:', 'wpematico') . ' <span id="lastruntime">' . esc_html($lastruntime) . '</span> ' . esc_html__('sec.', 'wpematico') . '</span>';
 						// Reading the lock first also clears it when stale and records the timeout.
 						$starttime	  = WPeMatico::get_campaign_running_since($post_id);
 						$activated	  = (bool) $campaign_data['activated'];
@@ -1032,11 +1027,11 @@ if (!class_exists('WPeMatico_Campaigns')) :
 						} elseif ($activated) { // Running play gris & grab rojo & stop gris
 							$cronnextrun = get_post_meta($post_id, 'cronnextrun', true);
 							$cronnextrun = (isset($cronnextrun) && !empty($cronnextrun) && ($cronnextrun > 0 ) ) ? $cronnextrun : $campaign_data['cronnextrun'];
-							$ltitle		 = '<b>' . __('Next Run:', 'wpematico') . '</b> ' . wp_date(get_option('date_format') . ' ' . get_option('time_format'), $cronnextrun);
+							$ltitle		 = WPeMatico::next_run_html($cronnextrun);
 						} else {  // Inactive play gris & grab gris & stop black
 							$ltitle = '';
 						}
-						?><div class=''><?php echo wp_kses_post($ltitle); ?></div><?php
+						?><div class="wpe_nextrun"><?php echo wp_kses_post($ltitle); ?></div><?php
 						if ($starttime <= 0 && !empty($last_timeout)) {
 							/* translators: %1$s Seconds the dead run had been holding the lock. %2$s Date and time it was detected. */
 							$timeout_text = sprintf(
