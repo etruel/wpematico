@@ -953,7 +953,7 @@ if (!class_exists('WPeMatico_functions')) {
 			}
 			$campaigndata['campaign_feeds'] = (array) $campaign_feeds;
 
-			$campaigndata['cron'] = (!isset($post_data['cronminutes'])) ? ((!isset($post_data['cron'])) ? '0 3 * * *' : $post_data['cron']) : WPeMatico::cron_string($post_data);
+			$campaigndata['cron'] = WPeMatico::sanitize_cron((!isset($post_data['cronminutes'])) ? ((!isset($post_data['cron'])) ? '' : $post_data['cron']) : WPeMatico::cron_string($post_data));
 
 			$campaigndata['cronnextrun'] = (isset($post_data['cronnextrun']) && !empty($post_data['cronnextrun'])) ? (int) $post_data['cronnextrun'] : (int) WPeMatico::time_cron_next($campaigndata['cron']);
 
@@ -2481,6 +2481,12 @@ if (!class_exists('WPeMatico_functions')) {
 
 // ********************************** CRON FUNCTIONS
 		public static function cron_string($array_post) {
+			foreach (array('cronminutes', 'cronhours', 'cronmday', 'cronmon', 'cronwday') as $field) {
+				$array_post[$field] = isset($array_post[$field]) ? array_values(array_filter((array) $array_post[$field], 'is_scalar')) : array();
+				if (empty($array_post[$field])) {
+					$array_post[$field] = array('*');
+				}
+			}
 			if ($array_post['cronminutes'][0] == '*' or empty($array_post['cronminutes'])) {
 				if (!empty($array_post['cronminutes'][1])) {
 					$array_post['cronminutes'] = array('*/' . $array_post['cronminutes'][1]);
@@ -2513,6 +2519,22 @@ if (!class_exists('WPeMatico_functions')) {
 					$array_post['cronwday'] = array('*');
 			}
 			return implode(",", $array_post['cronminutes']) . ' ' . implode(",", $array_post['cronhours']) . ' ' . implode(",", $array_post['cronmday']) . ' ' . implode(",", $array_post['cronmon']) . ' ' . implode(",", $array_post['cronwday']);
+		}
+
+		/**
+		 * A five-field cron expression, or the default schedule when the value is not one.
+		 */
+		public static function sanitize_cron($cron) {
+			$fields = is_string($cron) ? preg_split('/\s+/', trim($cron)) : array();
+			if (count($fields) !== 5) {
+				return '0 3 * * *';
+			}
+			foreach ($fields as $field) {
+				if (!preg_match('#^[0-9*,/-]+$#', $field)) {
+					return '0 3 * * *';
+				}
+			}
+			return implode(' ', $fields);
 		}
 
 		//******************************************************************************

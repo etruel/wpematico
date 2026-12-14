@@ -235,6 +235,7 @@ We welcome tutorials, videos, PDFs, and feature suggestions. Send contributions 
 * **Improved:** The admin scripts are ready for the next jQuery version.
 * **Improved:** After *Run Once*, the campaigns list and the campaign editor show the new last run, its runtime and the next scheduled run right away.
 * **Improved:** Drafts created with the original date of the feed item keep that date when they are published.
+* **Security:** The campaign schedule accepts only valid cron expressions and is always shown as plain text. Thanks to Wordfence for reporting.
 
 = 2.9.3 – Nov 25, 2026 =
 

@@ -1016,7 +1016,7 @@ public static function cron_box( $post ) {
 	<?php 
 	/* translators: %s Link to WikiPedia 'Cron'  */
 	printf(__('Working as %s job schedule:', 'wpematico'), '<a href="http://wikipedia.org/wiki/Cron" target="_blank">Cron</a>'); 
-	echo ' <i>'.$cron.'</i> <br />'; 
+	echo ' <i>' . esc_html($cron) . '</i> <br />'; 
 	_e('Next runtime:', 'wpematico' ); echo ' '.wp_date( (get_option('date_format').' '.get_option('time_format') ),WPeMatico :: time_cron_next($cron) );
 		//_e('Next runtime:', 'wpematico' ); echo ' '.date('D, M j Y H:i',WPeMatico :: time_cron_next($cron));
 	?>
