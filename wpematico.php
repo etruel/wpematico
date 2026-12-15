@@ -145,6 +145,9 @@ if (!class_exists('Main_WPeMatico')) {
 			require_once(WPEMATICO_PLUGIN_DIR . 'wpematico_class.php');
 			require_once(WPEMATICO_PLUGIN_DIR . 'includes/xml-importer.php');
 			require_once(WPEMATICO_PLUGIN_DIR . 'includes/cron.php');
+			if (!wp_doing_cron() && !wp_doing_ajax()) {
+				require_once(WPEMATICO_PLUGIN_DIR . 'includes/admin-bar.php');
+			}
 			// Campaign types: after wpematico_class.php, which owns the option key the
 			// loader reads, and outside the is_admin() block — a campaign type has to
 			// exist when the campaign runs in cron too.

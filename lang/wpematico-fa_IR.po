@@ -12551,3 +12551,7 @@ msgstr "%1$s روشن است، پس کمپین‌ها فقط وقتی اجرا �
 #: includes/campaigns_list.php:168
 msgid "Check that WordPress scheduled tasks (WP-Cron) run on this site: if DISABLE_WP_CRON is set, a server cron has to call wp-cron.php."
 msgstr "بررسی کنید که کارهای زمان‌بندی‌شدهٔ وردپرس (WP-Cron) در این سایت اجرا می‌شوند: اگر DISABLE_WP_CRON تنظیم شده باشد، یک کرون سرور باید wp-cron.php را فرا بخواند."
+
+#: includes/admin-bar.php:41
+msgid "Upgrade"
+msgstr "ارتقا"

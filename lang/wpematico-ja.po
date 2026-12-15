@@ -10246,3 +10246,7 @@ msgstr "%1$s がオンのため、キャンペーンは %2$s が呼び出され�
 #: includes/campaigns_list.php:168
 msgid "Check that WordPress scheduled tasks (WP-Cron) run on this site: if DISABLE_WP_CRON is set, a server cron has to call wp-cron.php."
 msgstr "このサイトで WordPress の予定タスク (WP-Cron) が実行されているか確認してください。DISABLE_WP_CRON が設定されている場合は、サーバーの cron が wp-cron.php を呼び出す必要があります。"
+
+#: includes/admin-bar.php:41
+msgid "Upgrade"
+msgstr "アップグレード"

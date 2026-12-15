@@ -552,53 +552,7 @@ class Manager
 	{
 		global $pagenow, $page_hook;
 		if ($pagenow == 'admin.php' && strpos($page_hook, 'wpematico_dashboard') !== false) {
-		?>
-			<div id="wpe-site-checkout" class="wpe_modal_log-box fade" style="display:none;">
-				<div id="wpe-site-checkout-content" class="wpe_modal_log-body">
-					<a href="JavaScript:void(0);" class="wpe_modal_log-close" onclick="jQuery('#wpe-site-checkout').fadeToggle().removeClass('active'); jQuery('body').removeClass('wpe_modal_log-is-active');">
-						<span class="dashicons dashicons-no-alt"></span>
-					</a>
-					<div class="wpe-iframe-container"></div>
-				</div>
-			</div>
-
-			<script type="text/javascript">
-				jQuery(document).ready(function($) {
-					$('.wpe-site-checkout-link').on('click', function(e) {
-						e.preventDefault();
-
-						$('#wpe-site-checkout').fadeIn().addClass('active');
-						$('body').addClass('wpe_modal_log-is-active');
-
-						// Build the iframe.
-						$('.wpe-iframe-container').html(
-							$('<iframe>', {
-								'title': 'OnSite Checkout',
-								'width': '100%',
-								'height': '100%',
-								'src': 'https://wpematico.com/site-checkout/',
-								'frameborder': '0',
-								'allowfullscreen': ''
-							})
-						);
-					});
-
-					// Click outside modal content closes it
-					$(document).on('click', '#wpe-site-checkout', function(e) {
-						if (e.target === this) {
-							$('#wpe-site-checkout').fadeOut().removeClass('active');
-							$('body').removeClass('wpe_modal_log-is-active');
-						}
-					});
-
-					// Close button
-					$(document).on('click', '.wpe_modal_log-close', function() {
-						$('#wpe-site-checkout').fadeOut().removeClass('active');
-						$('body').removeClass('wpe_modal_log-is-active');
-					});
-				});
-			</script>
-<?php
+			\WPeMatico_Admin_Bar::checkout_modal();
 		}
 	}
 }

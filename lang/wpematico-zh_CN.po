@@ -11904,3 +11904,7 @@ msgstr "%1$s 已开启，因此采集任务只在调用 %2$s 时运行。如果�
 #: includes/campaigns_list.php:168
 msgid "Check that WordPress scheduled tasks (WP-Cron) run on this site: if DISABLE_WP_CRON is set, a server cron has to call wp-cron.php."
 msgstr "请检查本站的 WordPress 计划任务（WP-Cron）是否在运行：如果设置了 DISABLE_WP_CRON，需要由服务器的 cron 调用 wp-cron.php。"
+
+#: includes/admin-bar.php:41
+msgid "Upgrade"
+msgstr "升级"

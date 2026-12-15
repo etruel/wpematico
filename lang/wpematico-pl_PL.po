@@ -10408,3 +10408,7 @@ msgstr "Opcja %1$s jest włączona, więc kampanie uruchamiają się tylko po wy
 #: includes/campaigns_list.php:168
 msgid "Check that WordPress scheduled tasks (WP-Cron) run on this site: if DISABLE_WP_CRON is set, a server cron has to call wp-cron.php."
 msgstr "Sprawdź, czy zaplanowane zadania WordPressa (WP-Cron) działają na tej witrynie: jeśli ustawiono DISABLE_WP_CRON, cron serwera musi wywoływać wp-cron.php."
+
+#: includes/admin-bar.php:41
+msgid "Upgrade"
+msgstr "Ulepsz"

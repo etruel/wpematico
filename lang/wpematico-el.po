@@ -13116,3 +13116,7 @@ msgstr "Η επιλογή %1$s είναι ενεργή, οπότε οι καμπ
 #: includes/campaigns_list.php:168
 msgid "Check that WordPress scheduled tasks (WP-Cron) run on this site: if DISABLE_WP_CRON is set, a server cron has to call wp-cron.php."
 msgstr "Ελέγξτε ότι οι προγραμματισμένες εργασίες του WordPress (WP-Cron) εκτελούνται σε αυτόν τον ιστότοπο: αν έχει οριστεί το DISABLE_WP_CRON, ένα cron του διακομιστή πρέπει να καλεί το wp-cron.php."
+
+#: includes/admin-bar.php:41
+msgid "Upgrade"
+msgstr "Αναβάθμιση"

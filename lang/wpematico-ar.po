@@ -12370,3 +12370,7 @@ msgstr "الخيار %1$s مفعّل، لذا لا تعمل الحملات إل�
 #: includes/campaigns_list.php:168
 msgid "Check that WordPress scheduled tasks (WP-Cron) run on this site: if DISABLE_WP_CRON is set, a server cron has to call wp-cron.php."
 msgstr "تحقّق من أن المهام المجدولة في ووردبريس (WP-Cron) تعمل على هذا الموقع: إذا كان DISABLE_WP_CRON مضبوطًا، فيجب أن تستدعي مهمة كرون على الخادم الملف wp-cron.php."
+
+#: includes/admin-bar.php:41
+msgid "Upgrade"
+msgstr "ترقية"

@@ -12974,3 +12974,7 @@ msgstr ""
 #~ "Haz clic en la casilla de verificación \"Ocultar reseñas en la "
 #~ "configuración\" para evitar esto y muestra sólo un enlace a la página de "
 #~ "reseñas de Wordpress."
+
+#: includes/admin-bar.php:41
+msgid "Upgrade"
+msgstr "Mejorar"

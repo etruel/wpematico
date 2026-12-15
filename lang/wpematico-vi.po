@@ -10190,3 +10190,7 @@ msgstr "%1$s đang bật, nên các chiến dịch chỉ chạy khi %2$s đượ
 #: includes/campaigns_list.php:168
 msgid "Check that WordPress scheduled tasks (WP-Cron) run on this site: if DISABLE_WP_CRON is set, a server cron has to call wp-cron.php."
 msgstr "Hãy kiểm tra xem các tác vụ theo lịch của WordPress (WP-Cron) có chạy trên trang web này không: nếu DISABLE_WP_CRON được đặt, một cron của máy chủ phải gọi wp-cron.php."
+
+#: includes/admin-bar.php:41
+msgid "Upgrade"
+msgstr "Nâng cấp"

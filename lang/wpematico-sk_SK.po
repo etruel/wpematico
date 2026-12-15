@@ -12750,3 +12750,7 @@ msgstr "Možnosť %1$s je zapnutá, takže kampane sa spúšťajú iba pri volan
 #: includes/campaigns_list.php:168
 msgid "Check that WordPress scheduled tasks (WP-Cron) run on this site: if DISABLE_WP_CRON is set, a server cron has to call wp-cron.php."
 msgstr "Skontrolujte, či na vašej webovej stránke bežia plánované úlohy WordPressu (WP-Cron): ak je nastavená konštanta DISABLE_WP_CRON, cron servera musí volať wp-cron.php."
+
+#: includes/admin-bar.php:41
+msgid "Upgrade"
+msgstr "Vylepšiť"

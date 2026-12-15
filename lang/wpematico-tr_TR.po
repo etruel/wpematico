@@ -10340,3 +10340,7 @@ msgstr "%1$s açık, bu yüzden kampanyalar yalnızca %2$s çağrıldığında �
 #: includes/campaigns_list.php:168
 msgid "Check that WordPress scheduled tasks (WP-Cron) run on this site: if DISABLE_WP_CRON is set, a server cron has to call wp-cron.php."
 msgstr "WordPress zamanlanmış görevlerinin (WP-Cron) bu sitede çalıştığını denetleyin: DISABLE_WP_CRON tanımlıysa wp-cron.php'yi bir sunucu cron'u çağırmalıdır."
+
+#: includes/admin-bar.php:41
+msgid "Upgrade"
+msgstr "Yükselt"

@@ -8039,3 +8039,7 @@ msgstr ""
 #: wpematico_class.php:409 includes/class-tour-helper.php:224 includes/plugin_functions.php:360
 msgid "Extensions"
 msgstr ""
+
+#: includes/admin-bar.php:41
+msgid "Upgrade"
+msgstr ""

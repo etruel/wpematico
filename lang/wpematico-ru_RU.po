@@ -12801,3 +12801,7 @@ msgstr "Опция %1$s включена, поэтому кампании зап
 #: includes/campaigns_list.php:168
 msgid "Check that WordPress scheduled tasks (WP-Cron) run on this site: if DISABLE_WP_CRON is set, a server cron has to call wp-cron.php."
 msgstr "Убедитесь, что запланированные задачи WordPress (WP-Cron) выполняются на этом сайте: если задана константа DISABLE_WP_CRON, cron сервера должен вызывать wp-cron.php."
+
+#: includes/admin-bar.php:41
+msgid "Upgrade"
+msgstr "Улучшить"
