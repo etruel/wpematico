@@ -118,7 +118,9 @@ class WPeMatico_XML_Importer {
             
             $data_xml = apply_filters('wpematico_xml_file_fetch', '', $campaign);
             if( empty( $data_xml ) ) {
+                $previous_kind = WPeMatico::begin_source_request('feed');
                 $data_xml = WPeMatico::wpematico_get_contents( $campaign['campaign_xml_feed_url'], true );
+                WPeMatico::end_source_request($previous_kind);
             }
 
 
@@ -428,7 +430,9 @@ class WPeMatico_XML_Importer {
         
         if( empty( $data_xml ) ) {
             if ( ! empty( $campaign_xml_feed_url ) ) {
+                $previous_kind = WPeMatico::begin_source_request('feed');
                 $data_xml = WPeMatico::wpematico_get_contents( $campaign_xml_feed_url, true );
+                WPeMatico::end_source_request($previous_kind);
             }
             
         }

@@ -228,7 +228,9 @@ We welcome tutorials, videos, PDFs, and feature suggestions. Send contributions 
 
 > See all detailed changelog at [WPeMatico Releases](https://wpematico.com/releases/)
 
-= 2.9.4 =
+= 2.9.4 – Dec 15, 2026 =
+
+> _**Recommended security update for all users.**_
 
 * **Improved:** Tested with WordPress 7.2.
 * **Improved:** The Spanish (Spain) translation follows the official WordPress.org glossary and the wording approved by the translation team.
@@ -236,7 +238,10 @@ We welcome tutorials, videos, PDFs, and feature suggestions. Send contributions 
 * **Improved:** After *Run Once*, the campaigns list and the campaign editor show the new last run, its runtime and the next scheduled run right away.
 * **Improved:** Drafts created with the original date of the feed item keep that date when they are published.
 * **New:** A WPeMatico menu in the toolbar, on the admin and on the site, gives administrators one-click access to the Dashboard, Campaigns, Feed List, Settings, System Status and Extensions.
+* **New:** *Use External Proxy* card in the Dashboard, for sources that answer 403 or refuse the connection: with WPeMatico Professional, the campaigns you choose read their feed, their article pages and their images through an HTTP or SOCKS proxy.
+* **Improved:** Images whose file name comes in an older encoding (Latin-1, as in `caf%E9.jpg`) are saved under their own readable name.
 * **Security:** The campaign schedule accepts only valid cron expressions and is always shown as plain text. Thanks to Wordfence for reporting.
+* **Note:** WPeMatico Professional users: update Professional to 3.7.5 together with this version.
 
 = 2.9.3 – Nov 25, 2026 =
 
@@ -490,6 +495,9 @@ For the changelog of earlier versions, please refer to changelog.md file or [the
 
 
 == Upgrade Notice ==
+
+= 2.9.4 =
+Recommended security update. Using WPeMatico Professional? Update it to 3.7.5 together with this version.
 
 = 2.9.2 =
 Recommended security update.

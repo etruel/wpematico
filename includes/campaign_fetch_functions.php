@@ -447,6 +447,7 @@ class wpematico_campaign_fetch_functions {
 			return $current;
 		}
 
+		$previous_kind = WPeMatico::begin_source_request('link');
 		for ($hop = 0; $hop < 5; $hop++) {
 			$left = $deadline - microtime(true);
 			if ($left <= 0) {
@@ -478,6 +479,7 @@ class wpematico_campaign_fetch_functions {
 			}
 			$current = $next;
 		}
+		WPeMatico::end_source_request($previous_kind);
 
 		return $current;
 	}
@@ -538,7 +540,9 @@ class wpematico_campaign_fetch_functions {
 							
 						} else { // Upload fail 
 							// try other methods
+							$previous_kind = WPeMatico::begin_source_request('file');
 							$bits = WPeMatico::wpematico_get_contents($imagen_src_real); // Read the file
+							WPeMatico::end_source_request($previous_kind);
 							
 							if (!$bits) { //Reading errors
 								// Actions if give nothing or getting errors 
@@ -752,8 +756,15 @@ class wpematico_campaign_fetch_functions {
 		$ext = pathinfo($basename, PATHINFO_EXTENSION);
 		$filename = pathinfo($basename, PATHINFO_FILENAME);
 
+		// A name encoded in Latin-1 (caf%E9.jpg) is not UTF-8, and the /u pattern below would return null.
+		if (!mb_check_encoding($filename, 'UTF-8')) {
+			$filename = mb_convert_encoding($filename, 'UTF-8', 'ISO-8859-1');
+		}
 		// Allow Chinese characters, letters, numbers, underscores, and dashes
-		$filename = preg_replace('/[^\p{L}\p{N}_-]/u', '', $filename);
+		$filename = (string) preg_replace('/[^\p{L}\p{N}_-]/u', '', $filename);
+		if ('' === $filename) {
+			$filename = substr(md5($imagen_src_real), 0, 12);
+		}
 
 		// We need to trim the number of characters in the filename to avoid upload errors by OS limits, while ensuring UTF-8 encoding. 
 		// Trim the filename to 200 (because windows?)
@@ -1276,7 +1287,9 @@ class wpematico_campaign_fetch_functions {
 							$current_item['content'] = str_replace($audio_src, $audio_dst_url, $current_item['content']);
 							$audio_new_url_array[]	 = $audio_dst_url;
 						} else { // failed -> fall back to the others
+							$previous_kind = WPeMatico::begin_source_request('file');
 							$bits	 = WPeMatico::wpematico_get_contents($audio_src_real);
+							WPeMatico::end_source_request($previous_kind);
 							$mirror	 = wp_upload_bits($new_audio_name, NULL, $bits);
 							if (!$mirror['error']) {
 								trigger_error($mirror['url'], E_USER_NOTICE);
@@ -1432,7 +1445,9 @@ class wpematico_campaign_fetch_functions {
 							$current_item['content'] = str_replace($video_src, $video_dst_url, $current_item['content']);
 							$video_new_url_array[]	 = $video_dst_url;
 						} else { // failed -> fall back to the others
+							$previous_kind = WPeMatico::begin_source_request('file');
 							$bits	 = WPeMatico::wpematico_get_contents($video_src_real);
+							WPeMatico::end_source_request($previous_kind);
 							$mirror	 = wp_upload_bits($new_video_name, NULL, $bits);
 							if (!$mirror['error']) {
 								trigger_error($mirror['url'], E_USER_NOTICE);

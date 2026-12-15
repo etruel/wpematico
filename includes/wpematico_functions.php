@@ -456,8 +456,10 @@ if (!class_exists('WPeMatico_functions')) {
 
 			$origin_content = '';
 			$wrote			= false;
-			// $wp_filesystem->get_contents in 'direct' method allows url downloads, other methods should work only on local files
-			if (defined('FS_METHOD') && FS_METHOD == 'direct') {
+			$previous_kind	= self::begin_source_request('file');
+			// $wp_filesystem->get_contents in 'direct' method allows url downloads, other methods should work only on local files.
+			// It reads through PHP streams, which no HTTP filter reaches, so an add-on can send the file to download_url() instead.
+			if (defined('FS_METHOD') && FS_METHOD == 'direct' && apply_filters('wpematico_direct_file_read', true, $url_origin)) {
 				$origin_content = $wp_filesystem->get_contents($url_origin);
 			}
 			if (empty($origin_content)) {
@@ -491,6 +493,7 @@ if (!class_exists('WPeMatico_functions')) {
 					$origin_content = WPeMatico::wpematico_get_contents($url_origin, array());
 				}
 			}
+			self::end_source_request($previous_kind);
 
 			if (!empty($origin_content)) {
 				$wrote = $wp_filesystem->put_contents($new_file, $origin_content);
@@ -2111,6 +2114,10 @@ if (!class_exists('WPeMatico_functions')) {
 //			$feed->feed_url								 = rawurldecode($feed->feed_url);
 			$feed->curl_options[CURLOPT_SSL_VERIFYHOST] = false;
 			$feed->curl_options[CURLOPT_SSL_VERIFYPEER] = false;
+			// @since 2.9.4 The fetch parameters may carry cURL options of their own (a proxy).
+			if (!empty($curl_options) && is_array($curl_options)) {
+				$feed->curl_options = array_replace($feed->curl_options, $curl_options);
+			}
 
 			$feed->set_item_limit($max);
 			$feed->set_stupidly_fast($stupidly_fast);
@@ -2884,6 +2891,47 @@ if (!class_exists('WPeMatico_functions')) {
 		public static function throttling_inserted_post($post_id = 0, $campaign = array()) {
 			global $cfg;
 			sleep($cfg['throttle']);
+		}
+
+		/**
+		 * The request to a campaign's source being made right now, by kind: 'feed', 'link'
+		 * (an item link's redirects), 'page' (the article) or 'file' (images, audio, video).
+		 * Empty for every other request -- APIs, licences, the store.
+		 *
+		 * Lets an add-on that hooks `http_api_curl` act on the requests to the source only.
+		 *
+		 * @since 2.9.4
+		 * @var string
+		 */
+		protected static $source_request = '';
+
+		/**
+		 * @since 2.9.4
+		 * @return string Kind of the request to the source in progress, '' when none.
+		 */
+		public static function source_request() {
+			return self::$source_request;
+		}
+
+		/**
+		 * Marks the requests that follow as requests to the source, until end_source_request().
+		 *
+		 * @since 2.9.4
+		 * @param  string $kind 'feed', 'link', 'page' or 'file'.
+		 * @return string The previous kind, to hand to end_source_request().
+		 */
+		public static function begin_source_request($kind) {
+			$previous			   = self::$source_request;
+			self::$source_request = (string) $kind;
+			return $previous;
+		}
+
+		/**
+		 * @since 2.9.4
+		 * @param string $previous What begin_source_request() returned.
+		 */
+		public static function end_source_request($previous) {
+			self::$source_request = (string) $previous;
 		}
 
 		/**

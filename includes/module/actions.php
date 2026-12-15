@@ -276,6 +276,16 @@ class Actions {
 				'pro_option'	=> 'enable_ramdom_words_rewrites',
 				'pro_link'		=> 'https://etruel.com/downloads/wpematico-professional/',
 				'disabled_text' => __('Available in the Professional addon.', 'wpematico')
+			], 'WPeMatico Professional', 'wpematico-professional'),
+			'external-proxy'	  => self::addon_feature_module([
+				'title'			=> __('Use External Proxy', 'wpematico'),
+				'desc'			=> __('Fetch the feeds, pages and images of selected campaigns through an HTTP or SOCKS5 proxy, for sources that answer 403 or refuse the connection.', 'wpematico'),
+				'icon'			=> 'admin-network',
+				'type'			=> 'standard',
+				'category'		=> ['external', 'advanced'],
+				'pro_option'	=> 'enable_external_proxy',
+				'pro_link'		=> 'https://etruel.com/downloads/wpematico-professional/',
+				'disabled_text' => __('Available in the Professional addon.', 'wpematico')
 			], 'WPeMatico Professional', 'wpematico-professional')
 		];
 	}

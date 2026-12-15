@@ -986,7 +986,9 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
 						
                     } else { // Upload failed 
 						// try other methods
+                        $previous_kind = WPeMatico::begin_source_request('file');
                         $bits = WPeMatico::wpematico_get_contents($imagen_src_real); // Read the file
+                        WPeMatico::end_source_request($previous_kind);
 						
 						if (!$bits) { //Reading errors
 							// Actions if give nothing or getting errors 

@@ -105,6 +105,12 @@ function wpematico_feed_viewer() {
 					'<code>' . esc_html($url) . '</code>'
 			);
 
+	/**
+	 * Lines added under the result, such as how the feed was read.
+	 * @since 2.9.4
+	 */
+	$resolved_note .= (string) apply_filters('wpematico_feed_viewer_note', '', $url, $fetch_feed_params);
+
 	$feed	= WPeMatico::fetchFeed($fetch_feed_params);
 	$errors = $feed->error();
 
@@ -133,10 +139,12 @@ function wpematico_feed_viewer() {
 	// private address is really serving is the point of this half of the screen, and
 	// this endpoint is manage_options. Keep both in mind before adding the check.
 	$timeout  = (int) apply_filters('wpematico_feed_viewer_request_timeout', 15, $url);
+	$previous_kind = WPeMatico::begin_source_request('feed');
 	$response = wp_remote_request($url, array(
 		'timeout'	 => $timeout,
 		'user-agent' => apply_filters('wpematico_simplepie_user_agent', 'WPeMatico Feed Viewer/' . WPEMATICO_VERSION, $url),
 	));
+	WPeMatico::end_source_request($previous_kind);
 
 	if (is_wp_error($response)) {
 		// print_r() on is_wp_error() used to be printed here, which is the boolean
@@ -365,6 +373,14 @@ function wpematico_tools_section_feed_viewer() {
 										<p class="bsubmit">
 											<a id="getfeedbutton" class="button-primary" href="#"><?php esc_html_e('Get Feed', 'wpematico'); ?></a>
 											<?php wpematico_help_tip(isset($helptip['feed_viewer_get']) ? $helptip['feed_viewer_get'] : ''); ?>
+											<span class="wpematico-feedviewer-options"><?php
+												/**
+												 * Options of the request, printed beside the button: every field inside
+												 * this box is sent along with it. Print inline elements.
+												 * @since 2.9.4
+												 */
+												do_action('wpematico_feed_viewer_options');
+											?></span>
 											<span class="spinner" id="getfeedspinner" style="float:none;margin-top:0;"></span>
 										</p>
 
@@ -438,11 +454,15 @@ function wpematico_tools_section_feed_viewer() {
 				$label.text(strings.working);
 				$out.val('');
 
-				$.post(ajaxurl, {
+				var data = {
 					action:	  'wpematico_get_feed_file',
 					url:	  url,
 					_wpnonce: $form.find('#_wpnonce').val()
-				}, function (response) {
+				};
+				$.each($form.find('.wpematico-feedviewer-options :input').serializeArray(), function (i, field) {
+					data[field.name] = field.value;
+				});
+				$.post(ajaxurl, data, function (response) {
 					if (!response || typeof response !== 'object') {
 						setNotice('error');
 						$label.text(strings.failed);
