@@ -852,6 +852,10 @@ if (!class_exists('WPeMatico_functions')) {
 			}
 			$campaign_data = get_post_meta($post_id, 'campaign_data');
 			$campaign_data = (isset($campaign_data[0])) ? $campaign_data[0] : array(0);
+			// A copied or imported campaign carries the ID of its source; the post is the campaign.
+			if ((int) $post_id > 0 && is_array($campaign_data)) {
+				$campaign_data['ID'] = (int) $post_id;
+			}
 			/**
 			 * wpematico_check_campaigndata Filter to sanitize and strip all fields 
 			 */
