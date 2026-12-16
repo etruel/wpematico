@@ -1552,6 +1552,7 @@ if (!class_exists('WPeMatico_functions')) {
 				'order_by_date'				 => false,
 				'force_feed'				 => false,
 				'disable_simplepie_notice'	 => false,
+				'log_errors'				 => false,
 			));
 
 			$campaign_type		 = isset($campaign['campaign_type']) ? $campaign['campaign_type'] : 'feed';
@@ -1568,6 +1569,9 @@ if (!class_exists('WPeMatico_functions')) {
 				);
 				if ($args['disable_simplepie_notice']) {
 					$fetch_feed_params['disable_simplepie_notice'] = true;
+				}
+				if ($args['log_errors']) {
+					$fetch_feed_params['log_errors'] = true;
 				}
 				if (!empty($args['params_filter'])) {
 					$fetch_feed_params = apply_filters($args['params_filter'], $fetch_feed_params, $args['feed_key'], $campaign);
@@ -2147,6 +2151,21 @@ if (!class_exists('WPeMatico_functions')) {
 			$feed->enable_cache(false);
 			$feed->init();
 			$feed->handle_content_type();
+
+			// A campaign run says why a feed brought nothing; previews and admin screens read error() themselves.
+			if (!empty($log_errors) && $feed->error()) {
+				/**
+				 * The reason a feed could not be read, as the campaign log shows it.
+				 *
+				 * @since 2.9.4
+				 * @param string $message      What SimplePie reported.
+				 * @param string $url          The feed address.
+				 * @param array  $curl_options cURL options the fetch parameters added (a proxy).
+				 */
+				$message = apply_filters('wpematico_feed_error_message', implode(' ', (array) $feed->error()), $url, (!empty($curl_options) && is_array($curl_options)) ? $curl_options : array());
+				/* translators: %s Reason the feed was not fetched. */
+				trigger_error(sprintf(__('Feed not fetched: %s', 'wpematico'), esc_html($message)), E_USER_WARNING);  // Log
+			}
 
 			return $feed;
 		}

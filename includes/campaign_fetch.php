@@ -202,6 +202,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
             'max'           => $this->campaign['campaign_max'],
             'order_by_date' => $this->campaign['campaign_feed_order_date'],
             'force_feed'    => false,
+            'log_errors'    => true,
         ));
 
         $duplicate_options = WPeMatico::get_duplicate_options($this->cfg, $this->campaign);

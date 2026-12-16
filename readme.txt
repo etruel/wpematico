@@ -239,6 +239,7 @@ We welcome tutorials, videos, PDFs, and feature suggestions. Send contributions 
 * **Improved:** Drafts created with the original date of the feed item keep that date when they are published.
 * **New:** A WPeMatico menu in the toolbar, on the admin and on the site, gives administrators one-click access to the Dashboard, Campaigns, Feed List, Settings, System Status and Extensions.
 * **New:** *Use External Proxy* card in the Dashboard, for sources that answer 403 or refuse the connection: with WPeMatico Professional, the campaigns you choose read their feed, their article pages and their images through an HTTP or SOCKS proxy.
+* **Improved:** When a feed cannot be read during a run, the campaign log says why.
 * **Improved:** Images whose file name comes in an older encoding (Latin-1, as in `caf%E9.jpg`) are saved under their own readable name.
 * **Security:** The campaign schedule accepts only valid cron expressions and is always shown as plain text. Thanks to Wordfence for reporting.
 * **Note:** WPeMatico Professional users: update Professional to 3.7.5 together with this version.
