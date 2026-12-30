@@ -57,14 +57,14 @@ class wpematico_campaign_preview {
 	/**
 	 * Who may open a preview.
 	 *
-	 * edit_posts is what CheckFields asks for on the campaign editor, which is the only
+	 * It is what CheckFields asks for on the campaign editor, which is the only
 	 * screen a preview is reached from.
 	 *
 	 * @since 2.9
 	 * @return string
 	 */
 	public static function capability() {
-		return apply_filters('wpematico_preview_capability', 'edit_posts');
+		return apply_filters('wpematico_preview_capability', WPeMatico_Capabilities::MANAGE);
 	}
 
 	/**
@@ -196,10 +196,10 @@ class wpematico_campaign_preview {
 				if ('' !== $duplicate) {
 					$posts_fetched[$item_hash] = true;
 					if ('hashes' === $duplicate || $duplicate_options['jumpduplicates']) {
-						trigger_error(__('Duplicate skipped, carrying on.', 'wpematico' ),E_USER_NOTICE);
+						trigger_error(esc_html__('Duplicate skipped, carrying on.', 'wpematico' ),E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 						continue;
 					}
-					trigger_error(__('Filtering out duplicates.', 'wpematico' ),E_USER_NOTICE);
+					trigger_error(esc_html__('Filtering out duplicates.', 'wpematico' ),E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 					$breaked = true;
 					continue;
 				}
@@ -214,7 +214,7 @@ class wpematico_campaign_preview {
 
 			if($count == $campaign['campaign_max']) {
 				/* translators: %s Campaign max fetch input value */
-				trigger_error(sprintf(__('Campaign fetch limit reached at %s.', 'wpematico' ), $campaign['campaign_max']),E_USER_NOTICE);
+				trigger_error(sprintf(esc_html__('Campaign fetch limit reached at %s.', 'wpematico' ), $campaign['campaign_max']),E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 				$breaked = true;
 				continue;
 			}
@@ -258,9 +258,9 @@ class wpematico_campaign_preview {
 		if (defined('WP_DEBUG') and WP_DEBUG){
 			// E_ALL already includes E_STRICT since PHP 5.4, and PHP 8.4 deprecated the
 			// constant, so referencing it here only produced a deprecation notice.
-			set_error_handler('wpematico_joberrorhandler',E_ALL);
+			set_error_handler('wpematico_joberrorhandler',E_ALL); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- the campaign log is built on the PHP error handler.
 		}else{
-			set_error_handler('wpematico_joberrorhandler',E_ALL & ~E_NOTICE);
+			set_error_handler('wpematico_joberrorhandler',E_ALL & ~E_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- the campaign log is built on the PHP error handler.
 		}
 
 
@@ -271,6 +271,7 @@ class wpematico_campaign_preview {
 		// The constructor bails on id 0 without filling anything, so the object arrives
 		// empty; give it the campaign it is previewing before anything reads it.
 		$campaign_fetch = new wpematico_campaign_fetch(0);
+		$campaign_fetch->save_log = false;
 		$campaign_fetch->cfg			 = self::$cfg;
 		$campaign_fetch->campaign_id	 = $campaign_id;
 		$campaign_fetch->campaign		 = $campaign;
@@ -350,16 +351,16 @@ class wpematico_campaign_preview {
 	<!DOCTYPE html>
 	<!-- Ticket #11289, IE bug fix: always pad the error page with enough characters such that it is greater than 512 bytes, even after gzip compression abcdefghijklmnopqrstuvwxyz1234567890aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz11223344556677889900abacbcbdcdcededfefegfgfhghgihihjijikjkjlklkmlmlnmnmononpopoqpqprqrqsrsrtstsubcbcdcdedefefgfabcadefbghicjkldmnoepqrfstugvwxhyz1i234j567k890laabmbccnddeoeffpgghqhiirjjksklltmmnunoovppqwqrrxsstytuuzvvw0wxx1yyz2z113223434455666777889890091abc2def3ghi4jkl5mno6pqr7stu8vwx9yz11aab2bcc3dd4ee5ff6gg7hh8ii9j0jk1kl2lmm3nnoo4p5pq6qrr7ss8tt9uuvv0wwx1x2yyzz13aba4cbcb5dcdc6dedfef8egf9gfh0ghg1ihi2hji3jik4jkj5lkl6kml7mln8mnm9ono
 	-->
-	<html xmlns="http://www.w3.org/1999/xhtml" <?php if ( function_exists( 'language_attributes' ) && function_exists( 'is_rtl' ) ) language_attributes(); else echo "dir='$text_direction'"; ?>>
+	<html xmlns="http://www.w3.org/1999/xhtml" <?php if ( function_exists( 'language_attributes' ) && function_exists( 'is_rtl' ) ) language_attributes(); else echo "dir='" . esc_attr($text_direction) . "'"; ?>>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 		<meta name="viewport" content="width=device-width">
 		<?php
 		if ( function_exists( 'wp_no_robots' ) ) {
-			wp_no_robots();
+			if (function_exists('wp_robots')) { add_filter('wp_robots', 'wp_robots_no_robots'); wp_robots(); } else { wp_no_robots(); /* phpcs:ignore WordPress.WP.DeprecatedFunctions.wp_no_robotsFound -- WordPress older than 5.7. */ }
 		}
 		?>
-		<title><?php _e('WPeMatico Preview Feed', 'wpematico'); ?></title>
+		<title><?php esc_html_e('WPeMatico Preview Feed', 'wpematico'); ?></title>
 		<?php
 			if ( 'rtl' == $text_direction ) {
 				echo '<style type="text/css"> body { font-family: Tahoma, Arial; } </style>';
@@ -379,14 +380,14 @@ class wpematico_campaign_preview {
 	?>
 		<div id="preview-page">
 
-			<form id="wpematico_bulk_actions_form" action="<?php echo admin_url('admin-post.php'); ?>" method="post">
+			<form id="wpematico_bulk_actions_form" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
 				<input type="hidden" name="action" value="wpematico_bulk_action_handler"/>
 			    <?php wp_nonce_field('wpematico_bulk_actions'); ?> 
 
 				<div class="feed-title">
 					<h2><?php 
 						/* translators: %s Title with Posttype name */
-						echo get_the_title($campaign_id).': '.sprintf(__('Next Posts(%s)', 'wpematico'), $campaign_post_type_name); 
+						echo esc_html(get_the_title($campaign_id)).': '.sprintf(esc_html__('Next Posts(%s)', 'wpematico'), esc_html($campaign_post_type_name)); 
 					?></h2>
 				</div>
 				
@@ -397,9 +398,9 @@ class wpematico_campaign_preview {
 				  			<th id="cb" class="check-column">
 				  				
 				  			</th>
-				  			<th><?php _e('Post', 'wpematico'); ?></th>
-				  			<th><?php _e('Status', 'wpematico'); ?></th>
-				  			<th><?php _e('Actions', 'wpematico'); ?></th>
+				  			<th><?php esc_html_e('Post', 'wpematico'); ?></th>
+				  			<th><?php esc_html_e('Status', 'wpematico'); ?></th>
+				  			<th><?php esc_html_e('Actions', 'wpematico'); ?></th>
 				  		</tr>
 				  	</thead>
 				  	<tbody>
@@ -411,7 +412,7 @@ class wpematico_campaign_preview {
 				  				
 				  				$description = $item->get_description(); 
 				  				$description = WPeMatico::change_to_utf8($description);
-				  				$description = strip_tags($description);
+				  				$description = wp_strip_all_tags($description);
 				  				if (strlen($description) > 303) {
 				  					$description = mb_substr($description, 0, 300);
 				  					$description .= '...'; 
@@ -419,7 +420,7 @@ class wpematico_campaign_preview {
 
 				  				$title = $item->get_title();
 				  				$title = WPeMatico::change_to_utf8($title);
-				  				$title = strip_tags($title);
+				  				$title = wp_strip_all_tags($title);
 				  				if (strlen($title) > 103) {
 				  					$title = mb_substr($title, 0, 100);
 				  					$title .= '...'; 
@@ -444,7 +445,7 @@ class wpematico_campaign_preview {
 
 						    	</td>
 						    	<td>
-						    		<span id="status_item_<?php echo esc_attr($item_hash); ?>" class="status nextfetch"><?php echo  __('Next fetch', 'wpematico'); ?></span>
+						    		<span id="status_item_<?php echo esc_attr($item_hash); ?>" class="status nextfetch"><?php echo  esc_html__('Next fetch', 'wpematico'); ?></span>
 						    	</td>
 						    	<td>
 						    		<button type="button" data-itemhash="<?php echo esc_attr($item_hash); ?>" data-feed="<?php echo esc_attr($feed_url); ?>" class="item_fetch cpanelbutton dashicons dashicons-welcome-add-page" title="<?php esc_attr_e('Fetch Now', 'wpematico'); ?>"></button>

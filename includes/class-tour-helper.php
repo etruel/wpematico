@@ -279,7 +279,7 @@ class WPeMatico_Tour {
 				$section = WPeMatico::current_screen_section('settings', wpematico_get_settings_sections());
 				return isset($keys[$section]) ? $keys[$section] : '';
 			case 'wpematico_page_wpematico_tools':
-				$tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'tools';
+				$tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'tools'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				return ('tools' === $tab) ? 'tools' : '';
 		}
 		return '';

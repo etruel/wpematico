@@ -43,8 +43,7 @@ if (!class_exists('WPeMatico_Dashboard_Widgets')) :
 				return false;
 			}
 
-			$post_type = get_post_type_object('wpematico');
-			if (!$post_type || !current_user_can($post_type->cap->edit_others_posts)) {
+			if (!current_user_can('edit_others_posts')) {
 				return false;
 			}
 
@@ -79,13 +78,17 @@ if (!class_exists('WPeMatico_Dashboard_Widgets')) :
 			// The title accepts markup, so the logo goes in it the way Rank Math and
 			// core's own widgets do. __widget_basename is what keeps the plain name in
 			// the Screen Options checkbox list, which prints the title unescaped.
-			wp_add_dashboard_widget(
-					'wpematico_widget',
-					'<span class="wpem-hicon is-chip">' . wpematico_logo_svg(14) . '</span>' . esc_html($summary),
-					array(__CLASS__, 'render_summary'),
-					null,
-					array('__widget_basename' => $summary)
-			);
+			// The figures of every campaign, for those who can manage them all.
+			$post_type = get_post_type_object('wpematico');
+			if ($post_type && current_user_can($post_type->cap->edit_others_posts)) {
+				wp_add_dashboard_widget(
+						'wpematico_widget',
+						'<span class="wpem-hicon is-chip">' . wpematico_logo_svg(14) . '</span>' . esc_html($summary),
+						array(__CLASS__, 'render_summary'),
+						null,
+						array('__widget_basename' => $summary)
+				);
+			}
 
 			wp_add_dashboard_widget(
 					'wpematico_news_widget',
@@ -179,6 +182,7 @@ if (!class_exists('WPeMatico_Dashboard_Widgets')) :
 			$status_ph = implode(',', array_fill(0, count($statuses), '%s'));
 			$since     = wp_date('Y-m-d 00:00:00', time() - (($days - 1) * DAY_IN_SECONDS));
 
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only table names and generated placeholders are interpolated.
 			$sql = $wpdb->prepare(
 					"SELECT STRAIGHT_JOIN DATE(p.post_date) AS d, COUNT(*) AS c
 					 FROM {$wpdb->posts} p
@@ -189,8 +193,9 @@ if (!class_exists('WPeMatico_Dashboard_Widgets')) :
 					 GROUP BY d",
 					array_merge($types, $statuses, array($since))
 			);
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
-			foreach ((array) $wpdb->get_results($sql) as $row) {
+			foreach ((array) $wpdb->get_results($sql) as $row) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
 				if (isset($out[$row->d])) {
 					$out[$row->d] = (int) $row->c;
 				}
@@ -206,7 +211,19 @@ if (!class_exists('WPeMatico_Dashboard_Widgets')) :
 		 */
 		protected static function query_all_time() {
 			global $wpdb;
-			return (int) $wpdb->get_var("SELECT COALESCE(SUM(meta_value), 0) FROM {$wpdb->postmeta} WHERE meta_key = 'postscount'");
+			return (int) $wpdb->get_var("SELECT COALESCE(SUM(meta_value), 0) FROM {$wpdb->postmeta} WHERE meta_key = 'postscount'"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
+		}
+
+		/**
+		 * JOIN that keeps a postmeta query to published campaigns: the trashed and
+		 * the draft ones keep their counters.
+		 *
+		 * @param  string $alias Alias of the postmeta table it joins on.
+		 * @return string
+		 */
+		protected static function published_join($alias) {
+			global $wpdb;
+			return "INNER JOIN {$wpdb->posts} cp ON cp.ID = {$alias}.post_id AND cp.post_type = 'wpematico' AND cp.post_status = 'publish'";
 		}
 
 		/**
@@ -216,7 +233,8 @@ if (!class_exists('WPeMatico_Dashboard_Widgets')) :
 		 */
 		public static function active_count() {
 			global $wpdb;
-			return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = 'activated' AND meta_value = '1'");
+			$join = self::published_join('act');
+			return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->postmeta} act $join WHERE act.meta_key = 'activated' AND act.meta_value = '1'"); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- only table names and generated placeholders are interpolated.
 		}
 
 		/**
@@ -226,7 +244,7 @@ if (!class_exists('WPeMatico_Dashboard_Widgets')) :
 		 */
 		public static function total_count() {
 			global $wpdb;
-			return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'wpematico' AND post_status NOT IN ('trash', 'auto-draft')");
+			return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'wpematico' AND post_status NOT IN ('trash', 'auto-draft')"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
 		}
 
 		/**
@@ -236,13 +254,17 @@ if (!class_exists('WPeMatico_Dashboard_Widgets')) :
 		 */
 		public static function next_run() {
 			global $wpdb;
-			return (int) $wpdb->get_var($wpdb->prepare(
+			$published = self::published_join('nr');
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only table names and generated placeholders are interpolated.
+			return (int) $wpdb->get_var($wpdb->prepare( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
 									"SELECT MIN(CAST(nr.meta_value AS UNSIGNED))
 									 FROM {$wpdb->postmeta} nr
 									 INNER JOIN {$wpdb->postmeta} act ON act.post_id = nr.post_id AND act.meta_key = 'activated' AND act.meta_value = '1'
+									 $published
 									 WHERE nr.meta_key = 'cronnextrun' AND CAST(nr.meta_value AS UNSIGNED) >= %d",
 									time()
 			));
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		}
 
 		/**
@@ -262,18 +284,23 @@ if (!class_exists('WPeMatico_Dashboard_Widgets')) :
 					? "INNER JOIN {$wpdb->postmeta} act ON act.post_id = m.post_id AND act.meta_key = 'activated' AND act.meta_value = '1'"
 					: '';
 
+			$published = self::published_join('m');
+
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only table names and generated placeholders are interpolated.
 			$sql = $wpdb->prepare(
 					"SELECT m.post_id
 					 FROM {$wpdb->postmeta} m
 					 $join
+					 $published
 					 WHERE m.meta_key = %s AND CAST(m.meta_value AS UNSIGNED) > 0
 					 ORDER BY CAST(m.meta_value AS UNSIGNED) $order
 					 LIMIT %d",
 					$meta_key,
 					$limit
 			);
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
-			return array_map('intval', (array) $wpdb->get_col($sql));
+			return array_map('intval', (array) $wpdb->get_col($sql)); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
 		}
 
 		/**
@@ -363,7 +390,7 @@ if (!class_exists('WPeMatico_Dashboard_Widgets')) :
 					'title'   => self::title($id),
 					'when'    => (int) get_post_meta($id, 'cronnextrun', true),
 					'running' => self::running_for($id),
-					'cron'    => isset($raw['cron']) ? $raw['cron'] : '',
+					'cron'    => isset($raw['cron']) ? WPeMatico_Schedule::describe($raw['cron']) : '',
 				);
 			}
 

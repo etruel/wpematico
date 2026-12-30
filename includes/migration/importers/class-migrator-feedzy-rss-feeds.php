@@ -293,8 +293,8 @@ class WPeMatico_Migrator_Feedzy extends WPeMatico_Migrator_Base {
     protected function get_published_posts_sources($source_key) {
         return array(
             array(
-                'meta_key'   => 'feedzy_job',
-                'meta_value' => (int) $source_key,
+                'meta_key'   => 'feedzy_job', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- campaign posts are found by their meta.
+                'meta_value' => (int) $source_key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- campaign posts are found by their meta.
                 'url_metas'  => array('feedzy_item_url'),
             ),
         );

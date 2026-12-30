@@ -21,6 +21,7 @@ class WPeMatico_Campaign_edit extends WPeMatico_Campaign_edit_functions {
 		add_action('save_post', array( __CLASS__ , 'save_campaigndata'));
 		add_action('wp_ajax_wpematico_run', array( &$this, 'RunNowX'));
 		add_action('wp_ajax_wpematico_checkfields', array( __CLASS__, 'CheckFields'));
+		add_action('wp_ajax_wpematico_schedule_preview', array( __CLASS__, 'ajax_schedule_preview'));
 		add_action('wp_ajax_wpematico_test_feed', array( 'WPeMatico', 'Test_feed'));
 		add_action('admin_print_styles-post.php', array( __CLASS__ ,'admin_styles'));
 		add_action('admin_print_styles-post-new.php', array( __CLASS__ ,'admin_styles'));
@@ -65,6 +66,11 @@ class WPeMatico_Campaign_edit extends WPeMatico_Campaign_edit_functions {
 	#rewrite-box h2.hndle, #rewrite-box .postbox-header {background: #ffb3be; }
 	#fullcontent-box h2.hndle, #fullcontent-box .postbox-header {background: #006100;	color: white; }
 	#submitdiv h2.hndle, #submitdiv .postbox-header {background: #0085ba;	color: white; }
+	#postexcerpt h2.hndle, #postexcerpt .postbox-header {background: #ffd43b; }
+	#taxonomies-box h2.hndle, #taxonomies-box .postbox-header {background: #8e2c5d;	color: white; }
+	#duplicate-box h2.hndle, #duplicate-box .postbox-header {background: #546e7a;	color: white; }
+	#wpepro-proxy-box h2.hndle, #wpepro-proxy-box .postbox-header {background: #4b3f92;	color: white; }
+	#taxonomies-box .postbox-header .dashicons, #taxonomies-box .postbox-header button span, #duplicate-box .postbox-header .dashicons, #duplicate-box .postbox-header button span, #wpepro-proxy-box .postbox-header button span {color: white; }
 	.ruedita{background: url(<?php echo esc_url( admin_url('images/spinner.gif') ); ?>) no-repeat 4px !important;}
 	<?php
 		$CampaignTypesArray =  self::campaign_type_options();
@@ -113,6 +119,13 @@ class WPeMatico_Campaign_edit extends WPeMatico_Campaign_edit_functions {
 		add_action('admin_head', array( __CLASS__ ,'campaigns_admin_head'));
 		wp_enqueue_script('wpematico_hooks', WPeMatico::$uri .'assets/js/wpe_hooks.js', array(), WPEMATICO_VERSION, true );
 		wp_enqueue_script('wpematico_campaign_edit', WPeMatico::$uri .'assets/js/campaign_edit.js', array( 'jquery' ), WPEMATICO_VERSION, true );
+		wp_enqueue_script('wpematico_schedule', WPeMatico::$uri .'assets/js/schedule.js', array( 'jquery' ), WPEMATICO_VERSION, true );
+		wp_localize_script('wpematico_schedule', 'wpematicoSchedule', array(
+			'nonce'		=> wp_create_nonce('wpematico-schedule'),
+			'maxTimes'	=> WPeMatico_Schedule::MAX_TIMES,
+			'nextRuns'	=> __('Next runs:', 'wpematico'),
+			'invalid'	=> __('The schedule is not valid. Fix it before saving.', 'wpematico'),
+		));
 		wp_enqueue_script('wpematico_campaign_wizard', WPeMatico::$uri .'assets/js/campaign_wizard.js', array( 'jquery' ), WPEMATICO_VERSION, true );
 		
 
@@ -170,7 +183,6 @@ class WPeMatico_Campaign_edit extends WPeMatico_Campaign_edit_functions {
 											'show_option_none'   => __('Select category', 'wpematico' ),
 											'hide_empty'         => 0, 
 											'child_of'           => 0,
-											'exclude'            => '',
 											'echo'               => 0,
 											'selected'           => 0,
 											'hierarchical'       => 1, 
@@ -187,7 +199,7 @@ class WPeMatico_Campaign_edit extends WPeMatico_Campaign_edit_functions {
 
 	public function RunNowX() {
 		
-		$nonce = isset($_POST['nonce']) ? sanitize_text_field($_POST['nonce']) : '';
+		$nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
 		if ( ! wp_verify_nonce($nonce, 'wpematico-run-now-nonce') ) {
 		   die( esc_html__('Please refresh your browser and try again.', 'wpematico') ); 
 		}
@@ -211,6 +223,17 @@ class WPeMatico_Campaign_edit extends WPeMatico_Campaign_edit_functions {
 		wp_die(); 
 	}
 	
+	/**
+	 * Text and next runs of the schedule being edited.
+	 */
+	public static function ajax_schedule_preview() {
+		if (!check_ajax_referer('wpematico-schedule', 'nonce', false) || !current_user_can(get_post_type_object('wpematico')->cap->edit_posts)) {
+			wp_send_json_error(null, 403);
+		}
+		// Every field is checked against its own list or range by to_period().
+		wp_send_json_success(WPeMatico_Schedule::preview(WPeMatico_Schedule::to_period(wp_unslash($_POST))));
+	}
+
 	public static function campaigns_admin_head() {
 		global $post,$campaign_data;
 		if($post->post_type != 'wpematico') return $post->ID;
@@ -412,23 +435,23 @@ class WPeMatico_Campaign_edit extends WPeMatico_Campaign_edit_functions {
 	*/
 	public static function CheckFields() {
 
-		$nonce = (isset($_POST['nonce'])) ? sanitize_text_field($_POST['nonce']) : '';
+		$nonce = (isset($_POST['nonce'])) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
         if (!wp_verify_nonce($nonce, 'wpematico-check-fields-nonce')) {
            die('1');
         }
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! current_user_can( WPeMatico_Capabilities::MANAGE ) ) {
 			die('1');
 		}
 		$cfg = get_option(WPeMatico::OPTION_KEY);
 		$err_message = "";
 		if( isset( $_POST['campaign_wrd2cat']) ) {
 			$wrd2cat = array();
-			parse_str($_POST['campaign_wrd2cat'], $wrd2cat);
+			parse_str(wp_unslash($_POST['campaign_wrd2cat']), $wrd2cat); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- serialized form, only validated here.
 			$campaign_wrd2cat = @$wrd2cat['campaign_wrd2cat'];
 
 			for ($id = 0; $id < count((array) $campaign_wrd2cat); $id++) {
 				$word = $campaign_wrd2cat['word'][$id];
-				$regex = ($_POST['campaign_wrd2cat_regex'][$id]==1) ? true : false ;
+				$regex = (!empty($_POST['campaign_wrd2cat_regex'][$id])) ? true : false ;
 				if(!empty($word))  {
 					if($regex) 
 						if(false === @preg_match($word, '')) {
@@ -442,11 +465,11 @@ class WPeMatico_Campaign_edit extends WPeMatico_Campaign_edit_functions {
 		
 		if(isset($_POST['campaign_word_origin'])) {
 			$rewrites = array();
-			parse_str($_POST['campaign_word_origin'], $rewrites);
+			parse_str(wp_unslash($_POST['campaign_word_origin']), $rewrites); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- serialized form, only validated here.
 			$campaign_word_origin = @$rewrites['campaign_word_origin'];
 			for ($id = 0; $id < count((array) $campaign_word_origin); $id++) {
 				$origin = $campaign_word_origin[$id];
-				$regex = $_POST['campaign_word_option_regex'][$id]==1 ? true : false ;
+				$regex = !empty($_POST['campaign_word_option_regex'][$id]) ? true : false ;
 				if(!empty($origin))  {
 					if($regex) 
 						if(false === @preg_match($origin, '')) {
@@ -458,7 +481,7 @@ class WPeMatico_Campaign_edit extends WPeMatico_Campaign_edit_functions {
 			}
 		}
 		
-		$campaign_type = ( ! empty($_POST['campaign_type']) ? sanitize_text_field($_POST['campaign_type']) : 'feed' );
+		$campaign_type = ( ! empty($_POST['campaign_type']) ? sanitize_text_field(wp_unslash($_POST['campaign_type'])) : 'feed' );
 		
 		/**
 		 * Filter wpematico_campaign_type_validate_feed_before_save to allow add campaigns types fields to be checked.  
@@ -471,7 +494,7 @@ class WPeMatico_Campaign_edit extends WPeMatico_Campaign_edit_functions {
 			// This process strip all feed URLs empty.
 			if(isset($_POST['campaign_feeds'])) {
 				$feeds = array();
-				parse_str($_POST['campaign_feeds'], $feeds);
+				parse_str(wp_unslash($_POST['campaign_feeds']), $feeds); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- serialized form, only validated here.
 				$all_feeds = $feeds['campaign_feeds'];
 				foreach($all_feeds as $id => $feedname) {
 					if(!empty($feedname))  {
@@ -545,17 +568,25 @@ class WPeMatico_Campaign_edit extends WPeMatico_Campaign_edit_functions {
 		}
 		if ((defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) || (defined('DOING_AJAX') && DOING_AJAX) || isset($_REQUEST['bulk_edit']))
 			return $post_id;
-		if ( !wp_verify_nonce( isset( $_POST['wpematico_nonce'] ) ? $_POST['wpematico_nonce'] : '', 'edit-campaign' ) )
+		if ( !wp_verify_nonce( isset( $_POST['wpematico_nonce'] ) ? sanitize_key(wp_unslash($_POST['wpematico_nonce'])) : '', 'edit-campaign' ) )
 			return $post_id;
 
 		if($post->post_type != 'wpematico') return $post_id;
 
-		$nivelerror = error_reporting(E_ERROR | E_WARNING | E_PARSE);
+		$nivelerror = error_reporting(E_ERROR | E_WARNING | E_PARSE); // phpcs:ignore PluginCheck.CodeAnalysis.PHPErrorReporting.DirectErrorReportingCall, WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting -- the campaign log sets its own error level during a run.
 
 		$campaign = WPeMatico::get_campaign($post_id);
 
-		$_POST['post_status'] =  (!isset($_POST['post_status']) ) ? 'publish': sanitize_text_field($_POST['post_status']);
-		$_POST['publish'] =  (!isset($_POST['publish']) ) ? 'publish': sanitize_text_field($_POST['publish']);
+		if (isset($_POST['sched_mode']) && is_wp_error(WPeMatico_Schedule::to_period(wp_unslash($_POST)))) {
+			WPeMatico::add_wp_notice(array(
+				'text'		=> esc_html__('The new schedule was not valid, so the campaign keeps its previous one.', 'wpematico'),
+				'below-h2'	=> false,
+				'error'		=> true,
+			));
+		}
+
+		$_POST['post_status'] =  (!isset($_POST['post_status']) ) ? 'publish': sanitize_text_field(wp_unslash($_POST['post_status']));
+		$_POST['publish'] =  (!isset($_POST['publish']) ) ? 'publish': sanitize_text_field(wp_unslash($_POST['publish']));
 
 		$_POST['postscount']	= (!isset($campaign['postscount']) ) ? 0: (int)$campaign['postscount'];
 		$_POST['lastpostscount']	= (!isset($campaign['lastpostscount']) ) ? '': (int)$campaign['lastpostscount'];
@@ -574,7 +605,7 @@ class WPeMatico_Campaign_edit extends WPeMatico_Campaign_edit_functions {
 		// the user saving the campaign.
 		$campaign = wpematico_apply_campaign_editing_rights($campaign);
  
-		error_reporting($nivelerror);
+		error_reporting($nivelerror); // phpcs:ignore PluginCheck.CodeAnalysis.PHPErrorReporting.DirectErrorReportingCall, WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting -- the campaign log sets its own error level during a run.
 
 		if(has_filter('wpematico_presave_campaign')) $campaign = apply_filters('wpematico_presave_campaign', $campaign);
 		

@@ -148,7 +148,7 @@ class WPEMATICO_Welcome {
 		$stored_wpematico_version = get_option('wpematico_db_version');
 		if(version_compare(WPEMATICO_VERSION, $stored_wpematico_version, '!=')) {
 			set_transient('_wpematico_version_save_failed', true, DAY_IN_SECONDS);
-			echo '<div style="display: block !important;" class="notice notice-error below-h2">' . __('WPeMatico could not update the version in your database. Please if your website has an object cache disable it.', 'wpematico') . '</div>';
+			echo '<div style="display: block !important;" class="notice notice-error below-h2">' . esc_html__('WPeMatico could not update the version in your database. Please if your website has an object cache disable it.', 'wpematico') . '</div>';
 		}
 
 		list( $display_version ) = explode('-', WPEMATICO_VERSION);
@@ -158,16 +158,16 @@ class WPEMATICO_Welcome {
 			<div class="wpem-about__header-title">
 				<h1><?php
 					/* translators: %s WPeMatico Version */
-					printf(__('WPeMatico %s', 'wpematico'), $display_version);
+					printf(esc_html__('WPeMatico %s', 'wpematico'), esc_html($display_version));
 				?></h1>
 			</div>
 			<div class="wpem-about__header-text">
 				<p>
 					<?php
-					_e('Thank you for updating to the latest version!', 'wpematico');
+					esc_html_e('Thank you for updating to the latest version!', 'wpematico');
 					/* translators: %s WPeMatico Version */
-					printf(	'<br />'.__('WPeMatico %s is ready to make your autoblogging faster, safer, and better!', 'wpematico'),
-						$display_version
+					printf(	'<br />'.esc_html__('WPeMatico %s is ready to make your autoblogging faster, safer, and better!', 'wpematico'),
+						esc_html($display_version)
 					);
 					?>
 				</p>
@@ -184,7 +184,7 @@ class WPEMATICO_Welcome {
 	 * @return void
 	 */
 	public function tabs() {
-		$selected = isset($_GET['page']) ? sanitize_text_field($_GET['page']) : 'wpematico-about';
+		$selected = isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : 'wpematico-about'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 		$tabs = array(
 			'wpematico-about'			 => __("What's New", 'wpematico'),
 			'wpematico-getting-started'	 => __('Getting Started', 'wpematico'),
@@ -259,20 +259,20 @@ class WPEMATICO_Welcome {
 				<div class="wpem-about__column wpem-about__column--no-left wpem-about__column--no-right">
 					<h2><?php
 						/* translators: %s WPeMatico Version */
-						printf(__('Welcome to WPeMatico %s', 'wpematico'), $display_version);
+						printf(esc_html__('Welcome to WPeMatico %s', 'wpematico'), esc_html($display_version));
 					?></h2>
-					<p class="wpem-about__subheading"><?php _e('WPeMatico 2.9 is the biggest update in years. A new Dashboard puts the most important features of the plugin and its add-ons behind a single switch, the settings and the tools were rebuilt from the ground up, Vimeo campaigns are now free, and a new Migration Toolkit brings your feeds over from other RSS plugins. And everything feels faster.', 'wpematico'); ?></p>
+					<p class="wpem-about__subheading"><?php esc_html_e('WPeMatico 2.9 is the biggest update in years. A new Dashboard puts the most important features of the plugin and its add-ons behind a single switch, the settings and the tools were rebuilt from the ground up, Vimeo campaigns are now free, and a new Migration Toolkit brings your feeds over from other RSS plugins. And everything feels faster.', 'wpematico'); ?></p>
 				</div>
 			</div>
 
 			<div class="wpem-about__section wpem-about__section--2-columns">
 				<div class="wpem-about__column wpem-about__column--center wpem-about__column--no-left">
-					<h3><?php _e('One Dashboard for the features you use most', 'wpematico'); ?></h3>
+					<h3><?php esc_html_e('One Dashboard for the features you use most', 'wpematico'); ?></h3>
 					<p>
-						<strong><?php _e('Every feature of the plugin and its add-ons, as a card with a switch.', 'wpematico'); ?></strong><br />
-						<?php _e('Filter by category to find what you need and flip it on right there. Each card tells you whether the feature is already installed, free, or part of an add-on, and the card and the setting behind it are the same switch.', 'wpematico'); ?>
+						<strong><?php esc_html_e('Every feature of the plugin and its add-ons, as a card with a switch.', 'wpematico'); ?></strong><br />
+						<?php esc_html_e('Filter by category to find what you need and flip it on right there. Each card tells you whether the feature is already installed, free, or part of an add-on, and the card and the setting behind it are the same switch.', 'wpematico'); ?>
 					</p>
-					<p><a href="<?php echo esc_url($this->screen_url('dashboard')); ?>"><?php _e('Open the Dashboard', 'wpematico'); ?> &rarr;</a></p>
+					<p><a href="<?php echo esc_url($this->screen_url('dashboard')); ?>"><?php esc_html_e('Open the Dashboard', 'wpematico'); ?> &rarr;</a></p>
 				</div>
 				<div class="wpem-about__column wpem-about__column--center wpem-about__column--no-right">
 					<?php $this->feature_image('about-29-dashboard.jpg', __('The WPeMatico Dashboard: a grid of feature cards, each with a switch', 'wpematico')); ?>
@@ -284,23 +284,23 @@ class WPEMATICO_Welcome {
 					<?php $this->feature_image('about-29-settings.jpg', __('The new Settings screen, with its side menu', 'wpematico')); ?>
 				</div>
 				<div class="wpem-about__column wpem-about__column--center wpem-about__column--no-right">
-					<h3><?php _e('Settings, rebuilt from the ground up', 'wpematico'); ?></h3>
+					<h3><?php esc_html_e('Settings, rebuilt from the ground up', 'wpematico'); ?></h3>
 					<p>
-						<strong><?php _e('A side menu, three named sections, and options that explain themselves.', 'wpematico'); ?></strong><br />
-						<?php _e('General, Advanced and Backend Tools replace the single long page, and an option that depends on another one now tells you so instead of silently doing nothing.', 'wpematico'); ?>
+						<strong><?php esc_html_e('A side menu, three named sections, and options that explain themselves.', 'wpematico'); ?></strong><br />
+						<?php esc_html_e('General, Advanced and Backend Tools replace the single long page, and an option that depends on another one now tells you so instead of silently doing nothing.', 'wpematico'); ?>
 					</p>
-					<p><a href="<?php echo esc_url($this->screen_url('settings')); ?>"><?php _e('Open the Settings', 'wpematico'); ?> &rarr;</a></p>
+					<p><a href="<?php echo esc_url($this->screen_url('settings')); ?>"><?php esc_html_e('Open the Settings', 'wpematico'); ?> &rarr;</a></p>
 				</div>
 			</div>
 
 			<div class="wpem-about__section wpem-about__section--2-columns">
 				<div class="wpem-about__column wpem-about__column--center wpem-about__column--no-left">
-					<h3><?php _e('Bring your feeds from Feedzy or WP RSS Aggregator', 'wpematico'); ?></h3>
+					<h3><?php esc_html_e('Bring your feeds from Feedzy or WP RSS Aggregator', 'wpematico'); ?></h3>
 					<p>
-						<strong><?php _e('The new Migration Toolkit recreates your feeds as WPeMatico campaigns.', 'wpematico'); ?></strong><br />
-						<?php _e('It shows you what it will create before it touches anything, and imports each feed with its schedule, post type, status, author and categories. Campaigns arrive deactivated, so nothing publishes until you decide.', 'wpematico'); ?>
+						<strong><?php esc_html_e('The new Migration Toolkit recreates your feeds as WPeMatico campaigns.', 'wpematico'); ?></strong><br />
+						<?php esc_html_e('It shows you what it will create before it touches anything, and imports each feed with its schedule, post type, status, author and categories. Campaigns arrive deactivated, so nothing publishes until you decide.', 'wpematico'); ?>
 					</p>
-					<p><?php _e('Switch on the Plugin Importers card in the Dashboard to get started.', 'wpematico'); ?></p>
+					<p><?php esc_html_e('Switch on the Plugin Importers card in the Dashboard to get started.', 'wpematico'); ?></p>
 				</div>
 				<div class="wpem-about__column wpem-about__column--center wpem-about__column--no-right">
 					<?php $this->feature_image('about-29-migration.jpg', __('The Migration Toolkit, with the feeds it found on the site', 'wpematico')); ?>
@@ -312,21 +312,21 @@ class WPEMATICO_Welcome {
 					<?php $this->feature_image('about-29-vimeo.jpg', __('The Vimeo box of a campaign', 'wpematico')); ?>
 				</div>
 				<div class="wpem-about__column wpem-about__column--center wpem-about__column--no-right">
-					<h3><?php _e('Vimeo campaigns are now free', 'wpematico'); ?></h3>
+					<h3><?php esc_html_e('Vimeo campaigns are now free', 'wpematico'); ?></h3>
 					<p>
-						<strong><?php _e('It was a paid add-on. Now it is built into WPeMatico.', 'wpematico'); ?></strong><br />
-						<?php _e('Paste the address of a Vimeo user, channel or group and the campaign finds the feed on its own: title, thumbnail, player and description, with switches for the embed, the frame size and the featured image.', 'wpematico'); ?>
+						<strong><?php esc_html_e('It was a paid add-on. Now it is built into WPeMatico.', 'wpematico'); ?></strong><br />
+						<?php esc_html_e('Paste the address of a Vimeo user, channel or group and the campaign finds the feed on its own: title, thumbnail, player and description, with switches for the embed, the frame size and the featured image.', 'wpematico'); ?>
 					</p>
-					<p><?php _e('Switch it on from its card in the Dashboard, or in Settings → Advanced → Enable Features.', 'wpematico'); ?></p>
+					<p><?php esc_html_e('Switch it on from its card in the Dashboard, or in Settings → Advanced → Enable Features.', 'wpematico'); ?></p>
 				</div>
 			</div>
 
 			<div class="wpem-about__section wpem-about__section--2-columns">
 				<div class="wpem-about__column wpem-about__column--center wpem-about__column--no-left">
-					<h3><?php _e('Your campaigns at a glance, on the WordPress dashboard', 'wpematico'); ?></h3>
+					<h3><?php esc_html_e('Your campaigns at a glance, on the WordPress dashboard', 'wpematico'); ?></h3>
 					<p>
-						<strong><?php _e('Four numbers, a 7-day chart, and a tab that only appears when something needs you.', 'wpematico'); ?></strong><br />
-						<?php _e('The rebuilt WPeMatico Summary widget shows posts today, active campaigns, the next run and all-time posts. A second widget, WPeMatico News, keeps the latest from the blog one glance away.', 'wpematico'); ?>
+						<strong><?php esc_html_e('Four numbers, a 7-day chart, and a tab that only appears when something needs you.', 'wpematico'); ?></strong><br />
+						<?php esc_html_e('The rebuilt WPeMatico Summary widget shows posts today, active campaigns, the next run and all-time posts. A second widget, WPeMatico News, keeps the latest from the blog one glance away.', 'wpematico'); ?>
 					</p>
 				</div>
 				<div class="wpem-about__column wpem-about__column--center wpem-about__column--no-right">
@@ -338,7 +338,7 @@ class WPEMATICO_Welcome {
 
 			<div class="wpem-about__section">
 				<div class="wpem-about__column wpem-about__column--no-left wpem-about__column--no-right">
-					<h3><?php _e('More in 2.9', 'wpematico'); ?></h3>
+					<h3><?php esc_html_e('More in 2.9', 'wpematico'); ?></h3>
 				</div>
 			</div>
 
@@ -347,23 +347,23 @@ class WPEMATICO_Welcome {
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-list-view" aria-hidden="true"></span>
 					</div>
-					<h3 class="wpem-about__heading--small"><?php _e('Feed List', 'wpematico'); ?></h3>
-					<p><?php _e('Tools now opens on a table with every feed of the site: search it, sort it, and jump to the campaign or to the Feed Viewer.', 'wpematico'); ?></p>
-					<p><a href="<?php echo esc_url($this->screen_url('tools')); ?>"><?php _e('Open the Tools', 'wpematico'); ?> &rarr;</a></p>
+					<h3 class="wpem-about__heading--small"><?php esc_html_e('Feed List', 'wpematico'); ?></h3>
+					<p><?php esc_html_e('Tools now opens on a table with every feed of the site: search it, sort it, and jump to the campaign or to the Feed Viewer.', 'wpematico'); ?></p>
+					<p><a href="<?php echo esc_url($this->screen_url('tools')); ?>"><?php esc_html_e('Open the Tools', 'wpematico'); ?> &rarr;</a></p>
 				</div>
 				<div class="wpem-about__column">
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-visibility" aria-hidden="true"></span>
 					</div>
-					<h3 class="wpem-about__heading--small"><?php _e('The Feed Viewer, rebuilt', 'wpematico'); ?></h3>
-					<p><?php _e('It reports format, title, item count and HTTP code, finds the feed when you paste a page, and gives you the real reason a request failed.', 'wpematico'); ?></p>
+					<h3 class="wpem-about__heading--small"><?php esc_html_e('The Feed Viewer, rebuilt', 'wpematico'); ?></h3>
+					<p><?php esc_html_e('It reports format, title, item count and HTTP code, finds the feed when you paste a page, and gives you the real reason a request failed.', 'wpematico'); ?></p>
 				</div>
 				<div class="wpem-about__column wpem-about__column--no-right">
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-performance" aria-hidden="true"></span>
 					</div>
-					<h3 class="wpem-about__heading--small"><?php _e('System Status opens instantly', 'wpematico'); ?></h3>
-					<p><?php _e('The connection test no longer holds the page back, every check says why it is green, amber or red, and the hosting detection knows the big providers.', 'wpematico'); ?></p>
+					<h3 class="wpem-about__heading--small"><?php esc_html_e('System Status opens instantly', 'wpematico'); ?></h3>
+					<p><?php esc_html_e('The connection test no longer holds the page back, every check says why it is green, amber or red, and the hosting detection knows the big providers.', 'wpematico'); ?></p>
 				</div>
 			</div>
 
@@ -372,39 +372,39 @@ class WPEMATICO_Welcome {
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-admin-plugins" aria-hidden="true"></span>
 					</div>
-					<h3 class="wpem-about__heading--small"><?php _e('The Add-ons page installs the free ones', 'wpematico'); ?></h3>
-					<p><?php _e('The free add-ons install with one click, the ones you already have offer Activate, and the memberships are listed at last.', 'wpematico'); ?></p>
-					<p><a href="<?php echo esc_url($this->screen_url('extensions')); ?>"><?php _e('Open the Extensions', 'wpematico'); ?> &rarr;</a></p>
+					<h3 class="wpem-about__heading--small"><?php esc_html_e('The Add-ons page installs the free ones', 'wpematico'); ?></h3>
+					<p><?php esc_html_e('The free add-ons install with one click, the ones you already have offer Activate, and the memberships are listed at last.', 'wpematico'); ?></p>
+					<p><a href="<?php echo esc_url($this->screen_url('extensions')); ?>"><?php esc_html_e('Open the Extensions', 'wpematico'); ?> &rarr;</a></p>
 				</div>
 				<div class="wpem-about__column">
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-search" aria-hidden="true"></span>
 					</div>
-					<h3 class="wpem-about__heading--small"><?php _e('Campaign Preview for every campaign type', 'wpematico'); ?></h3>
-					<p><?php _e('It asks the fetch engine the same question a run does, so it works with every campaign type — Vimeo and the types an add-on registers included.', 'wpematico'); ?></p>
+					<h3 class="wpem-about__heading--small"><?php esc_html_e('Campaign Preview for every campaign type', 'wpematico'); ?></h3>
+					<p><?php esc_html_e('It asks the fetch engine the same question a run does, so it works with every campaign type — Vimeo and the types an add-on registers included.', 'wpematico'); ?></p>
 				</div>
 				<div class="wpem-about__column wpem-about__column--no-right">
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-update" aria-hidden="true"></span>
 					</div>
-					<h3 class="wpem-about__heading--small"><?php _e('Updates that never pull the rug', 'wpematico'); ?></h3>
-					<p><?php _e('An add-on that falls behind keeps running and updating; only the features that need the new core wait, and a notice says which version puts it right.', 'wpematico'); ?></p>
+					<h3 class="wpem-about__heading--small"><?php esc_html_e('Updates that never pull the rug', 'wpematico'); ?></h3>
+					<p><?php esc_html_e('An add-on that falls behind keeps running and updating; only the features that need the new core wait, and a notice says which version puts it right.', 'wpematico'); ?></p>
 				</div>
 			</div>
 
 			<hr class="wpem-about__hr--invisible wpem-about__hr--large" />
 
 			<div class="wpem-about__section wpem-about__section--2-columns wpem-about__section--wider-left wpem-about__section--subtle wpem-about__section--feature">
-				<h3 class="wpem-about__section-header"><?php _e('The complete changelog', 'wpematico'); ?></h3>
+				<h3 class="wpem-about__section-header"><?php esc_html_e('The complete changelog', 'wpematico'); ?></h3>
 				<div class="wpem-about__column">
 					<p><?php
 						/* translators: %s WPeMatico Version */
-						printf(__('For the complete list of changes in WPeMatico %s, read the changelog.', 'wpematico'), $display_version);
+						printf(esc_html__('For the complete list of changes in WPeMatico %s, read the changelog.', 'wpematico'), esc_html($display_version));
 					?></p>
 				</div>
 				<div class="wpem-about__column wpem-about__column--aligncenter">
 					<div class="wpem-about__image">
-						<a href="<?php echo esc_url(admin_url(add_query_arg(array('page' => 'wpematico-changelog'), 'index.php'))); ?>" class="button button-primary button-hero"><?php _e('See everything new', 'wpematico'); ?></a>
+						<a href="<?php echo esc_url(admin_url(add_query_arg(array('page' => 'wpematico-changelog'), 'index.php'))); ?>" class="button button-primary button-hero"><?php esc_html_e('See everything new', 'wpematico'); ?></a>
 					</div>
 				</div>
 			</div>
@@ -415,12 +415,12 @@ class WPEMATICO_Welcome {
 
 			<div class="wpem-about__section wpem-about__section--2-columns">
 				<div class="wpem-about__column wpem-about__column--no-left">
-					<h3><?php _e('Take WPeMatico further', 'wpematico'); ?></h3>
-					<p><?php _e('Add-ons and memberships extend the free plugin: the complete article from the source instead of the RSS snippet, keyword filters, custom titles, translation, AI rewriting, and much more.', 'wpematico'); ?></p>
-					<p><?php _e('The new Dashboard shows the main ones as cards, so you can see what an add-on would switch on before you get it.', 'wpematico'); ?></p>
+					<h3><?php esc_html_e('Take WPeMatico further', 'wpematico'); ?></h3>
+					<p><?php esc_html_e('Add-ons and memberships extend the free plugin: the complete article from the source instead of the RSS snippet, keyword filters, custom titles, translation, AI rewriting, and much more.', 'wpematico'); ?></p>
+					<p><?php esc_html_e('The new Dashboard shows the main ones as cards, so you can see what an add-on would switch on before you get it.', 'wpematico'); ?></p>
 					<div class="wpem-about__addon-links">
-						<a href="https://etruel.com/starter-memberships/" target="_blank"><?php _e('WPeMatico Starter Memberships', 'wpematico'); ?></a>
-						<a href="https://etruel.com/downloads/category/wpematico-add-ons/" target="_blank"><?php _e('All available add-ons', 'wpematico'); ?></a>
+						<a href="https://etruel.com/starter-memberships/" target="_blank"><?php esc_html_e('WPeMatico Starter Memberships', 'wpematico'); ?></a>
+						<a href="https://etruel.com/downloads/category/wpematico-add-ons/" target="_blank"><?php esc_html_e('All available add-ons', 'wpematico'); ?></a>
 					</div>
 				</div>
 				<div class="wpem-about__column wpem-about__column--no-right">
@@ -429,8 +429,8 @@ class WPEMATICO_Welcome {
 							<img src="<?php echo esc_url(WPEMATICO_PLUGIN_URL . 'images/wpematico-essentials-200x100.jpg'); ?>" alt="WPeMatico ESSENTIALS Monthly" />
 						</div>
 						<div class="wpem-about__addon-text">
-							<p><?php _e('The', 'wpematico'); ?> <a href="https://etruel.com/downloads/wpematico-essentials-monthly/" target="_blank">WPeMatico ESSENTIALS Monthly</a>
-							<?php _e('includes powerful add-ons such as Professional and Full Content, which allow you to enhance autoblogging with advanced features.', 'wpematico'); ?></p>
+							<p><?php esc_html_e('The', 'wpematico'); ?> <a href="https://etruel.com/downloads/wpematico-essentials-monthly/" target="_blank">WPeMatico ESSENTIALS Monthly</a>
+							<?php esc_html_e('includes powerful add-ons such as Professional and Full Content, which allow you to enhance autoblogging with advanced features.', 'wpematico'); ?></p>
 						</div>
 					</div>
 
@@ -439,8 +439,8 @@ class WPEMATICO_Welcome {
 							<img src="<?php echo esc_url(WPEMATICO_PLUGIN_URL . 'images/wpematico-plus-200x100.jpg'); ?>" alt="WPeMatico PLUS" />
 						</div>
 						<div class="wpem-about__addon-text">
-							<p><?php _e('The', 'wpematico'); ?> <a href="https://etruel.com/downloads/wpematico-plus/" target="_blank">WPeMatico PLUS</a>
-								<?php _e('combines the five most requested add-ons with a lot of great features, simplifying WordPress autoblogging with professional ease.', 'wpematico'); ?></p>
+							<p><?php esc_html_e('The', 'wpematico'); ?> <a href="https://etruel.com/downloads/wpematico-plus/" target="_blank">WPeMatico PLUS</a>
+								<?php esc_html_e('combines the five most requested add-ons with a lot of great features, simplifying WordPress autoblogging with professional ease.', 'wpematico'); ?></p>
 						</div>
 					</div>
 
@@ -449,8 +449,8 @@ class WPEMATICO_Welcome {
 							<img src="<?php echo esc_url(WPEMATICO_PLUGIN_URL . 'images/ai-etruel-rewriter-api-200x100.jpg'); ?>" alt="AI Etruel Rewriter API" />
 						</div>
 						<div class="wpem-about__addon-text">
-						<p><?php _e('The', 'wpematico'); ?> <a href="https://etruel.com/downloads/ai-etruel-rewriter-api/" target="_blank">AI Etruel Rewriter API</a>
-						<?php _e('integrates seamlessly with GPT Spinner, allowing you to rewrite and enhance your content with advanced AI, ensuring originality and improved engagement.', 'wpematico'); ?></p>
+						<p><?php esc_html_e('The', 'wpematico'); ?> <a href="https://etruel.com/downloads/ai-etruel-rewriter-api/" target="_blank">AI Etruel Rewriter API</a>
+						<?php esc_html_e('integrates seamlessly with GPT Spinner, allowing you to rewrite and enhance your content with advanced AI, ensuring originality and improved engagement.', 'wpematico'); ?></p>
 						</div>
 					</div>
 
@@ -459,8 +459,8 @@ class WPEMATICO_Welcome {
 							<img src="<?php echo esc_url(WPEMATICO_PLUGIN_URL . 'images/wpematico-rss-feed-reader-200x100.png'); ?>" alt="WPeMatico RSS Feed Reader" />
 						</div>
 						<div class="wpem-about__addon-text">
-							<p><?php _e('The free', 'wpematico'); ?> <a href="https://wordpress.org/plugins/wpematico-rss-feed-reader/" target="_blank">WPeMatico RSS Feed Reader</a>
-								<?php _e('reads and displays the RSS feed results on your WordPress site without creating the posts. Install it from the Extensions page.', 'wpematico'); ?></p>
+							<p><?php esc_html_e('The free', 'wpematico'); ?> <a href="https://wordpress.org/plugins/wpematico-rss-feed-reader/" target="_blank">WPeMatico RSS Feed Reader</a>
+								<?php esc_html_e('reads and displays the RSS feed results on your WordPress site without creating the posts. Install it from the Extensions page.', 'wpematico'); ?></p>
 						</div>
 					</div>
 				</div>
@@ -471,23 +471,23 @@ class WPEMATICO_Welcome {
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-star-filled" aria-hidden="true"></span>
 					</div>
-					<h3 class="wpem-about__heading--small"><a href="https://wordpress.org/support/view/plugin-reviews/wpematico?filter=5&rate=5#new-post" target="_blank"><?php _e('Rate WPeMatico 5 stars on WordPress.org', 'wpematico'); ?></a></h3>
-					<p><?php _e('Your 5-star rating helps other people find the plugin, and your comment helps us make it better.', 'wpematico'); ?></p>
+					<h3 class="wpem-about__heading--small"><a href="https://wordpress.org/support/view/plugin-reviews/wpematico?filter=5&rate=5#new-post" target="_blank"><?php esc_html_e('Rate WPeMatico 5 stars on WordPress.org', 'wpematico'); ?></a></h3>
+					<p><?php esc_html_e('Your 5-star rating helps other people find the plugin, and your comment helps us make it better.', 'wpematico'); ?></p>
 				</div>
 				<div class="wpem-about__column wpem-about__column--no-right">
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-tickets-alt" aria-hidden="true"></span>
 					</div>
-					<h3 class="wpem-about__heading--small"><a href="https://etruel.com/my-account/support/" target="_blank"><?php _e('Support ticket system for free', 'wpematico'); ?></a></h3>
-					<p><?php _e('Ask about any problem you may have and you will get support for free. If it is necessary we will look into your website to solve your issue.', 'wpematico'); ?> <?php echo '<a href="https://etruel.com/downloads/premium-support/" target="_blank">' . __('Premium Support', 'wpematico') . '</a> ' . __('is there for customers that need faster or more in-depth assistance.', 'wpematico'); ?></p>
+					<h3 class="wpem-about__heading--small"><a href="https://etruel.com/my-account/support/" target="_blank"><?php esc_html_e('Support ticket system for free', 'wpematico'); ?></a></h3>
+					<p><?php esc_html_e('Ask about any problem you may have and you will get support for free. If it is necessary we will look into your website to solve your issue.', 'wpematico'); ?> <?php echo '<a href="https://etruel.com/downloads/premium-support/" target="_blank">' . esc_html__('Premium Support', 'wpematico') . '</a> ' . esc_html__('is there for customers that need faster or more in-depth assistance.', 'wpematico'); ?></p>
 				</div>
 			</div>
 
 			<hr class="wpem-about__hr--large" />
 
 			<div class="wpem-about__return">
-				<a href="<?php echo esc_url($this->screen_url('dashboard')); ?>"><?php _e('Go to WPeMatico Dashboard', 'wpematico'); ?></a> |
-				<a href="<?php echo esc_url($this->screen_url('settings')); ?>"><?php _e('Go to WPeMatico Settings', 'wpematico'); ?></a>
+				<a href="<?php echo esc_url($this->screen_url('dashboard')); ?>"><?php esc_html_e('Go to WPeMatico Dashboard', 'wpematico'); ?></a> |
+				<a href="<?php echo esc_url($this->screen_url('settings')); ?>"><?php esc_html_e('Go to WPeMatico Settings', 'wpematico'); ?></a>
 			</div>
 
 		</div>
@@ -512,9 +512,9 @@ class WPEMATICO_Welcome {
 
 			<div class="wpem-about__section">
 				<div class="wpem-about__column wpem-about__column--no-left wpem-about__column--no-right">
-					<h2><?php _e('Full Changelog', 'wpematico'); ?></h2>
+					<h2><?php esc_html_e('Full Changelog', 'wpematico'); ?></h2>
 					<div class="wpem-about__changelog">
-						<?php echo $this->parse_readme(); ?>
+						<?php echo $this->parse_readme(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML built from the plugin's own readme. ?>
 					</div>
 				</div>
 			</div>
@@ -522,7 +522,7 @@ class WPEMATICO_Welcome {
 			<hr class="wpem-about__hr--large" />
 
 			<div class="wpem-about__return">
-				<a href="<?php echo esc_url($this->screen_url('settings')); ?>"><?php _e('Go to WPeMatico Settings', 'wpematico'); ?></a>
+				<a href="<?php echo esc_url($this->screen_url('settings')); ?>"><?php esc_html_e('Go to WPeMatico Settings', 'wpematico'); ?></a>
 			</div>
 		</div>
 		<?php
@@ -546,9 +546,9 @@ class WPEMATICO_Welcome {
 
 			<div class="wpem-about__section">
 				<div class="wpem-about__column wpem-about__column--no-left wpem-about__column--no-right">
-					<h2><?php _e('Privacy terms', 'wpematico'); ?></h2>
+					<h2><?php esc_html_e('Privacy terms', 'wpematico'); ?></h2>
 					<div class="wpem-about__changelog">
-						<?php echo $this->parse_privacy(); ?>
+						<?php echo $this->parse_privacy(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML built from the plugin's own readme. ?>
 					</div>
 				</div>
 			</div>
@@ -556,7 +556,7 @@ class WPEMATICO_Welcome {
 			<hr class="wpem-about__hr--large" />
 
 			<div class="wpem-about__return">
-				<a href="<?php echo esc_url($this->screen_url('settings')); ?>"><?php _e('Go to WPeMatico Settings', 'wpematico'); ?></a>
+				<a href="<?php echo esc_url($this->screen_url('settings')); ?>"><?php esc_html_e('Go to WPeMatico Settings', 'wpematico'); ?></a>
 			</div>
 		</div>
 		<?php
@@ -579,20 +579,20 @@ class WPEMATICO_Welcome {
 
 			<div class="wpem-about__section">
 				<div class="wpem-about__column wpem-about__column--no-left wpem-about__column--no-right">
-					<h2><?php _e('Getting started with WPeMatico', 'wpematico'); ?></h2>
-					<p class="wpem-about__subheading"><?php _e('WPeMatico reads the RSS and Atom feeds of your choice on a schedule and publishes their items as posts — or as any post type — on complete autopilot. Three steps and your first campaign is running; everything else can wait until it is.', 'wpematico'); ?></p>
+					<h2><?php esc_html_e('Getting started with WPeMatico', 'wpematico'); ?></h2>
+					<p class="wpem-about__subheading"><?php esc_html_e('WPeMatico reads the RSS and Atom feeds of your choice on a schedule and publishes their items as posts — or as any post type — on complete autopilot. Three steps and your first campaign is running; everything else can wait until it is.', 'wpematico'); ?></p>
 				</div>
 			</div>
 
 			<div class="wpem-about__section wpem-about__section--2-columns">
 				<div class="wpem-about__column wpem-about__column--center wpem-about__column--no-left">
-					<h3><?php _e('1. Add the campaign and its feed', 'wpematico'); ?></h3>
+					<h3><?php esc_html_e('1. Add the campaign and its feed', 'wpematico'); ?></h3>
 					<p>
-						<strong><?php _e('WPeMatico → Campaigns → Add New Campaign.', 'wpematico'); ?></strong><br />
-						<?php _e('Give the campaign a name and paste the address of the feed in the Feeds box — for a WordPress blog it is usually the address of the site followed by /feed. The eye icon beside the feed reads it right there, so you know it works before you save. One campaign can carry as many feeds as you want.', 'wpematico'); ?>
+						<strong><?php esc_html_e('WPeMatico → Campaigns → Add New Campaign.', 'wpematico'); ?></strong><br />
+						<?php esc_html_e('Give the campaign a name and paste the address of the feed in the Feeds box — for a WordPress blog it is usually the address of the site followed by /feed. The eye icon beside the feed reads it right there, so you know it works before you save. One campaign can carry as many feeds as you want.', 'wpematico'); ?>
 					</p>
-					<p><?php _e('If you would rather be guided, the Wizard button walks you through the boxes one by one.', 'wpematico'); ?></p>
-					<p><a href="<?php echo esc_url($this->screen_url('add')); ?>"><?php _e('Add a campaign', 'wpematico'); ?> &rarr;</a></p>
+					<p><?php esc_html_e('If you would rather be guided, the Wizard button walks you through the boxes one by one.', 'wpematico'); ?></p>
+					<p><a href="<?php echo esc_url($this->screen_url('add')); ?>"><?php esc_html_e('Add a campaign', 'wpematico'); ?> &rarr;</a></p>
 				</div>
 				<div class="wpem-about__column wpem-about__column--center wpem-about__column--no-right">
 					<?php $this->feature_image('getting-started-29-campaign-editor.jpg', __('The campaign editor, with the Feeds box', 'wpematico')); ?>
@@ -604,20 +604,20 @@ class WPEMATICO_Welcome {
 					<?php $this->feature_image('getting-started-29-campaign-options.jpg', __('The campaign options: post type, status, author and categories', 'wpematico')); ?>
 				</div>
 				<div class="wpem-about__column wpem-about__column--center wpem-about__column--no-right">
-					<h3><?php _e('2. Say where the posts go, and how often', 'wpematico'); ?></h3>
+					<h3><?php esc_html_e('2. Say where the posts go, and how often', 'wpematico'); ?></h3>
 					<p>
-						<strong><?php _e('The defaults already work: one published post per feed item.', 'wpematico'); ?></strong><br />
-						<?php _e('In Options for this campaign you set how many items to bring on each run, the author of the new posts and what to do with their content. In the Publish box beside it, the status and the post type — Draft instead of Published if you want to review first — and the schedule that decides how often the campaign runs.', 'wpematico'); ?>
+						<strong><?php esc_html_e('The defaults already work: one published post per feed item.', 'wpematico'); ?></strong><br />
+						<?php esc_html_e('In Options for this campaign you set how many items to bring on each run, the author of the new posts and what to do with their content. In the Publish box beside it, the status and the post type — Draft instead of Published if you want to review first — and the schedule that decides how often the campaign runs.', 'wpematico'); ?>
 					</p>
 				</div>
 			</div>
 
 			<div class="wpem-about__section wpem-about__section--2-columns">
 				<div class="wpem-about__column wpem-about__column--center wpem-about__column--no-left">
-					<h3><?php _e('3. Preview it, run it, and you are done', 'wpematico'); ?></h3>
+					<h3><?php esc_html_e('3. Preview it, run it, and you are done', 'wpematico'); ?></h3>
 					<p>
-						<strong><?php _e('The Campaign Control Panel, beside the Publish button.', 'wpematico'); ?></strong><br />
-						<?php _e('Preview shows the items the campaign would bring without publishing anything. Run now does it once, and the panel then tells you when it ran, how long it took and how many posts it fetched. From there on the campaign runs on its own, on the schedule you set.', 'wpematico'); ?>
+						<strong><?php esc_html_e('The Campaign Control Panel, beside the Publish button.', 'wpematico'); ?></strong><br />
+						<?php esc_html_e('Preview shows the items the campaign would bring without publishing anything. Run now does it once, and the panel then tells you when it ran, how long it took and how many posts it fetched. From there on the campaign runs on its own, on the schedule you set.', 'wpematico'); ?>
 					</p>
 				</div>
 				<div class="wpem-about__column wpem-about__column--center wpem-about__column--no-right">
@@ -629,7 +629,7 @@ class WPEMATICO_Welcome {
 
 			<div class="wpem-about__section">
 				<div class="wpem-about__column wpem-about__column--no-left wpem-about__column--no-right">
-					<h3><?php _e('Once it is running', 'wpematico'); ?></h3>
+					<h3><?php esc_html_e('Once it is running', 'wpematico'); ?></h3>
 				</div>
 			</div>
 
@@ -638,25 +638,25 @@ class WPEMATICO_Welcome {
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-visibility" aria-hidden="true"></span>
 					</div>
-					<h3 class="wpem-about__heading--small"><?php _e('Keep an eye on it', 'wpematico'); ?></h3>
-					<p><?php _e('The Campaigns list shows the state, the last run and the post count of every campaign, and you can run or pause any of them from its row. The WPeMatico Summary widget puts the same on your WordPress dashboard.', 'wpematico'); ?></p>
-					<p><a href="<?php echo esc_url($this->screen_url('campaigns')); ?>"><?php _e('Open the Campaigns', 'wpematico'); ?> &rarr;</a></p>
+					<h3 class="wpem-about__heading--small"><?php esc_html_e('Keep an eye on it', 'wpematico'); ?></h3>
+					<p><?php esc_html_e('The Campaigns list shows the state, the last run and the post count of every campaign, and you can run or pause any of them from its row. The WPeMatico Summary widget puts the same on your WordPress dashboard.', 'wpematico'); ?></p>
+					<p><a href="<?php echo esc_url($this->screen_url('campaigns')); ?>"><?php esc_html_e('Open the Campaigns', 'wpematico'); ?> &rarr;</a></p>
 				</div>
 				<div class="wpem-about__column">
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-screenoptions" aria-hidden="true"></span>
 					</div>
-					<h3 class="wpem-about__heading--small"><?php _e('Switch on more features', 'wpematico'); ?></h3>
-					<p><?php _e('The Dashboard turns every feature into a card with a switch: other campaign types such as YouTube, Vimeo or Feeds XML, and extras such as Download Images or Canonical URLs.', 'wpematico'); ?></p>
-					<p><a href="<?php echo esc_url($this->screen_url('dashboard')); ?>"><?php _e('Open the Dashboard', 'wpematico'); ?> &rarr;</a></p>
+					<h3 class="wpem-about__heading--small"><?php esc_html_e('Switch on more features', 'wpematico'); ?></h3>
+					<p><?php esc_html_e('The Dashboard turns every feature into a card with a switch: other campaign types such as YouTube, Vimeo or Feeds XML, and extras such as Download Images or Canonical URLs.', 'wpematico'); ?></p>
+					<p><a href="<?php echo esc_url($this->screen_url('dashboard')); ?>"><?php esc_html_e('Open the Dashboard', 'wpematico'); ?> &rarr;</a></p>
 				</div>
 				<div class="wpem-about__column wpem-about__column--no-right">
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-admin-generic" aria-hidden="true"></span>
 					</div>
-					<h3 class="wpem-about__heading--small"><?php _e('The settings behind every campaign', 'wpematico'); ?></h3>
-					<p><?php _e('Settings holds what is global: how images and videos are handled, the scheduler that runs your campaigns, and the Backend Tools, such as the Campaign column in your post lists.', 'wpematico'); ?></p>
-					<p><a href="<?php echo esc_url($this->screen_url('settings')); ?>"><?php _e('Open the Settings', 'wpematico'); ?> &rarr;</a></p>
+					<h3 class="wpem-about__heading--small"><?php esc_html_e('The settings behind every campaign', 'wpematico'); ?></h3>
+					<p><?php esc_html_e('Settings holds what is global: how images and videos are handled, the scheduler that runs your campaigns, and the Backend Tools, such as the Campaign column in your post lists.', 'wpematico'); ?></p>
+					<p><a href="<?php echo esc_url($this->screen_url('settings')); ?>"><?php esc_html_e('Open the Settings', 'wpematico'); ?> &rarr;</a></p>
 				</div>
 			</div>
 
@@ -665,63 +665,63 @@ class WPEMATICO_Welcome {
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-rss" aria-hidden="true"></span>
 					</div>
-					<h3 class="wpem-about__heading--small"><?php _e('Test a feed before you use it', 'wpematico'); ?></h3>
-					<p><?php _e('Paste any address in the Feed Viewer and it tells you whether it is a feed, its format and how many items it carries — or the real reason it cannot be read.', 'wpematico'); ?></p>
-					<p><a href="<?php echo esc_url($this->screen_url('tools')); ?>"><?php _e('Open the Tools', 'wpematico'); ?> &rarr;</a></p>
+					<h3 class="wpem-about__heading--small"><?php esc_html_e('Test a feed before you use it', 'wpematico'); ?></h3>
+					<p><?php esc_html_e('Paste any address in the Feed Viewer and it tells you whether it is a feed, its format and how many items it carries — or the real reason it cannot be read.', 'wpematico'); ?></p>
+					<p><a href="<?php echo esc_url($this->screen_url('tools')); ?>"><?php esc_html_e('Open the Tools', 'wpematico'); ?> &rarr;</a></p>
 				</div>
 				<div class="wpem-about__column">
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-editor-help" aria-hidden="true"></span>
 					</div>
-					<h3 class="wpem-about__heading--small"><?php _e('The answers are next to the options', 'wpematico'); ?></h3>
-					<p><?php _e('The (?) marks beside every option explain what it does, and often suggest a setting. The Help tab at the top right of each WPeMatico screen opens the documentation for that screen.', 'wpematico'); ?></p>
+					<h3 class="wpem-about__heading--small"><?php esc_html_e('The answers are next to the options', 'wpematico'); ?></h3>
+					<p><?php esc_html_e('The (?) marks beside every option explain what it does, and often suggest a setting. The Help tab at the top right of each WPeMatico screen opens the documentation for that screen.', 'wpematico'); ?></p>
 				</div>
 				<div class="wpem-about__column wpem-about__column--no-right">
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-migrate" aria-hidden="true"></span>
 					</div>
-					<h3 class="wpem-about__heading--small"><?php _e('Coming from another RSS plugin?', 'wpematico'); ?></h3>
-					<p><?php _e('The Migration Toolkit recreates the feeds of Feedzy or WP RSS Aggregator as WPeMatico campaigns, deactivated until you decide to start them.', 'wpematico'); ?></p>
+					<h3 class="wpem-about__heading--small"><?php esc_html_e('Coming from another RSS plugin?', 'wpematico'); ?></h3>
+					<p><?php esc_html_e('The Migration Toolkit recreates the feeds of Feedzy or WP RSS Aggregator as WPeMatico campaigns, deactivated until you decide to start them.', 'wpematico'); ?></p>
 				</div>
 			</div>
 
 			<hr class="wpem-about__hr--large" />
 
 			<div class="wpem-about__section wpem-about__section--2-columns wpem-about__section--subtle">
-				<h3 class="wpem-about__section-header"><?php _e('Need more help?', 'wpematico'); ?></h3>
+				<h3 class="wpem-about__section-header"><?php esc_html_e('Need more help?', 'wpematico'); ?></h3>
 				<div class="wpem-about__column">
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-tickets-alt" aria-hidden="true"></span>
 					</div>
-					<h4><?php _e('Support ticket system for free', 'wpematico'); ?></h4>
-					<p><?php echo __('We do our best to provide the best support we can. If you encounter a problem or have a question, simply open a ticket using our ', 'wpematico') . '<a target="_blank" href="https://etruel.com/my-account/support/">' . __('support form', 'wpematico') . '</a>.'; ?></p>
+					<h4><?php esc_html_e('Support ticket system for free', 'wpematico'); ?></h4>
+					<p><?php echo esc_html__('We do our best to provide the best support we can. If you encounter a problem or have a question, simply open a ticket using our ', 'wpematico') . '<a target="_blank" href="https://etruel.com/my-account/support/">' . esc_html__('support form', 'wpematico') . '</a>.'; ?></p>
 				</div>
 				<div class="wpem-about__column">
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-awards" aria-hidden="true"></span>
 					</div>
-					<h4><?php _e('Need even better support?', 'wpematico'); ?></h4>
-					<p><?php echo __('Our ', 'wpematico') . '<a target="_blank" href="https://etruel.com/downloads/premium-support/">' . __('Premium Support', 'wpematico') . '</a> ' . __('service is there for customers that need faster or more in-depth assistance, including setting things up on your site.', 'wpematico'); ?></p>
+					<h4><?php esc_html_e('Need even better support?', 'wpematico'); ?></h4>
+					<p><?php echo esc_html__('Our ', 'wpematico') . '<a target="_blank" href="https://etruel.com/downloads/premium-support/">' . esc_html__('Premium Support', 'wpematico') . '</a> ' . esc_html__('service is there for customers that need faster or more in-depth assistance, including setting things up on your site.', 'wpematico'); ?></p>
 				</div>
 			</div>
 
 			<hr class="wpem-about__hr--invisible" />
 
 			<div class="wpem-about__section wpem-about__section--2-columns wpem-about__section--subtle">
-				<h3 class="wpem-about__section-header"><?php _e('WPeMatico add-ons', 'wpematico'); ?></h3>
+				<h3 class="wpem-about__section-header"><?php esc_html_e('WPeMatico add-ons', 'wpematico'); ?></h3>
 				<div class="wpem-about__column">
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-admin-plugins" aria-hidden="true"></span>
 					</div>
-					<h4><?php _e('Extend the plugin', 'wpematico'); ?></h4>
-					<p><?php _e('Add-ons take WPeMatico further: Professional adds keyword filters, custom titles, tags and many more options to every campaign; Full Content fetches the complete article from the source page instead of the RSS snippet; and there are add-ons for translation, AI rewriting, images and more.', 'wpematico'); ?></p>
+					<h4><?php esc_html_e('Extend the plugin', 'wpematico'); ?></h4>
+					<p><?php esc_html_e('Add-ons take WPeMatico further: Professional adds keyword filters, custom titles, tags and many more options to every campaign; Full Content fetches the complete article from the source page instead of the RSS snippet; and there are add-ons for translation, AI rewriting, images and more.', 'wpematico'); ?></p>
 				</div>
 				<div class="wpem-about__column">
 					<div class="wpem-about__image wpem-about__image--icon">
 						<span class="dashicons dashicons-store" aria-hidden="true"></span>
 					</div>
-					<h4><?php _e('Find them in Extensions', 'wpematico'); ?></h4>
-					<p><?php echo '<a href="' . esc_url($this->screen_url('extensions')) . '">' . __('WPeMatico → Extensions', 'wpematico') . '</a> ' . __('lists every add-on and membership, installs the free ones in one click and keeps the ones you own up to date. The', 'wpematico') . ' <a href="https://etruel.com/downloads/category/wpematico-add-ons/" target="_blank">' . __('etruel store', 'wpematico') . '</a> ' . __('has the full catalogue, with category filters to find exactly what you are looking for.', 'wpematico'); ?></p>
+					<h4><?php esc_html_e('Find them in Extensions', 'wpematico'); ?></h4>
+					<p><?php echo '<a href="' . esc_url($this->screen_url('extensions')) . '">' . esc_html__('WPeMatico → Extensions', 'wpematico') . '</a> ' . esc_html__('lists every add-on and membership, installs the free ones in one click and keeps the ones you own up to date. The', 'wpematico') . ' <a href="https://etruel.com/downloads/category/wpematico-add-ons/" target="_blank">' . esc_html__('etruel store', 'wpematico') . '</a> ' . esc_html__('has the full catalogue, with category filters to find exactly what you are looking for.', 'wpematico'); ?></p>
 				</div>
 			</div>
 
@@ -730,8 +730,8 @@ class WPEMATICO_Welcome {
 			<hr class="wpem-about__hr--large" />
 
 			<div class="wpem-about__return">
-				<a href="<?php echo esc_url($this->screen_url('dashboard')); ?>"><?php _e('Go to WPeMatico Dashboard', 'wpematico'); ?></a> |
-				<a href="<?php echo esc_url($this->screen_url('add')); ?>"><?php _e('Add your first campaign', 'wpematico'); ?></a>
+				<a href="<?php echo esc_url($this->screen_url('dashboard')); ?>"><?php esc_html_e('Go to WPeMatico Dashboard', 'wpematico'); ?></a> |
+				<a href="<?php echo esc_url($this->screen_url('add')); ?>"><?php esc_html_e('Add your first campaign', 'wpematico'); ?></a>
 			</div>
 
 		</div>
@@ -758,9 +758,9 @@ class WPEMATICO_Welcome {
 
 		<div class="wpem-about__section wpem-about__section--2-columns wpem-about__section--wider-left wpem-about__section--accent">
 			<div class="wpem-about__column wpem-about__column--center">
-				<h3><?php _e('Stay ahead with exclusive updates', 'wpematico'); ?></h3>
-				<p><?php _e('Join our newsletter and be the first to hear about new features, new add-ons and special offers.', 'wpematico'); ?></p>
-				<p><?php _e('No spam — just valuable insights straight to your inbox, about 4-5 times a year.', 'wpematico'); ?></p>
+				<h3><?php esc_html_e('Stay ahead with exclusive updates', 'wpematico'); ?></h3>
+				<p><?php esc_html_e('Join our newsletter and be the first to hear about new features, new add-ons and special offers.', 'wpematico'); ?></p>
+				<p><?php esc_html_e('No spam — just valuable insights straight to your inbox, about 4-5 times a year.', 'wpematico'); ?></p>
 			</div>
 			<div class="wpem-about__column wpem-about__column--center wpem-about__newsletter">
 				<form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" id="wpsubscription_form" method="post">
@@ -798,16 +798,16 @@ class WPEMATICO_Welcome {
 	 * @since 1.7.0
 	 */
 	public function save_subscription() {
-		if(!wp_verify_nonce($_POST['_wpnonce'], 'save_subscription_wpematico')) {
-			wp_die(__('Security check', 'wpematico'));
+		if(!current_user_can($this->minimum_capability) || !isset($_POST['_wpnonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'save_subscription_wpematico')) {
+			wp_die(esc_html__('Security check', 'wpematico'));
 		}
-		$fname	 = sanitize_text_field($_POST['wpematico_subscription']['fname']);
-		$lname	 = sanitize_text_field($_POST['wpematico_subscription']['lname']);
-		$email	 = sanitize_email($_POST['wpematico_subscription']['email']);
-		$redir	 = wp_sanitize_redirect($_POST['_wp_http_referer']);
+		$fname	 = sanitize_text_field(wp_unslash($_POST['wpematico_subscription']['fname'] ?? ''));
+		$lname	 = sanitize_text_field(wp_unslash($_POST['wpematico_subscription']['lname'] ?? ''));
+		$email	 = sanitize_email(wp_unslash($_POST['wpematico_subscription']['email'] ?? ''));
+		$redir	 = wp_sanitize_redirect(wp_unslash($_POST['_wp_http_referer'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_sanitize_redirect() sanitizes it.
 
 		if(empty($fname) || empty($lname) || empty($email) || !is_email($email)) {
-			wp_redirect($redir);
+			wp_safe_redirect($redir);
 			exit;
 		}
 		$current_user	 = wp_get_current_user();
@@ -827,7 +827,7 @@ class WPEMATICO_Welcome {
 			WPeMatico::add_wp_notice(array('text' => __('Subscription saved', 'wpematico'), 'below-h2' => true));
 		}
 
-		wp_redirect($redir);
+		wp_safe_redirect($redir);
 		exit;
 	}
 
@@ -985,7 +985,7 @@ class WPEMATICO_Welcome {
 			return;
 		}
 		// redirect if ! AJAX
-		if((defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) || (defined('DOING_AJAX') && DOING_AJAX) || isset($_REQUEST['bulk_edit']))
+		if((defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) || (defined('DOING_AJAX') && DOING_AJAX) || isset($_REQUEST['bulk_edit'])) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			return;
 
 		// Delete the redirect transient
@@ -995,7 +995,7 @@ class WPEMATICO_Welcome {
 		delete_transient('etruel_wpematico_addons_data');
 
 		// Bail if activating from network, or bulk
-		if(is_network_admin() || isset($_GET['activate-multi']))
+		if(is_network_admin() || isset($_GET['activate-multi'])) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			return;
 
 

@@ -1,4 +1,6 @@
 <?php
+
+defined('ABSPATH') || exit;
 # @charset utf-8
 if (!function_exists('add_filter'))
 	exit;
@@ -11,7 +13,7 @@ if (!class_exists('WPeMatico')) {
 	class WPeMatico extends WPeMatico_functions {
 
 		const TEXTDOMAIN  = 'wpematico';
-		const PROREQUIRED = '3.7.5';
+		const PROREQUIRED = '3.7.6';
 		const OPTION_KEY  = 'WPeMatico_Options';
 
 		/**
@@ -31,13 +33,13 @@ if (!class_exists('WPeMatico')) {
 			'WPeMatico Professional'		=> self::PROREQUIRED,
 			'WPeMatico Better Excerpts'		=> '3.6',
 			'WPeMatico Custom Hooks'		=> '1.4',
-			'WPeMatico Exporter'			=> '1.6',
+			'WPeMatico Exporter'			=> '1.6.2',
 			'WPeMatico Facebook Fetcher'	=> '3.4',
 			'WPeMatico Full Content'		=> '2.9.5',
-			'WPeMatico GPT Spinner'			=> '3.5.3',
-			'WPeMatico Make me Feed Good'	=> '2.13',
-			'WPeMatico Manual Fetching'		=> '1.2',
-			'WPeMatico Office Campaign Type' => '1.6',
+			'WPeMatico GPT Spinner'			=> '3.5.6',
+			'WPeMatico Make me Feed Good'	=> '2.13.2',
+			'WPeMatico Manual Fetching'		=> '1.2.2',
+			'WPeMatico Office Campaign Type' => '1.6.2',
 			'WPeMatico Polyglot'			=> '1.7',
 			'WPeMatico Polylang'			=> '1.1.2',
 			'WPeMatico Publish 2 Email'		=> '1.6',
@@ -104,8 +106,8 @@ if (!class_exists('WPeMatico')) {
 				add_action('in_admin_header', array($this, 'writing_settings_help'));
 
 				wp_register_style('WPematStylesheet', self::$uri . 'assets/css/wpemat_styles.css', array('wffmodalpop'), WPEMATICO_VERSION);
-				wp_register_script('WPemattiptip', self::$uri . 'assets/js/jquery.tipTip.minified.js', 'jQuery');
-				wp_register_script('jquery-vsort', self::$uri . 'assets/js/jquery.vSort.min.js', array('jquery'));
+				wp_register_script('WPemattiptip', self::$uri . 'assets/js/jquery.tipTip.minified.js', 'jQuery', WPEMATICO_VERSION, false);
+				wp_register_script('jquery-vsort', self::$uri . 'assets/js/jquery.vSort.min.js', array('jquery'), WPEMATICO_VERSION, false);
 			}
 			//add Empty Trash folder buttons
 			if ($this->options['emptytrashbutton']) {
@@ -132,7 +134,7 @@ if (!class_exists('WPeMatico')) {
 			if ('edit-comments.php' == $pagenow)
 				return;
 			// Don't show on trash page
-			if (isset($_REQUEST['post_status']) && $_REQUEST['post_status'] == 'trash')
+			if (isset($_REQUEST['post_status']) && $_REQUEST['post_status'] == 'trash') // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				return;
 			// Don't show if current user is not allowed to edit other's posts for this post type
 			if (empty($typenow))
@@ -214,7 +216,7 @@ if (!class_exists('WPeMatico')) {
 				'show_in_menu'		   => false, //'wpematico_dashboard',
 				'query_var'			   => true,
 				'rewrite'			   => true,
-				'capability_type'	   => 'post',
+				'capability_type'	   => array(WPeMatico_Capabilities::SINGULAR, WPeMatico_Capabilities::PLURAL),
 				'has_archive'		   => true,
 				'hierarchical'		   => false,
 //				'menu_position'			 => (get_option('wpem_menu_position')) ? 999 : 7,
@@ -238,9 +240,9 @@ if (!class_exists('WPeMatico')) {
 					. '<span>WPeMatico ' . WPEMATICO_VERSION . '</span>'
 					. '</span>';
 			add_settings_section('wpematico', $sect_title, array($this, 'writing_settings'), 'writing');
-			register_setting('writing', 'wpem_menu_position'); //, 'sanitize_callback' );
-			register_setting('writing', 'wpem_show_locally_addons'); //, 'sanitize_callback' );
-			register_setting('writing', 'wpem_hide_reviews'); //, 'sanitize_callback' );
+			register_setting('writing', 'wpem_menu_position', array('sanitize_callback' => 'sanitize_text_field'));
+			register_setting('writing', 'wpem_show_locally_addons', array('sanitize_callback' => 'sanitize_text_field'));
+			register_setting('writing', 'wpem_hide_reviews', array('sanitize_callback' => 'sanitize_text_field'));
 			add_settings_field(
 					'wpem_menu_position',
 					__('Reset Menu Position', 'wpematico'),
@@ -288,12 +290,12 @@ if (!class_exists('WPeMatico')) {
 
 		public function writing_wp_form($args) {
 			// Note the ID and the name attribute of the element match that of the ID in the call to add_settings_field
-			$html = '<input type="checkbox" id="' . $args['id'] . '" name="' . $args['id'] . '" value="1" ' . checked(1, get_option($args['id']), false) . '/>';
+			$html = '<input type="checkbox" id="' . esc_attr($args['id']) . '" name="' . esc_attr($args['id']) . '" value="1" ' . checked(1, get_option($args['id']), false) . '/>';
 
 			// Here, we will take the first argument of the array and add it to a label next to the checkbox
-			$html .= '<label for="' . $args['id'] . '"> ' . $args['description'] . '</label>';
+			$html .= '<label for="' . esc_attr($args['id']) . '"> ' . wp_kses_post($args['description']) . '</label>';
 
-			echo $html;
+			echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
 			//echo print_r($args);
 		}
 
@@ -329,6 +331,36 @@ if (!class_exists('WPeMatico')) {
 		 * @return void
 		 */
 		public function admin_menu() {
+			if (!current_user_can('manage_options')) {
+				if (current_user_can(WPeMatico_Capabilities::MANAGE)) {
+					add_menu_page(
+							__('WPeMatico', 'wpematico'),
+							__('WPeMatico', 'wpematico'),
+							WPeMatico_Capabilities::MANAGE,
+							'wpematico_dashboard',
+							'',
+							'none', // Painted by wpematico_menu_icon_style(), see plugin_functions.php.
+							(get_option('wpem_menu_position')) ? 999 : 7
+					);
+					add_submenu_page(
+							'wpematico_dashboard',
+							__('Campaigns', 'wpematico'),
+							__('Campaigns', 'wpematico'),
+							WPeMatico_Capabilities::MANAGE,
+							'edit.php?post_type=wpematico'
+					);
+					// Without this entry the menu leads to Campaigns, and so does the Dashboard address.
+					remove_submenu_page('wpematico_dashboard', 'wpematico_dashboard');
+					add_action('admin_init', function () {
+						if (isset($_GET['page']) && 'wpematico_dashboard' === $_GET['page']) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
+							wp_safe_redirect(admin_url('edit.php?post_type=wpematico'));
+							exit;
+						}
+					});
+				}
+				return;
+			}
+
 			$page = add_menu_page(
 					__('WPeMatico', 'wpematico'),
 					__('WPeMatico', 'wpematico'),
@@ -455,7 +487,7 @@ if (!class_exists('WPeMatico')) {
 		 */
 		public function load_options() {
 			global $cfg;
-			$cfg = get_option(self::OPTION_KEY);
+			$cfg = get_option(self::OPTION_KEY); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
 			if (!$cfg) {
 				/**
 				 * Default values at 1st time
@@ -484,6 +516,7 @@ if (!class_exists('WPeMatico')) {
 			$cfg['mailpass']	 = (!isset($options['mailpass'])) ? '' : sanitize_text_field($options['mailpass']);
 
 			$cfg['disabledashboard']		 = (!isset($options['disabledashboard']) || empty($options['disabledashboard'])) ? false : (($options['disabledashboard'] == 1) ? true : false);
+			$cfg['campaign_roles']			 = (!isset($options['campaign_roles']) || !is_array($options['campaign_roles'])) ? array('administrator') : array_values(array_unique(array_map('sanitize_key', $options['campaign_roles'])));
 			$cfg['roles_widget']			 = (!isset($options['roles_widget']) || !is_array($options['roles_widget'])) ? array("administrator" => "administrator") : $options['roles_widget'];
 			$cfg['dontruncron']				 = (!isset($options['dontruncron']) || empty($options['dontruncron'])) ? false : (($options['dontruncron'] == 1) ? true : false);
 			$cfg['enable_alternate_wp_cron'] = (!isset($options['enable_alternate_wp_cron']) || empty($options['enable_alternate_wp_cron'])) ? false : (($options['enable_alternate_wp_cron'] == 1) ? true : false);

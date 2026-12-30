@@ -132,7 +132,7 @@ class WPeMatico_XML_Importer {
                 $simplepie->raw_data = $data_xml;
 
                 if ( empty( $xml ) ) {
-                    trigger_error(esc_html__('The XML could not be parsed.', 'wpematico'), E_USER_WARNING);   // Log
+                    trigger_error(esc_html__('The XML could not be parsed.', 'wpematico'), E_USER_WARNING);   // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler. // Log
                     return $simplepie;
                 }
 
@@ -359,20 +359,20 @@ class WPeMatico_XML_Importer {
         // Reading an XML source to list its nodes is part of building a campaign, so it is
         // answered for users who can create or edit campaigns. The address itself is resolved
         // by WPeMatico::validate_feed_url() inside fetchFeed().
-        if (!current_user_can('edit_posts')) {
+        if (!current_user_can(WPeMatico_Capabilities::MANAGE)) {
             wp_die(esc_html__('You are not allowed to do this.', 'wpematico'), esc_html__('Permission denied', 'wpematico'), array('response' => 403));
         }
 
         $nonce = '';
         if (isset($_REQUEST['nonce'])) {
-            $nonce = sanitize_text_field($_REQUEST['nonce']);
+            $nonce = sanitize_text_field(wp_unslash($_REQUEST['nonce']));
         }
         
         if (!wp_verify_nonce($nonce, 'wpematico-xml-check-data-nonce')) {
             wp_die(esc_html__('Invalid request.', 'wpematico'), esc_html__('Invalid request', 'wpematico'), array('response' => 400));
         }
 
-        $xml_url = ( !empty( $_REQUEST['xml_feed'] ) ? $_REQUEST['xml_feed'] : '' ); 
+        $xml_url = ( !empty( $_REQUEST['xml_feed'] ) ? esc_url_raw( wp_unslash( $_REQUEST['xml_feed'] ) ) : '' ); 
 
         if ( empty( $xml_url ) ) {
              wp_die('<div id="message" class="error notice notice-error is-dismissible"><p>' . esc_html__('Error: the feed address is empty.', 'wpematico') . '</p><button type="button" class="notice-dismiss"><span class="screen-reader-text">Dismiss this notice.</span></button></div>' ); 
@@ -501,22 +501,22 @@ class WPeMatico_XML_Importer {
 
     public static function get_select_node_html($input, $value, $input_name = 'campaign_xml_node', $use_attributes = true) {
         ?>
-        <select name="<?php esc_attr_e($input_name); ?>[<?php esc_attr_e($input); ?>]" id="<?php esc_attr_e($input_name); ?><?php esc_attr_e($input); ?>" class="<?php esc_attr_e($input_name); ?>">
+        <select name="<?php echo esc_attr($input_name); ?>[<?php echo esc_attr($input); ?>]" id="<?php echo esc_attr($input_name); ?><?php echo esc_attr($input); ?>" class="<?php echo esc_attr($input_name); ?>">
             <option value=""><?php esc_html_e('Select an XML node.', 'wpematico' ); ?></option>
             <?php
             $first_node_select = "";
             foreach ( self::$xmlnodes as $nodekey => $nodecount ) : ?>
                 <?php if ( $first_node_select == '' ) : $first_node_select = $nodecount['key']; endif; ?>
-                <option value="<?php esc_attr_e($nodecount['key']); ?>" <?php selected($nodecount['key'], $value, true); ?> >
-                    <?php esc_html_e($nodecount['name'].' ('.$nodecount['count'].') '.$nodecount['key'].''); ?>
+                <option value="<?php echo esc_attr($nodecount['key']); ?>" <?php selected($nodecount['key'], $value, true); ?> >
+                    <?php echo esc_html($nodecount['name'].' ('.$nodecount['count'].') '.$nodecount['key']); ?>
                 </option>
 
             <?php
                 if ( $use_attributes ) :   
                     foreach ( self::$xmlnodes[$nodekey]['attributes'] as $atr_key => $attr ) : 
                 ?>
-                        <option value="<?php esc_attr_e($nodecount['key']. '/@'. $atr_key); ?>" <?php selected($nodecount['key'] . '/@'. $atr_key, $value, true); ?> >
-                            <?php esc_html_e('- ' . $nodecount['name'].' ('.$nodecount['count'].') '.$nodecount['key']. '/@'. $atr_key); ?>
+                        <option value="<?php echo esc_attr($nodecount['key']. '/@'. $atr_key); ?>" <?php selected($nodecount['key'] . '/@'. $atr_key, $value, true); ?> >
+                            <?php echo esc_html('- ' . $nodecount['name'].' ('.$nodecount['count'].') '.$nodecount['key']. '/@'. $atr_key); ?>
                         </option>
             <?php
                     endforeach;

@@ -708,3 +708,16 @@
 		margin-top: 0;
 	}
 }
+
+/* Campaign Access: one setting with its own panel, so the row padding is not doubled. */
+.wpematico_container #wpematico-campaign-access .wpematico_form-table .wpematico_form-row{
+	padding-top: 10px;
+	padding-bottom: 14px;
+}
+.wpematico_container #wpematico-campaign-access .wpematico_form-table .wpematico_form-inner .wpematico_form-row{
+	padding-top: 12px;
+	padding-bottom: 12px;
+}
+.wpematico_container #wpematico-campaign-access .wpematico_form-table .wpematico_form-row > .wpematico_form-column p.description{
+	padding-top: 0;
+}

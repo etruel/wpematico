@@ -3,8 +3,9 @@
  * Plugin Name: WPeMatico
  * Plugin URI: https://www.wpematico.com
  * Description: Create posts automatically from RSS/Atom feeds organized into campaigns with multiples filters.  If you like it, please rate it 5 stars.
- * Version: 2.9.4
- * Requires at least: 4.8
+ * Version: 2.9.5
+ * License: GPLv2 or later
+ * Requires at least: 5.3
  * Requires PHP: 7.0
  * Author: Etruel Developments LLC
  * Author URI: https://etruel.com/wpematico/
@@ -15,6 +16,8 @@
  * @category Core
  * @author etruel <etruel@etruel.com>
  */
+
+defined('ABSPATH') || exit;
 # @charset utf-8
 
 if (!function_exists('add_filter'))
@@ -31,7 +34,7 @@ if (!class_exists('Main_WPeMatico')) {
 		private function setup_constants() {
 
 			if (!defined('WPEMATICO_VERSION'))
-				define('WPEMATICO_VERSION', '2.9.4');
+				define('WPEMATICO_VERSION', '2.9.5');
 
 			if (!defined('WPEMATICO_BASENAME'))
 				define('WPEMATICO_BASENAME', plugin_basename(__FILE__));
@@ -138,6 +141,8 @@ if (!class_exists('Main_WPeMatico')) {
 				add_action('wp_update_plugins', $load_updaters, 0);
 				add_action('wp_maybe_auto_update', $load_updaters, 0);
 			}
+			require_once(WPEMATICO_PLUGIN_DIR . 'includes/schedule.php');
+			require_once(WPEMATICO_PLUGIN_DIR . 'includes/capabilities.php');
 			require_once(WPEMATICO_PLUGIN_DIR . 'includes/cron_functions.php');
 			require_once(WPEMATICO_PLUGIN_DIR . 'includes/compatibilities.php');
 			require_once(WPEMATICO_PLUGIN_DIR . 'includes/wpematico_functions.php');
@@ -203,10 +208,10 @@ if (!class_exists('Main_WPeMatico')) {
 			$options = get_option( WPeMatico::OPTION_KEY, array() );
 
 			if ( !empty( $options['disablewpcron'] ) && !defined( 'DISABLE_WP_CRON' ) ) {
-				define( 'DISABLE_WP_CRON', true );
+				define( 'DISABLE_WP_CRON', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- public name that add-ons rely on.
 			}
 			if ( !empty( $options['enable_alternate_wp_cron'] ) && !defined( 'ALTERNATE_WP_CRON' ) ) {
-				define( 'ALTERNATE_WP_CRON', true );
+				define( 'ALTERNATE_WP_CRON', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- public name that add-ons rely on.
 			}
 			if ( !empty( $options['dontruncron'] ) ) {
 				wp_clear_scheduled_hook( 'wpematico_cron' );
@@ -238,7 +243,7 @@ if (!class_exists('Main_WPeMatico')) {
 		 */
 		public function load_textdomain() {
 
-			load_plugin_textdomain('wpematico', false, 'wpematico/lang');
+			load_plugin_textdomain('wpematico', false, 'wpematico/lang'); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- the plugin ships its own catalogues.
 		}
 	}
 

@@ -154,10 +154,10 @@ class WPeMatico_Migration_Toolkit {
      */
     public function enqueue_admin_assets($hook) {
         // Only load on the Migration Toolkit section of the WPeMatico Tools page.
-        if (!isset($_GET['page']) || $_GET['page'] !== 'wpematico_tools') {
+        if (!isset($_GET['page']) || $_GET['page'] !== 'wpematico_tools') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
             return;
         }
-        $section = isset($_GET['section']) ? sanitize_text_field($_GET['section']) : '';
+        $section = isset($_GET['section']) ? sanitize_text_field(wp_unslash($_GET['section'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
         if ($section !== 'migration') {
             return;
         }
@@ -225,8 +225,8 @@ class WPeMatico_Migration_Toolkit {
             wp_send_json_error(array('message' => __('Insufficient permissions.', 'wpematico')));
         }
 
-        $plugin_slug = isset($_POST['plugin']) ? sanitize_text_field($_POST['plugin']) : '';
-        $feed_group_mode = isset($_POST['feed_group_mode']) ? sanitize_text_field($_POST['feed_group_mode']) : 'single';
+        $plugin_slug = isset($_POST['plugin']) ? sanitize_text_field(wp_unslash($_POST['plugin'])) : '';
+        $feed_group_mode = isset($_POST['feed_group_mode']) ? sanitize_text_field(wp_unslash($_POST['feed_group_mode'])) : 'single';
         $auto_deactivate = isset($_POST['auto_deactivate']) && $_POST['auto_deactivate'] == '1';
         $options = $this->read_optional_flags();
 
@@ -272,7 +272,7 @@ class WPeMatico_Migration_Toolkit {
             
             $response_data = array(
                 'message' => sprintf(
-                    __('Successfully migrated %d campaigns to WPeMatico.', 'wpematico'),
+                    /* translators: %d: number of campaigns. */ __('Successfully migrated %d campaigns to WPeMatico.', 'wpematico'),
                     $result['migrated_count']
                 ),
                 'migrated_count' => $result['migrated_count'],
@@ -308,8 +308,8 @@ class WPeMatico_Migration_Toolkit {
      */
     private function read_optional_flags() {
         $options = array();
-        if (isset($_POST['options']) && is_array($_POST['options'])) {
-            foreach (wp_unslash($_POST['options']) as $opt) {
+        if (isset($_POST['options']) && is_array($_POST['options'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checks the nonce.
+            foreach (wp_unslash($_POST['options']) as $opt) { // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each one goes through sanitize_key().
                 $key = sanitize_key($opt);
                 if ($key !== '') {
                     $options[$key] = true;
@@ -396,8 +396,8 @@ class WPeMatico_Migration_Toolkit {
             wp_send_json_error(array('message' => __('Insufficient permissions.', 'wpematico')));
         }
 
-        $plugin_slug = isset($_POST['plugin']) ? sanitize_text_field($_POST['plugin']) : '';
-        $feed_group_mode = isset($_POST['feed_group_mode']) ? sanitize_text_field($_POST['feed_group_mode']) : 'single';
+        $plugin_slug = isset($_POST['plugin']) ? sanitize_text_field(wp_unslash($_POST['plugin'])) : '';
+        $feed_group_mode = isset($_POST['feed_group_mode']) ? sanitize_text_field(wp_unslash($_POST['feed_group_mode'])) : 'single';
         
         if (empty($plugin_slug) || !isset($this->supported_plugins[$plugin_slug])) {
             wp_send_json_error(array('message' => __('Invalid plugin selected.', 'wpematico')));
@@ -454,8 +454,8 @@ class WPeMatico_Migration_Toolkit {
         check_ajax_referer('wpematico_migration_toolkit_nonce', 'nonce');
 
         $post_id = isset($_POST['post_id']) ? absint($_POST['post_id']) : 0;
-        $search  = isset($_POST['search']) ? wp_unslash($_POST['search']) : '';
-        $replace = isset($_POST['replace']) ? wp_unslash($_POST['replace']) : '';
+        $search  = isset($_POST['search']) ? wp_unslash($_POST['search']) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- text to search for, taken as typed from a user who can edit the post.
+        $replace = isset($_POST['replace']) ? wp_unslash($_POST['replace']) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- replacement taken as typed, filtered when the post is saved.
 
         if (!$post_id || !current_user_can('edit_post', $post_id)) {
             wp_send_json_error(array('message' => __('Insufficient permissions.', 'wpematico')));
@@ -492,8 +492,9 @@ class WPeMatico_Migration_Toolkit {
             'post_status'    => 'any',
             'numberposts'    => -1,
             'fields'         => 'ids',
-            'meta_key'       => 'migrated_from',
-            'meta_value'     => 'wp-rss-aggregator',
+            'meta_key'       => 'migrated_from', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- campaign posts are found by their meta.
+            'meta_value'     => 'wp-rss-aggregator', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- campaign posts are found by their meta.
+            // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- the importer has to see every source campaign.
             'suppress_filters' => true,
         ));
 
@@ -529,14 +530,15 @@ class WPeMatico_Migration_Toolkit {
         foreach (array('wp-rss-aggregator', 'wp_rss_aggregator', 'wpra-shortcode') as $token) {
             $like[] = $wpdb->prepare('post_content LIKE %s', '%' . $wpdb->esc_like($token) . '%');
         }
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- clauses individually prepared above.
-        $post_ids = $wpdb->get_col(
+        // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- clauses individually prepared above.
+        $post_ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
             "SELECT ID FROM {$wpdb->posts}
              WHERE post_type NOT IN ('wpematico','attachment','revision')
                AND post_status NOT IN ('trash','auto-draft')
                AND (" . implode(' OR ', $like) . ')
              ORDER BY ID DESC'
         );
+        // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 
         if (empty($post_ids)) {
             return array();
@@ -601,11 +603,10 @@ class WPeMatico_Migration_Toolkit {
     private function resolve_wpra_display_sources($display_id) {
         global $wpdb;
         $table = $wpdb->prefix . 'agg_displays';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
             return array();
         }
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table is a trusted prefix+literal.
-        $raw = $wpdb->get_var($wpdb->prepare("SELECT sources FROM {$table} WHERE id = %d", $display_id));
+        $raw = $wpdb->get_var($wpdb->prepare("SELECT sources FROM {$table} WHERE id = %d", $display_id)); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- no core API covers this query.
         if ($raw === null) {
             return array();
         }
@@ -631,11 +632,10 @@ class WPeMatico_Migration_Toolkit {
         }
         global $wpdb;
         $table = $wpdb->prefix . 'agg_displays';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
             return 0;
         }
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table is a trusted prefix+literal.
-        return (int) $wpdb->get_var("SELECT id FROM {$table} ORDER BY id ASC LIMIT 1");
+        return (int) $wpdb->get_var("SELECT id FROM {$table} ORDER BY id ASC LIMIT 1"); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- no core API covers this query.
     }
 
     /**

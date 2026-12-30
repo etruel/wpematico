@@ -933,27 +933,6 @@ div.feed_column {
 .sortitem:hover .sorthandle {
     display: block;
 }
-#cron-box .inside {
-    display: flex;
-}
-div#cronboxes {
-    background-color: tan;
-    width: 100%;
-    margin-left: 15px;
-    display: flex;
-    padding: 0 5px;
-    box-sizing: border-box;
-    max-width: 800px;
-}
-div#cronboxes div {
-    padding: 5px;
-    height: 200px;
-    width: 100%;
-}
-div#cronboxes div select {
-    height: 89%;
-    width: 100%;
-}
 div#optionslayer {
     margin-right: 10px;
 }
@@ -1020,14 +999,6 @@ div#optionslayer-right {
     }
 }
 @media (max-width: 1199px) {
-    #cron-box .inside {
-        display: block;
-    }
-    div#cronboxes {
-        margin-left: 0;
-        margin-top: 15px;
-        box-sizing: border-box;
-    }
     #feed_actions {
         display: flex;
     }
@@ -1045,27 +1016,10 @@ div#optionslayer-right {
         height: auto !important;
     }
 }
-@media screen and (max-width: 1000px) and (min-width: 700px) {
-    .closed_wizard {
-        font-size: 10px !important;
-    }
-    .title_wizard {
-        font-size: 1.3em !important;
-        padding: 10px !important;
-    }
-    .wpematico_divider_list_wizard {
-        margin-top: -0px;
-    }
-    #temp_postbox {
-        margin-top: 0px !important;
-    }
-}
+
 @media (max-width: 782px) {
     .wrap .page-title-action {
         padding: 5px 10px;
-    }
-    #schedulelayer {
-        width: 100%;
     }
     .publish_status .postbox {
         padding: 5px 10px 10px !important;
@@ -1112,15 +1066,7 @@ div#optionslayer-right {
         padding-left: 0;
     }
 }
-@media screen and (max-width: 699px) and (min-width: 220px) {
-    .closed_wizard {
-        font-size: 10px !important;
-    }
-    .title_wizard {
-        font-size: 0.8em !important;
-        padding: 2px !important;
-    }
-}
+
 @media (max-width: 565px) {
     #wcf_edit li {
         display: block;
@@ -1146,12 +1092,6 @@ div#optionslayer-right {
     .feed_content #feed_actions {
         display: flex;
     }
-    div#cronboxes {
-        display: block;
-    }
-    div#cronboxes div {
-        box-sizing: border-box;
-    }
     .pbfeet {
         font-size: 0;
     }
@@ -1161,84 +1101,316 @@ div#optionslayer-right {
         display: none;
     }
 }
-/* Wizard */
 
-#wizard_mask {
+/* Campaign Wizard */
+#wpematico-wizard {
+    display: none;
     position: fixed;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, .7);
-    top: 0;
-    left: 0;
+    inset: 0;
     z-index: 100049;
-    display: none;
+    background: rgba(0, 0, 0, .65);
+    align-items: center;
+    justify-content: center;
 }
-#thickbox_wizard {
-    position: relative;
-    display: none;
-    position: absolute;
-    z-index: 100049;
-    padding: 15px;
-    top: 120px;
-    left: 25%;
-    margin: 0 !important;
-    padding: 0;
-    width: 50%;
-    max-width: initial;
-    background: none;
-    background-color: #f1f1f1;
-    box-shadow: 0 0 14px rgba(0, 0, 0, .7);
-}
-#thickbox_wizard .left{
-    float: none !important;
-}
-#thickbox_wizard h2 {
-    text-align: center;
-    font-family: helvetica;
-    color: white;
-    position: relative;
-    font-size: 14px;
-}
-#thickbox_wizard h2 input {
-    position: absolute;
-    top: 0;
-    right: 10px;
-    padding: 0;
-    background-color: transparent;
-    border: none;
-    font-size: 30px !important;
-    color: white;
-}
-.wpematico_divider_list_wizard {
+#wpematico-wizard.open {
     display: flex;
-    align-items: flex-start;
-    background-color: #f1f1f1;
-    font-style: italic;
-    padding: 10px 15px;
-    color: #777;
+}
+body.wpematico-wizard-open {
+    overflow: hidden;
+}
+#wpematico-wizard .wizard-window {
+    display: flex;
+    flex-direction: column;
+    width: min(1000px, 94vw);
+    height: min(700px, 88vh);
+    overflow: hidden;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .4);
+    outline: 0;
+}
+#wpematico-wizard .wizard-header {
+    display: flex;
+    align-items: center;
+    padding: 9px 0;
+    color: #fff;
+    background: linear-gradient(180deg, #f9a521, #e8740c);
+}
+#wpematico-wizard .wizard-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    box-sizing: border-box;
+    flex: 0 0 240px;
+    padding-left: 14px;
     font-size: 15px;
-    margin-bottom: 15px;
+    letter-spacing: .3px;
 }
-.help_wizard {
-    align-self: center;
-    font-size: 14px;
-    max-height: initial;
-    overflow-y: auto;
+#wpematico-wizard .wizard-brand img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+#wpematico-wizard .wizard-title {
+    flex: 1;
+    padding-left: 20px;
+    min-width: 0;
+}
+#wpematico-wizard #titlewrap {
+    margin: 0;
+}
+#wpematico-wizard #title-prompt-text {
+    display: none;
+}
+#wpematico-wizard #title {
+    width: 100%;
+    height: 34px;
+    margin: 0;
+    padding: 0 10px;
+    font-size: 15px;
+    border: 0;
+    border-radius: 5px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .15);
+}
+#wpematico-wizard .wizard-close {
+    margin: 0 8px 0 12px;
+    padding: 0 8px;
+    font-size: 26px;
+    line-height: 32px;
+    color: #fff;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+#wpematico-wizard .wizard-main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+#wpematico-wizard .wizard-steps {
+    width: 240px;
+    flex: 0 0 240px;
+    margin: 0;
+    padding: 6px 0;
+    overflow: auto;
+    list-style: none;
+    background: #fcfcfc;
+    border-right: 1px solid #dcdcde;
+}
+#wpematico-wizard .wizard-steps li {
+    margin: 1px 6px 1px 0;
+}
+#wpematico-wizard .wizard-steps button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 0 8px 0 0;
+    text-align: left;
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: #50575e;
+    background: none;
+    border: 0;
+    border-radius: 0 6px 6px 0;
+    cursor: pointer;
+}
+#wpematico-wizard .wizard-steps button:before {
+    content: "";
+    flex: 0 0 4px;
+    align-self: stretch;
+    min-height: 27px;
+    background: var(--step-color);
+    border-radius: 0 3px 3px 0;
+}
+#wpematico-wizard .wizard-steps li.current button {
+    font-weight: 600;
+    color: #1d2327;
+    background: color-mix(in srgb, var(--step-color) 18%, #fff);
+}
+#wpematico-wizard .wizard-steps li.current button:before {
+    flex-basis: 8px;
+}
+#wpematico-wizard .wizard-number {
+    width: 18px;
+    flex: 0 0 18px;
+    text-align: right;
+    font-size: 11px;
+    color: #8c8f94;
+}
+#wpematico-wizard .wizard-steps li.done .wizard-number {
+    color: #00a32a;
+}
+#wpematico-wizard .wizard-body {
+    flex: 1;
+    min-width: 0;
+    overflow: auto;
+    padding-bottom: 16px;
+}
+#wpematico-wizard .wizard-heading {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: 0;
+    padding: 11px 20px;
+    font-size: 15px;
+    background: color-mix(in srgb, var(--step-color) 14%, #fff);
+    border-bottom: 2px solid var(--step-color);
+}
+#wpematico-wizard .wizard-help {
+    margin: 12px 20px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #646970;
+}
+#wpematico-wizard .wizard-slot {
+    margin: 12px 20px 0;
+}
+#wpematico-wizard .wizard-slot > .postbox {
+    display: block !important;
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+}
+#wpematico-wizard .wizard-slot > .postbox > .postbox-header,
+#wpematico-wizard .wizard-slot > .postbox > h2,
+#wpematico-wizard .wizard-slot > .postbox > .handlediv {
+    display: none;
+}
+#wpematico-wizard .wizard-slot > .postbox > .inside {
+    display: block !important;
+    margin: 0;
     padding: 0;
-    margin: 0 !important;
-    color: #555;
 }
-.icon-wizard-help {
-    width: auto;
-    height: auto;
-    color: #bbb;
-    margin-left: 0;
-    margin-right: 5px;
-    font-size: 40px;
+#wpematico-wizard .wizard-footer {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: #fcfcfc;
+    border-top: 1px solid #dcdcde;
 }
-.closed_wizard {
-    text-shadow: 1px 1px 1px #9E5729;
-    font-size: 30px;
+#wpematico-wizard .wizard-progress {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    height: 2px;
+    background: #e8740c;
+}
+#wpematico-wizard .wizard-footer .button {
+    color: #b85500;
+    background: #fff;
+    border-color: #e8740c;
+    border-radius: 5px;
+}
+#wpematico-wizard .wizard-footer .button-primary {
+    color: #fff;
+    background: #e8740c;
+}
+#wpematico-wizard .wizard-footer .button:disabled {
+    color: #a7aaad !important;
+    border-color: #dcdcde !important;
+}
+#wpematico-wizard .wizard-slot select,
+#wpematico-wizard .wizard-slot textarea,
+#wpematico-wizard .wizard-slot input[type=text] {
+    max-width: 100%;
+}
+@media (max-width: 782px), (max-height: 500px) {
+    #wpematico-wizard .wizard-window {
+        width: 100vw;
+        height: 100%;
+        border-radius: 0;
+    }
+    #wpematico-wizard .wizard-header {
+        flex-wrap: wrap;
+        padding: 6px 0 10px;
+    }
+    #wpematico-wizard .wizard-brand {
+        order: 1;
+        flex: 1 1 0;
+    }
+    #wpematico-wizard .wizard-close {
+        order: 2;
+    }
+    #wpematico-wizard .wizard-title {
+        order: 3;
+        box-sizing: border-box;
+        flex: 0 0 100%;
+        padding: 6px 14px 0;
+    }
+    #wpematico-wizard .wizard-main {
+        position: relative;
+        flex-direction: column;
+    }
+    #wpematico-wizard .wizard-steps {
+        display: none;
+        position: absolute;
+        z-index: 20;
+        top: 45px;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: auto;
+        border: 0;
+    }
+    #wpematico-wizard .wizard-main.list-open .wizard-steps {
+        display: block;
+    }
+    #wpematico-wizard .wizard-steps button {
+        min-height: 40px;
+        font-size: 14px;
+    }
+    #wpematico-wizard .wizard-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        box-sizing: border-box;
+        height: 45px;
+        padding: 0 14px;
+        border-left: 8px solid var(--step-color);
+        cursor: pointer;
+    }
+    #wpematico-wizard .wizard-heading:after {
+        content: attr(data-all) " \25BE";
+        font-size: 12px;
+        font-weight: 400;
+        white-space: nowrap;
+        color: #50575e;
+    }
+    #wpematico-wizard .wizard-main.list-open .wizard-heading:after {
+        content: attr(data-all) " \25B4";
+    }
+    #wpematico-wizard .wizard-help,
+    #wpematico-wizard .wizard-slot {
+        margin-left: 12px;
+        margin-right: 12px;
+    }
+}
+/* A phone held sideways: the title shares the line of the logo. */
+@media (max-height: 500px) and (min-width: 600px) {
+    #wpematico-wizard .wizard-header {
+        flex-wrap: nowrap;
+        padding: 5px 0;
+    }
+    #wpematico-wizard .wizard-brand {
+        flex: 0 0 auto;
+    }
+    #wpematico-wizard .wizard-title {
+        order: 2;
+        flex: 1;
+        padding-top: 0;
+    }
+    #wpematico-wizard .wizard-close {
+        order: 3;
+    }
+    #wpematico-wizard .wizard-footer {
+        padding-top: 5px;
+        padding-bottom: 5px;
+    }
 }
 .thickbox_open {
     background: rgb(238, 182, 78) !important;
@@ -1250,87 +1422,11 @@ div#optionslayer-right {
     border: 1px solid #f66d22 !important;
     color: white !important;
 }
-.title_wizard {
-    padding: 10px;
-    background-color: #DB9667;
-    font-size: 1.3em;
-}
-#thickbox_wizard #campaign_wizard {
-    margin: 0;
-    padding: 30px;
-    color: #ffffff;
-    background: #c64f00;
-    font-size: 30px;
-    font-family: Sans Serif;
-    text-shadow: 1px 1px 1px rgba(0, 0, 0, .4);
-}
-#thickbox_wizard #titlediv {
-    background-color: transparent !important;
-    padding: 15px 15px 0 !important;
-}
-#thickbox_wizard .postbox {
-    padding: 15px;
-    margin: 15px;
-    background-color: #ffffff;
-    border: 0 !important;
-    box-sizing: border-box;
-    height: auto !important;
-}
-#thickbox_wizard .postbox .inside {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    overflow: visible;
-}
-#thickbox_wizard .postbox #major-publishing-actions {
-    background-color: #ffffff;
-}
-#thickbox_wizard .postbox h2 {
-    color: black; 
-    padding: 10px; 
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-    box-sizing: border-box;
-    border: 1px solid #c3c4c7;
-    margin-top: 0;
-}
-#thickbox_wizard .postbox #campaign_type {
-    height: auto;
-}
-#thickbox_wizard .control-buttons {
-    display: flex;
-    align-items: center;
-    font-size: 20px;
-    position: absolute;
-    z-index: 10;
-    margin: 2px 10px;
-}
-#thickbox_wizard #prev_wizard {
-    left: 10px;
-}
-#thickbox_wizard #next_wizard {
-    right: 5px;
-}
-#thickbox_wizard #titlewrap {
-    margin: 0 auto;
-    padding: 0 100px;
-}
-#next_wizard .dashicons,
-#prev_wizard .dashicons {
-    font-size: 25px;
-    width: 25px;
-    height: 25px;
-    text-shadow: 1px 1px 1px rgba(0, 0, 0, .8);
-}
+
 #mailaddresslog {
     margin-bottom: 15px;
 }
-#thickbox_wizard .wpematico_campaign_details {
-    margin: 0 0 15px !important;
-    padding: 15px 0 !important;
-}
-#thickbox_wizard div#cronboxes {
-    margin-left: 0 !important;
-}
+
 @media (min-width: 992px) {
     #major-publishing-actions .radio {
         width: 16px;
@@ -1341,46 +1437,9 @@ div#optionslayer-right {
         margin-left: 0;
     }
 }
-@media (max-width: 1199px) {
-    #thickbox_wizard {
-        width: 60% !important;
-        left: 20% !important;
-    }
-}
-@media (max-width: 991px) {
-    #thickbox_wizard {
-        width: 80% !important;
-        left: 10% !important;
-    }
-}
+
 @media (max-width: 767px) {
-    #thickbox_wizard {
-        width: 90% !important;
-        left: 5% !important;
-    }
-    #thickbox_wizard h2 {
-        font-size: 20px !important;
-        padding: 20px !important;
-    }
-    #thickbox_wizard .postbox-title {
-        font-size: 14px !important;
-        padding: 10px !important;
-    }
-    .closed_wizard {
-        font-size: 20px !important;
-    }
-    #thickbox_wizard .postbox .control-buttons {
-        font-size: 0;
-        padding: 0;
-        top: 18px;
-    }
-    .control-buttons .dashicons {
-        margin-top: 0 !important;
-        font-size: 30px;
-        padding: 0;
-        width: auto;
-        height: auto;
-    }
+
     .he20 {
         height: auto;
     }
@@ -1996,3 +2055,22 @@ div#optionslayer-right {
 	text-transform: uppercase;
 	vertical-align: 1px;
 }
+
+/* Campaign schedule box */
+.wpematico-schedule[hidden], .wpematico-schedule .wpematico-sched-part[hidden], .wpematico-schedule button[hidden] { display: none; }
+.wpematico-schedule .wpematico-sched-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; border: 0; padding: 0; }
+.wpematico-schedule .wpematico-sched-label { float: left; min-width: 110px; }
+.wpematico-schedule .wpematico-sched-part { display: inline-flex; align-items: center; gap: 6px; }
+.wpematico-schedule div.wpematico-sched-row, .wpematico-schedule fieldset.wpematico-sched-row { display: flex; }
+.wpematico-schedule .wpematico-sched-day { display: inline-flex; align-items: center; gap: 3px; margin-right: 4px; }
+.wpematico-schedule .wpematico-sched-presets { display: inline-flex; gap: 10px; margin-left: 6px; }
+.wpematico-schedule .wpematico-time-list { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.wpematico-schedule .wpematico-time { display: inline-flex; align-items: center; gap: 2px; }
+.wpematico-schedule #wpematico-cron-help { flex-basis: 100%; margin: 0; }
+.wpematico-sched-preview { max-width: 700px; margin: 0 0 8px; padding: 10px 12px; border-left: 4px solid #2271b1; background: #f6f7f7; }
+.wpematico-sched-preview p { margin: 0; }
+.wpematico-sched-preview .wpematico-sched-summary { font-weight: 600; }
+.wpematico-sched-preview .wpematico-sched-next-title { margin-top: 6px; color: #646970; }
+.wpematico-sched-preview .wpematico-sched-next { margin: 2px 0 0 18px; list-style: disc; }
+.wpematico-sched-preview .wpematico-sched-next li { margin: 0; }
+.wpematico-sched-preview .wpematico-sched-error { color: #8a2424; font-weight: 600; }

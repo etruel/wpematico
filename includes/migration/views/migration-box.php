@@ -11,12 +11,12 @@ if (!defined('ABSPATH')) {
 }
 
 // Get the main plugin instance.
-$migration_toolkit = WPeMatico_Migration_Toolkit::get_instance();
-$detected_plugins  = $migration_toolkit->get_detected_plugins();
-$supported_plugins = $migration_toolkit->get_supported_plugins();
+$migration_toolkit = WPeMatico_Migration_Toolkit::get_instance(); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
+$detected_plugins  = $migration_toolkit->get_detected_plugins(); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
+$supported_plugins = $migration_toolkit->get_supported_plugins(); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
 
 // Tooltip texts, same source as the Help tab of this screen.
-$helptip = wpematico_help_migration('tips');
+$helptip = wpematico_help_migration('tips'); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
 
 /**
  * Render a (?) tooltip handled by tipTip, the same way the campaign editor does.
@@ -35,7 +35,7 @@ if (!function_exists('wpematico_migration_help_tip')) {
         }
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- entitied above.
         echo '<span class="dashicons dashicons-editor-help help_tip wpematico-help-tip"'
-            . ' title-heltip="' . $tip . '" title="' . $tip . '"></span>';
+            . ' title-heltip="' . $tip . '" title="' . $tip . '"></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $tip is encoded by the help file.
     }
 }
 
@@ -109,7 +109,7 @@ if (!function_exists('wpematico_migration_render_options')) {
                 <span class="wpematico-option-label">
                     <?php
                     printf(
-                        esc_html(_n(
+                        esc_html(/* translators: %d: number of feeds. */ _n(
                             'Adopt the %d post already published by this plugin',
                             'Adopt the %d posts already published by this plugin',
                             $published_posts,
@@ -168,13 +168,13 @@ if (!function_exists('wpematico_migration_render_options')) {
 
             <div class="wpematico-migration-tabs">
                 <div class="wpematico-tabs-header">
-                    <?php $first = true; ?>
-                    <?php foreach ($detected_plugins as $slug => $plugin) : ?>
+                    <?php $first = true; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function. ?>
+                    <?php foreach ($detected_plugins as $slug => $plugin) : // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function. ?>
                         <button type="button" class="wpematico-tab-button <?php echo $first ? 'is-active' : ''; ?>" data-tab="<?php echo esc_attr($slug); ?>">
                             <span class="dashicons dashicons-admin-plugins"></span>
                             <?php echo esc_html($plugin['name']); ?>
                         </button>
-                        <?php $first = false; ?>
+                        <?php $first = false; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function. ?>
                     <?php endforeach; ?>
 
                     <button type="button" class="wpematico-tab-button <?php echo empty($detected_plugins) ? 'is-active' : ''; ?>" data-tab="manual">
@@ -184,8 +184,8 @@ if (!function_exists('wpematico_migration_render_options')) {
                 </div>
 
                 <div class="wpematico-tabs-body">
-                    <?php $first = true; ?>
-                    <?php foreach ($detected_plugins as $slug => $plugin) : ?>
+                    <?php $first = true; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function. ?>
+                    <?php foreach ($detected_plugins as $slug => $plugin) : // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function. ?>
                         <div id="tab-content-<?php echo esc_attr($slug); ?>" class="wpematico-tab-content <?php echo $first ? 'is-active' : ''; ?>" data-plugin="<?php echo esc_attr($slug); ?>">
                             <div class="wpematico-import-options">
                                 <h4 class="wpematico-import-title">
@@ -201,52 +201,52 @@ if (!function_exists('wpematico_migration_render_options')) {
                                 <?php wpematico_migration_render_options($slug, $plugin, $migration_toolkit->get_optional_features_for($slug), $migration_toolkit->get_published_posts_count($slug)); ?>
                             </div>
 
-                            <?php $breakdown = $migration_toolkit->get_source_breakdown($slug);
+                            <?php $breakdown = $migration_toolkit->get_source_breakdown($slug); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
                             if ($breakdown) : ?>
                             <p class="description wpematico-source-breakdown">
                                 <span class="dashicons dashicons-list-view"></span>
                                 <?php
-                                $bd_update = isset($breakdown['update']) ? (int) $breakdown['update'] : 0;
-                                $bd_create = isset($breakdown['create']) ? (int) $breakdown['create'] : (int) $breakdown['total'];
+                                $bd_update = isset($breakdown['update']) ? (int) $breakdown['update'] : 0; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
+                                $bd_create = isset($breakdown['create']) ? (int) $breakdown['create'] : (int) $breakdown['total']; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
                                 if ($bd_update > 0) {
                                     // Re-import: some sources were already migrated (updated in place).
                                     if ($bd_create > 0) {
                                         printf(
                                             /* translators: 1: campaigns to create phrase, 2: campaigns to update phrase. */
                                             esc_html__('This import will create %1$s and update %2$s.', 'wpematico'),
-                                            esc_html(sprintf(_n('%d campaign', '%d campaigns', $bd_create, 'wpematico'), $bd_create)),
-                                            esc_html(sprintf(_n('%d already migrated', '%d already migrated', $bd_update, 'wpematico'), $bd_update))
+                                            esc_html(sprintf(/* translators: %d: number of campaigns. */ _n('%d campaign', '%d campaigns', $bd_create, 'wpematico'), $bd_create)),
+                                            esc_html(sprintf(/* translators: %d: number of campaigns. */ _n('%d already migrated', '%d already migrated', $bd_update, 'wpematico'), $bd_update))
                                         );
                                     } else {
                                         printf(
-                                            esc_html(_n('This import will update %d already migrated campaign.', 'This import will update %d already migrated campaigns.', $bd_update, 'wpematico')),
-                                            $bd_update
+                                            esc_html(/* translators: %d: number of campaigns. */ _n('This import will update %d already migrated campaign.', 'This import will update %d already migrated campaigns.', $bd_update, 'wpematico')),
+                                            absint($bd_update)
                                         );
                                     }
                                     if ($breakdown['reader'] > 0) {
-                                        echo ' ' . esc_html(sprintf(_n('%d of them is an RSS Feed Reader campaign.', '%d of them are RSS Feed Reader campaigns.', $breakdown['reader'], 'wpematico'), $breakdown['reader']));
+                                        echo ' ' . esc_html(sprintf(/* translators: %d: number of campaigns. */ _n('%d of them is an RSS Feed Reader campaign.', '%d of them are RSS Feed Reader campaigns.', $breakdown['reader'], 'wpematico'), $breakdown['reader']));
                                     }
                                 } elseif ($breakdown['feed'] > 0 && $breakdown['reader'] > 0) {
                                     printf(
                                         /* translators: 1: campaigns phrase, 2: reader campaigns phrase. */
                                         esc_html__('This import will create %1$s and %2$s.', 'wpematico'),
-                                        esc_html(sprintf(_n('%d campaign', '%d campaigns', $breakdown['feed'], 'wpematico'), $breakdown['feed'])),
-                                        esc_html(sprintf(_n('%d RSS Feed Reader campaign', '%d RSS Feed Reader campaigns', $breakdown['reader'], 'wpematico'), $breakdown['reader']))
+                                        esc_html(sprintf(/* translators: %d: number of campaigns. */ _n('%d campaign', '%d campaigns', $breakdown['feed'], 'wpematico'), $breakdown['feed'])),
+                                        esc_html(sprintf(/* translators: %d: number of campaigns. */ _n('%d RSS Feed Reader campaign', '%d RSS Feed Reader campaigns', $breakdown['reader'], 'wpematico'), $breakdown['reader']))
                                     );
                                 } elseif ($breakdown['feed'] > 0) {
                                     printf(
-                                        esc_html(_n('This import will create %d campaign.', 'This import will create %d campaigns.', $breakdown['feed'], 'wpematico')),
+                                        esc_html(/* translators: %d: number of campaigns. */ _n('This import will create %d campaign.', 'This import will create %d campaigns.', $breakdown['feed'], 'wpematico')),
                                         (int) $breakdown['feed']
                                     );
                                 } else {
                                     printf(
-                                        esc_html(_n('This import will create %d RSS Feed Reader campaign.', 'This import will create %d RSS Feed Reader campaigns.', $breakdown['reader'], 'wpematico')),
+                                        esc_html(/* translators: %d: number of campaigns. */ _n('This import will create %d RSS Feed Reader campaign.', 'This import will create %d RSS Feed Reader campaigns.', $breakdown['reader'], 'wpematico')),
                                         (int) $breakdown['reader']
                                     );
                                 }
                                 ?>
                             </p>
-                            <?php elseif (($plan = $migration_toolkit->get_import_plan($slug)) && $plan['total'] > 0) : ?>
+                            <?php elseif (($plan = $migration_toolkit->get_import_plan($slug)) && $plan['total'] > 0) : // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function. ?>
                             <p class="description wpematico-source-breakdown">
                                 <span class="dashicons dashicons-list-view"></span>
                                 <?php
@@ -254,17 +254,17 @@ if (!function_exists('wpematico_migration_render_options')) {
                                     printf(
                                         /* translators: 1: campaigns to create phrase, 2: campaigns to update phrase. */
                                         esc_html__('This import will create %1$s and update %2$s.', 'wpematico'),
-                                        esc_html(sprintf(_n('%d campaign', '%d campaigns', $plan['create'], 'wpematico'), $plan['create'])),
-                                        esc_html(sprintf(_n('%d already migrated', '%d already migrated', $plan['update'], 'wpematico'), $plan['update']))
+                                        esc_html(sprintf(/* translators: %d: number of campaigns. */ _n('%d campaign', '%d campaigns', $plan['create'], 'wpematico'), $plan['create'])),
+                                        esc_html(sprintf(/* translators: %d: number of campaigns. */ _n('%d already migrated', '%d already migrated', $plan['update'], 'wpematico'), $plan['update']))
                                     );
                                 } elseif ($plan['update'] > 0) {
                                     printf(
-                                        esc_html(_n('This import will update %d already migrated campaign.', 'This import will update %d already migrated campaigns.', $plan['update'], 'wpematico')),
+                                        esc_html(/* translators: %d: number of campaigns. */ _n('This import will update %d already migrated campaign.', 'This import will update %d already migrated campaigns.', $plan['update'], 'wpematico')),
                                         (int) $plan['update']
                                     );
                                 } else {
                                     printf(
-                                        esc_html(_n('This import will create %d campaign.', 'This import will create %d campaigns.', $plan['create'], 'wpematico')),
+                                        esc_html(/* translators: %d: number of campaigns. */ _n('This import will create %d campaign.', 'This import will create %d campaigns.', $plan['create'], 'wpematico')),
                                         (int) $plan['create']
                                     );
                                 }
@@ -283,7 +283,7 @@ if (!function_exists('wpematico_migration_render_options')) {
                             </label>
                             <?php endif; ?>
 
-                            <?php $reader_req = $migration_toolkit->get_reader_requirement($slug);
+                            <?php $reader_req = $migration_toolkit->get_reader_requirement($slug); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
                             if ($reader_req) : ?>
                             <div class="wpematico-reader-requirement notice notice-warning inline"
                                  data-plugin="<?php echo esc_attr($slug); ?>"
@@ -295,7 +295,8 @@ if (!function_exists('wpematico_migration_render_options')) {
                                     <?php
                                     if ($reader_req['all_display_only']) {
                                         printf(
-                                            esc_html(_n(
+                                            esc_html(/* translators: %d: number of feeds. */ _n(
+                                                // phpcs:ignore WordPress.WP.I18n.MissingSingularPlaceholder -- the singular form reads without the number.
                                                 'This feed only displays items (it does not create posts). Add the free WPeMatico RSS Feed Reader addon to import it — without it there is nothing to import.',
                                                 'All %d feeds only display items (they do not create posts). Add the free WPeMatico RSS Feed Reader addon to import them — without it there is nothing to import.',
                                                 $reader_req['reader_feeds'],
@@ -305,7 +306,7 @@ if (!function_exists('wpematico_migration_render_options')) {
                                         );
                                     } else {
                                         printf(
-                                            esc_html(_n(
+                                            esc_html(/* translators: %d: number of feeds. */ _n(
                                                 '%d of these feeds only displays items (it does not create posts). To import it you need the free WPeMatico RSS Feed Reader addon.',
                                                 '%d of these feeds only display items (they do not create posts). To import them you need the free WPeMatico RSS Feed Reader addon.',
                                                 $reader_req['reader_feeds'],
@@ -334,7 +335,7 @@ if (!function_exists('wpematico_migration_render_options')) {
                             </div>
                             <?php endif; ?>
 
-                            <?php $import_gate = $migration_toolkit->get_import_gate($slug); ?>
+                            <?php $import_gate = $migration_toolkit->get_import_gate($slug); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function. ?>
                             <div class="wpematico-action-buttons">
                                 <button type="button" class="button button-primary wpematico-import-btn" data-plugin="<?php echo esc_attr($slug); ?>" data-gated="<?php echo $import_gate ? '1' : '0'; ?>" <?php disabled((bool) $import_gate); ?>>
                                     <?php esc_html_e('Import', 'wpematico'); ?>
@@ -353,7 +354,7 @@ if (!function_exists('wpematico_migration_render_options')) {
                             <div class="wpematico-shortcode-scan" data-plugin="wp-rss-aggregator" style="display:none;"></div>
                             <?php endif; ?>
                         </div>
-                        <?php $first = false; ?>
+                        <?php $first = false; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function. ?>
                     <?php endforeach; ?>
 
                     <div id="tab-content-manual" class="wpematico-tab-content <?php echo empty($detected_plugins) ? 'is-active' : ''; ?>" data-plugin="manual">

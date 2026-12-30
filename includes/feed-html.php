@@ -143,6 +143,7 @@ if (!class_exists('WPeMatico_Feed_HTML')) {
 			}, $html);
 
 			foreach ($scripts as $src) {
+				// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- embed script stored inside the post content.
 				$html .= "\n" . '<script async src="' . esc_url($src) . '" charset="utf-8"></script>';
 			}
 

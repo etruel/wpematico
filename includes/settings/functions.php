@@ -55,7 +55,7 @@ function wpematico_settings_page_menu() {
 	?>
 	<div class="wpematico_menu">
 		<?php
-		echo '<a class="wpematico_menu_close' . (($current_screen->id != 'wpematico_settings') ? " border-right" : "") . '" title="' . __('Hide/Show menu.', 'wpematico') . '" href="#"><span class="wpematico_link_icon">' . $wpematico_icons['icon_menu'] . '</span> <span class="wpematico_link_text">' . __('MENU', 'wpematico') . '</span></a>';
+		echo '<a class="wpematico_menu_close' . (($current_screen->id != 'wpematico_settings') ? " border-right" : "") . '" title="' . esc_html__('Hide/Show menu.', 'wpematico') . '" href="#"><span class="wpematico_link_icon">' . $wpematico_icons['icon_menu'] . '</span> <span class="wpematico_link_text">' . esc_html__('MENU', 'wpematico') . '</span></a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG icons.
 		foreach ($tabs as $tab_id => $tab_name) {
 			$tab_url = add_query_arg(array(
 				'tab' => $tab_id
@@ -67,7 +67,7 @@ function wpematico_settings_page_menu() {
 
 			$active					  = $current_tab == $tab_id ? 'menu-active' : '';
 			$wpematico_icons[$tab_id] = $wpematico_icons[$tab_id] ?? $wpematico_icons['settings'];
-			echo '<a href="' . esc_url($tab_url) . '" title="' . esc_attr(sanitize_text_field($tab_name)) . '" class="wpematico_menu_link ' . esc_attr($active) . '"><span class="wpematico_link_icon">' . $wpematico_icons[$tab_id] . '</span> <span class="wpematico_link_text">' . wp_kses_post($tab_name) . '</span></a>';
+			echo '<a href="' . esc_url($tab_url) . '" title="' . esc_attr(sanitize_text_field($tab_name)) . '" class="wpematico_menu_link ' . esc_attr($active) . '"><span class="wpematico_link_icon">' . $wpematico_icons[$tab_id] . '</span> <span class="wpematico_link_text">' . wp_kses_post($tab_name) . '</span></a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG icons declared in code.
 			$active === 'menu-active' && wpematico_print_tab_menu_sections();
 		}
 		?>
@@ -98,7 +98,7 @@ function wpematico_print_tab_menu_sections() {
 			if ($section_count > 1 && $current_index < $section_count) {
 				$icon_to_use = $multiple_icon;
 			}
-			echo '<a href="' . esc_url($section_url) . '" title="' . esc_attr($section_name) . '" class="wpematico_submenu_link' . esc_attr($active) . '"><span class="wpematico_link_icon">' . $icon_to_use . '</span> <span class="wpematico_link_text">' . wp_kses_post($section_name) . '</span></a>';
+			echo '<a href="' . esc_url($section_url) . '" title="' . esc_attr($section_name) . '" class="wpematico_submenu_link' . esc_attr($active) . '"><span class="wpematico_link_icon">' . $icon_to_use . '</span> <span class="wpematico_link_text">' . wp_kses_post($section_name) . '</span></a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG icons declared in code.
 		}
 		?>
 	</div><!-- .wpematico_menu_sections -->

@@ -255,7 +255,7 @@ if (!class_exists('WPeMatico_Campaign_Type_Vimeo')) :
 				$description = '<p>' . $current_item['content'] . '</p>';
 			}
 
-			trigger_error(esc_html__('Parsing Vimeo video and feed item contents.', 'wpematico'), E_USER_NOTICE);
+			trigger_error(esc_html__('Parsing Vimeo video and feed item contents.', 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 			$current_item['content'] = $image . $video . $description;
 
 			return $current_item;
@@ -351,12 +351,12 @@ if (!class_exists('WPeMatico_Campaign_Type_Vimeo')) :
 			</div>
 
 			<div class="wpe-vimeo-options">
-				<?php echo html_entity_decode($helptip['vimeo_feed_url'], ENT_QUOTES | ENT_HTML401, 'UTF-8'); ?>
+				<?php echo wp_kses_post(html_entity_decode($helptip['vimeo_feed_url'], ENT_QUOTES | ENT_HTML401, 'UTF-8')); ?>
 				<p></p>
 				<label><input class="checkbox" type="checkbox" value="1" name="campaign_vimeo_embed" id="campaign_vimeo_embed" <?php checked($embed, true); ?> /> <?php esc_html_e('Use the [embed] WordPress shortcode instead of the Vimeo iframe.', 'wpematico'); ?></label>
-				<span class="dashicons dashicons-warning help_tip" title-heltip="<?php echo $helptip['vimeo_embed']; ?>" title="<?php echo $helptip['vimeo_embed']; ?>"></span><br />
+				<span class="dashicons dashicons-warning help_tip" title-heltip="<?php echo esc_attr($helptip['vimeo_embed']); ?>" title="<?php echo esc_attr($helptip['vimeo_embed']); ?>"></span><br />
 				<label><input class="checkbox" type="checkbox" value="1" name="campaign_vimeo_sizes" id="campaign_vimeo_sizes" <?php checked($sizes, true); ?> /> <?php esc_html_e('Change the size of the video frame.', 'wpematico'); ?></label>
-				<span class="dashicons dashicons-warning help_tip" title-heltip="<?php echo $helptip['vimeo_sizes']; ?>" title="<?php echo $helptip['vimeo_sizes']; ?>"></span><br />
+				<span class="dashicons dashicons-warning help_tip" title-heltip="<?php echo esc_attr($helptip['vimeo_sizes']); ?>" title="<?php echo esc_attr($helptip['vimeo_sizes']); ?>"></span><br />
 				<div id="div_campaign_vimeo_sizes" style="margin-top: 10px; margin-left: 17px; <?php echo $sizes ? '' : 'display: none;'; ?>">
 					<label style="display: block; margin-bottom: 10px;"><?php esc_html_e('Width:', 'wpematico'); ?> <input class="small-text" type="number" min="0" name="campaign_vimeo_width" id="campaign_vimeo_width" value="<?php echo esc_attr($width); ?>" /></label>
 					<label style="display: block;"><?php esc_html_e('Height:', 'wpematico'); ?> <input class="small-text" type="number" min="0" name="campaign_vimeo_height" id="campaign_vimeo_height" value="<?php echo esc_attr($height); ?>" /></label>

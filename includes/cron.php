@@ -45,7 +45,8 @@ if ( ! class_exists( 'WPeMatico_Cron' ) )  {
 			 *  check password only when set_cron_code=true
 			 */
 			if( $cfg['set_cron_code'] ) {
-				if(!isset($_REQUEST['code']) || !( sanitize_text_field( $_REQUEST['code'] )  == $cfg['cron_code']) ) {
+				$code = isset($_REQUEST['code']) && is_string($_REQUEST['code']) ? sanitize_text_field(wp_unslash($_REQUEST['code'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the external cron is authenticated by its secret code.
+				if ( '' === $code || !hash_equals( (string) $cfg['cron_code'], $code ) ) {
 					die('Warning! cron.php was called with the wrong password or without one!');
 				}
 			}
@@ -84,6 +85,7 @@ if ( ! class_exists( 'WPeMatico_Cron' ) )  {
 					continue;
 				if ( $cronnextrun <= time() || $dontruncron ) {
 					if($cfg['logexternalcron']) {
+						// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- streaming log of the external cron.
 						@$file_handle = fopen($filedir.sanitize_file_name($post->post_title.".txt.log"), "w+");  //wpemextcron.txt.log
 						$msg = 'Running WPeMatico external WP-Cron'."\n";
 						self::log($file_handle , $msg.PHP_EOL); 
@@ -94,7 +96,8 @@ if ( ! class_exists( 'WPeMatico_Cron' ) )  {
 					$msg = WPeMatico::wpematico_dojob( $post->ID );
 					
 					if($cfg['logexternalcron']) {
-						$msg = strip_tags($msg);
+						// phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- the line break at the end has to stay.
+						$msg = html_entity_decode(strip_tags($msg), ENT_QUOTES, 'UTF-8');
 						$msg .= "\n";
 						self::log($file_handle , $msg . PHP_EOL); 
 						
@@ -104,8 +107,9 @@ if ( ! class_exists( 'WPeMatico_Cron' ) )  {
 
 			if($cfg['logexternalcron'] && $file_handle != false ) {
 				$msg = ' Success !'."\n";
-				self::log($file_handle , $msg.PHP_EOL); echo $msg;
+				self::log($file_handle , $msg.PHP_EOL); echo $msg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed plain text.
 				if($file_handle!==FALSE) {
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- streaming log of the external cron.
 					fclose($file_handle ); 
 				}
 			}
@@ -116,9 +120,10 @@ if ( ! class_exists( 'WPeMatico_Cron' ) )  {
 		public static function log($handle, $msg) {
 
 			if($handle!==FALSE) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- streaming log of the external cron.
 				fwrite($handle , $msg . PHP_EOL);
 			}
-			echo '<pre>' . $msg . '</pre>';
+			echo '<pre>' . esc_html($msg) . '</pre>';
 		}
 
 	}

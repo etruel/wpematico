@@ -13,7 +13,7 @@ if ( !defined('ABSPATH') ) {
  * a sentence or two, because it floats over the form -- and 'plustip' carries the
  * detail, which only the Help tab prints.
  */
-$helpcampaign = array(
+$helpcampaign = array( // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
 	'Campaign Options' => array(
 		'feeds' => array(
 			'title' => __('Feed addresses', 'wpematico' ),
@@ -117,12 +117,8 @@ $helpcampaign = array(
 	'Schedule Options' => array(
 		'schedule' => array(
 			'title' => __('Activate scheduling', 'wpematico' ),
-			'tip' => __('The campaign runs on its own, at the times you set below. WP-cron fires within about 5 minutes of the hour; an external cron is exact.', 'wpematico' ),
+			'tip' => __('The campaign runs on its own, on the schedule you choose below. WP-cron fires within about 5 minutes of each time; an external cron is exact.', 'wpematico' ),
 			'plustip' => __('You can see some examples here:', 'wpematico' ) . ' <a href="https://etruel.com/question/use-cron-scheduling/" target="_blank">'.__('How to use the CRON scheduling ?', 'wpematico' ) .'</a>',
-		),
-		'cronperiod' => array(
-			'title' => __('Preset schedules', 'wpematico' ),
-			'tip' => __('Pick one and the fields on the right are filled in for you, ready to edit. The preset itself is not saved.', 'wpematico' ),
 		),
 	),
 	'Media Options' => array(
@@ -325,7 +321,7 @@ $helpcampaign = array(
 				'<b>' . __('Title:', 'wpematico' ) . '</b><br />'.
 				__('With "Title" checked the replacement runs on the title only, and unchecked on the content only. Add the same rewrite twice to cover both.', 'wpematico' ) . '<br />'.
 				'<b>' . __('Relinking:', 'wpematico' ) . '</b><br />'.
-				sprintf(__("To turn every mention of google into a link to Google, type google in the origin field and %s in the 'relink to' field.", 'wpematico'), 'https://google.com') . '<br />'.
+				sprintf(/* translators: %s: example address. */ __("To turn every mention of google into a link to Google, type google in the origin field and %s in the 'relink to' field.", 'wpematico'), 'https://google.com') . '<br />'.
 				'<b>' . __('Regular expressions', 'wpematico' ) . '</b><br />'.
 				__('Regular expressions are supported, which saves you one box per word: to replace both ass and arse with butt, use the | operator -- (ass|arse).', 'wpematico' ),
 		),
@@ -363,16 +359,16 @@ $helpcampaign = array(
 		),
 	)
 );
-$helpcampaign = apply_filters('wpematico_help_campaign', $helpcampaign);
+$helpcampaign = apply_filters('wpematico_help_campaign', $helpcampaign); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
 global $current_screen;
-$screen = $current_screen; //WP_Screen::get('wpematico_page_wpematico_settings ');
-foreach($helpcampaign as $key => $section){
-	$tabcontent = '';
-	foreach($section as $section_key => $sdata){
-		$helptip[$section_key] = htmlentities($sdata['tip']);
-		$tabcontent .= '<p><strong>' . $sdata['title'] . '</strong><br />'.
+$screen = $current_screen; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function. // WP_Screen::get('wpematico_page_wpematico_settings ');
+foreach($helpcampaign as $key => $section){ // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
+	$tabcontent = ''; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
+	foreach($section as $section_key => $sdata){ // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
+		$helptip[$section_key] = htmlentities($sdata['tip']); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
+		$tabcontent .= '<p><strong>' . $sdata['title'] . '</strong><br />'. // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
 				$sdata['tip'] . '</p>';
-		$tabcontent .= (isset($sdata['plustip'])) ?	'<p>' . $sdata['plustip'] . '</p>' : '';
+		$tabcontent .= (isset($sdata['plustip'])) ?	'<p>' . $sdata['plustip'] . '</p>' : ''; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
 	}
 	if ( ! defined('WPEMATICO_AJAX') ) {
 		$screen->add_help_tab( array(

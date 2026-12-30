@@ -318,7 +318,7 @@ if (!class_exists('WPeMatico_Campaign_Type_Google_News')) :
 
 			$post_type = !empty($campaign['campaign_customposttype']) ? $campaign['campaign_customposttype'] : 'post';
 
-			return (bool) $wpdb->get_var($wpdb->prepare("SELECT ID FROM $wpdb->posts WHERE post_name = %s AND post_type = %s LIMIT 1", $slug, $post_type));
+			return (bool) $wpdb->get_var($wpdb->prepare("SELECT ID FROM $wpdb->posts WHERE post_name = %s AND post_type = %s LIMIT 1", $slug, $post_type)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
 		}
 
 		public static function help($helps) {
@@ -369,11 +369,11 @@ if (!class_exists('WPeMatico_Campaign_Type_Google_News')) :
 			$keep_source = !empty($campaign_data['campaign_googlenews_keep_source']);
 			$related	 = !empty($campaign_data['campaign_googlenews_related']);
 			?>
-			<p><?php echo html_entity_decode($helptip['googlenews_feed_url'], ENT_QUOTES | ENT_HTML401, 'UTF-8'); ?></p>
+			<p><?php echo wp_kses_post(html_entity_decode($helptip['googlenews_feed_url'], ENT_QUOTES | ENT_HTML401, 'UTF-8')); ?></p>
 			<label><input class="checkbox" type="checkbox" value="1" name="campaign_googlenews_keep_source" id="campaign_googlenews_keep_source" <?php checked($keep_source, true); ?> /> <?php esc_html_e('Keep the name of the publication at the end of the title', 'wpematico'); ?></label>
-			<span class="dashicons dashicons-warning help_tip" title-heltip="<?php echo $helptip['googlenews_keep_source']; ?>" title="<?php echo $helptip['googlenews_keep_source']; ?>"></span><br />
+			<span class="dashicons dashicons-warning help_tip" title-heltip="<?php echo esc_attr($helptip['googlenews_keep_source']); ?>" title="<?php echo esc_attr($helptip['googlenews_keep_source']); ?>"></span><br />
 			<label><input class="checkbox" type="checkbox" value="1" name="campaign_googlenews_related" id="campaign_googlenews_related" <?php checked($related, true); ?> /> <?php esc_html_e('Add the related coverage Google News lists under the headline', 'wpematico'); ?></label>
-			<span class="dashicons dashicons-warning help_tip" title-heltip="<?php echo $helptip['googlenews_related']; ?>" title="<?php echo $helptip['googlenews_related']; ?>"></span><br />
+			<span class="dashicons dashicons-warning help_tip" title-heltip="<?php echo esc_attr($helptip['googlenews_related']); ?>" title="<?php echo esc_attr($helptip['googlenews_related']); ?>"></span><br />
 
 			<?php
 			/**

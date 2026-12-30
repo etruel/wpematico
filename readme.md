@@ -57,7 +57,7 @@ A **campaign** groups one or more sources with everything that decides how their
 
 | | |
 |---|---|
-| WordPress | 4.8 or higher, tested up to 7.1 |
+| WordPress | 5.3 or higher, tested up to 7.2 |
 | PHP | 7.0 or higher |
 
 The **System Status** screen inside the plugin lists everything else it checks on your server.

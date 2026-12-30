@@ -58,13 +58,13 @@ if (!class_exists('WPeMatico_Tools')) :
 		 */
 		public static function feed_list_screen_options()
 		{
-			if (!isset($_GET['page']) || $_GET['page'] !== 'wpematico_tools') {
+			if (!isset($_GET['page']) || $_GET['page'] !== 'wpematico_tools') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				return;
 			}
-			if (isset($_GET['tab']) && $_GET['tab'] !== 'tools') {
+			if (isset($_GET['tab']) && $_GET['tab'] !== 'tools') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				return;
 			}
-			if (isset($_GET['section']) && $_GET['section'] !== 'feed_list') {
+			if (isset($_GET['section']) && $_GET['section'] !== 'feed_list') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				return;
 			}
 			add_screen_option('per_page', array(
@@ -107,7 +107,7 @@ if (!class_exists('WPeMatico_Tools')) :
 				$per_page = 20;
 			}
 
-			return (int) apply_filters(self::FEEDS_PER_PAGE_OPTION, $per_page);
+			return (int) apply_filters(self::FEEDS_PER_PAGE_OPTION, $per_page); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- public name that add-ons rely on.
 		}
 
 		/**
@@ -391,29 +391,29 @@ if (!class_exists('WPeMatico_Tools')) :
 			// Sorting resets to the first page: feed_list_base_url() already dropped it.
 			$url = add_query_arg(array('orderby' => $key, 'order' => $next), self::feed_list_base_url());
 
-			echo '<th scope="col" class="' . esc_attr($css) . '"' . $aria . '>';
+			echo '<th scope="col" class="' . esc_attr($css) . '"' . $aria . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static attribute.
 			echo '<a href="' . esc_url($url) . '">' .
 			'<span>' . esc_html($label) . '</span>' .
 			'<span class="sorting-indicators">' .
 			'<span class="sorting-indicator asc" aria-hidden="true"></span>' .
 			'<span class="sorting-indicator desc" aria-hidden="true"></span>' .
-			'</span>' . $sr_text . '</a>';
+			'</span>' . $sr_text . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
 			wpematico_help_tip($tip);
 			echo '</th>';
 		}
 
 		public static function wpematico_tools_section_feed_list()
 		{
-			if (!isset($_GET['page']) || $_GET['page'] !== 'wpematico_tools') {
+			if (!isset($_GET['page']) || $_GET['page'] !== 'wpematico_tools') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				return;
 			}
 			// 'tools' is the default tab and Feed List is now the default section, so
 			// the plain Tools menu entry (no tab, no section in the URL) lands here.
 			// Demanding both explicitly rendered an empty panel instead.
-			if (isset($_GET['tab']) && $_GET['tab'] !== 'tools') {
+			if (isset($_GET['tab']) && $_GET['tab'] !== 'tools') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				return;
 			}
-			if (isset($_GET['section']) && $_GET['section'] !== 'feed_list') {
+			if (isset($_GET['section']) && $_GET['section'] !== 'feed_list') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				return;
 			}
 			if (!current_user_can('manage_options')) {
@@ -423,8 +423,8 @@ if (!class_exists('WPeMatico_Tools')) :
 			$helptip = wpematico_help_feed_list('tips');
 
 			$sortable = array('feed', 'campaign', 'status', 'lastrun');
-			$orderby  = (isset($_GET['orderby']) && in_array($_GET['orderby'], $sortable, true)) ? $_GET['orderby'] : '';
-			$order	  = (isset($_GET['order']) && 'desc' === strtolower($_GET['order'])) ? 'desc' : 'asc';
+			$orderby  = (isset($_GET['orderby']) && in_array(sanitize_key(wp_unslash($_GET['orderby'])), $sortable, true)) ? sanitize_key(wp_unslash($_GET['orderby'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
+			$order	  = (isset($_GET['order']) && 'desc' === sanitize_key(wp_unslash($_GET['order']))) ? 'desc' : 'asc'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 
 			$all_rows	= self::get_feed_rows();
 			$all_count	= count($all_rows);
@@ -432,7 +432,7 @@ if (!class_exists('WPeMatico_Tools')) :
 			// Searching happens before counting, sorting and paging, so the result set
 			// is what gets paginated. The instant filter below only ever narrows the
 			// page in front of you; this is the one that sees every feed.
-			$search = isset($_GET['s']) ? sanitize_text_field(wp_unslash($_GET['s'])) : '';
+			$search = isset($_GET['s']) ? sanitize_text_field(wp_unslash($_GET['s'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			$rows	= ('' === $search) ? $all_rows : self::search_feed_rows($all_rows, $search);
 
 			$rows		 = self::sort_feed_rows($rows, $orderby, $order);
@@ -440,7 +440,7 @@ if (!class_exists('WPeMatico_Tools')) :
 
 			$per_page	 = self::get_feeds_per_page();
 			$total_pages = max(1, (int) ceil($total_feeds / $per_page));
-			$paged		 = isset($_GET['paged']) ? max(1, (int) $_GET['paged']) : 1;
+			$paged		 = isset($_GET['paged']) ? max(1, (int) $_GET['paged']) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			$paged		 = min($paged, $total_pages);
 			$offset		 = ($paged - 1) * $per_page;
 			$page_rows	 = array_slice($rows, $offset, $per_page);
@@ -466,8 +466,8 @@ if (!class_exists('WPeMatico_Tools')) :
 					<form method="get" class="wpe-feed-list-form">
 						<?php
 						foreach (array('page', 'tab', 'section', 'orderby', 'order') as $keep) {
-							if (isset($_GET[$keep]) && '' !== $_GET[$keep]) {
-								echo '<input type="hidden" name="' . esc_attr($keep) . '" value="' . esc_attr(sanitize_text_field(wp_unslash($_GET[$keep]))) . '" />';
+							if (isset($_GET[$keep]) && '' !== $_GET[$keep]) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
+								echo '<input type="hidden" name="' . esc_attr($keep) . '" value="' . esc_attr(sanitize_text_field(wp_unslash($_GET[$keep]))) . '" />'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 							}
 						}
 						?>
@@ -579,9 +579,9 @@ if (!class_exists('WPeMatico_Tools')) :
 						onPage	 = $rows.length,
 						strings	 = {
 							/* translators: 1: matching rows, 2: rows on this page. */
-							live: <?php echo wp_json_encode(__('Showing %1$s of %2$s on this page.', 'wpematico')); ?>,
+							live: <?php echo wp_json_encode(/* translators: %1$s: feeds shown, %2$s: feeds on this page. */ __('Showing %1$s of %2$s on this page.', 'wpematico')); ?>,
 							/* translators: %s: total number of feeds. */
-							hint: <?php echo wp_json_encode(__('Press Enter to search all %s feeds.', 'wpematico')); ?>
+							hint: <?php echo wp_json_encode(/* translators: %s: number of feeds. */ __('Press Enter to search all %s feeds.', 'wpematico')); ?>
 						};
 
 					if (!$box.length) {
@@ -703,40 +703,40 @@ if (!class_exists('WPeMatico_Tools')) :
 
 			$danger = WPeMatico::get_danger_options();
 			?>
-			<form action="<?php echo admin_url('admin-post.php'); ?>" method="post" dir="ltr">
-				<h3><?php _e('Debug Mode', 'wpematico'); ?></h3>
+			<form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" dir="ltr">
+				<h3><?php esc_html_e('Debug Mode', 'wpematico'); ?></h3>
 
 				<label>
 					<input type="checkbox" name="wpematico_debug_mode" value="1" <?php checked(!empty($danger['wpematico_debug_log_file']), true); ?> />
 					<?php esc_html_e('Enable WPeMatico Logs', 'wpematico'); ?>
 				</label><br>
 				<p class="description">
-					<?php _e('This action will activate the function', 'wpematico'); ?> <code>wpematico_log("Custom log message");</code> <?php _e('and its panel in a new tab to follow log messages inside the code.', 'wpematico'); ?>
+					<?php esc_html_e('This action will activate the function', 'wpematico'); ?> <code>wpematico_log("Custom log message");</code> <?php esc_html_e('and its panel in a new tab to follow log messages inside the code.', 'wpematico'); ?>
 				</p>
-				<label><input id="wpe_debug_logs_campaign" class="checkbox" value="1" type="checkbox" <?php checked($danger['wpe_debug_logs_campaign'], true); ?> name="wpe_debug_logs_campaign" /> <?php _e('Activate Debug Logs in Campaigns', 'wpematico'); ?></label><br />
+				<label><input id="wpe_debug_logs_campaign" class="checkbox" value="1" type="checkbox" <?php checked($danger['wpe_debug_logs_campaign'], true); ?> name="wpe_debug_logs_campaign" /> <?php esc_html_e('Activate Debug Logs in Campaigns', 'wpematico'); ?></label><br />
 				<p class="description">
-					<?php _e('This action will save the logs of the last 10 runs of each campaign instead of only the last one, to allow follow all actions and behaviors when campaign runs.', 'wpematico'); ?>
-					<br /><label id="deledebug" style="margin-left: 20px; display: none;"><input id="wpe_delete_debug_logs_campaign" class="checkbox" value="1" checked type="checkbox" name="wpe_delete_debug_logs_campaign" /> <?php _e('Delete all Debug Logs in Campaigns', 'wpematico'); ?></label>
+					<?php esc_html_e('This action will save the logs of the last 10 runs of each campaign instead of only the last one, to allow follow all actions and behaviors when campaign runs.', 'wpematico'); ?>
+					<br /><label id="deledebug" style="margin-left: 20px; display: none;"><input id="wpe_delete_debug_logs_campaign" class="checkbox" value="1" checked type="checkbox" name="wpe_delete_debug_logs_campaign" /> <?php esc_html_e('Delete all Debug Logs in Campaigns', 'wpematico'); ?></label>
 				</p>
 
 				<div class="div-danger-separator"></div>
-				<h3><?php _e('Feed Addresses', 'wpematico'); ?></h3>
+				<h3><?php esc_html_e('Feed Addresses', 'wpematico'); ?></h3>
 
-				<label><input id="wpe_allow_internal_feeds" class="checkbox" value="1" type="checkbox" <?php checked($danger['wpe_allow_internal_feeds'], true); ?> name="wpe_allow_internal_feeds" /> <?php _e('Allow feeds on private and local addresses', 'wpematico'); ?></label><br />
+				<label><input id="wpe_allow_internal_feeds" class="checkbox" value="1" type="checkbox" <?php checked($danger['wpe_allow_internal_feeds'], true); ?> name="wpe_allow_internal_feeds" /> <?php esc_html_e('Allow feeds on private and local addresses', 'wpematico'); ?></label><br />
 				<p class="description">
-					<?php _e('By default campaigns only fetch feeds published on the public internet. Enable this if this site reads feeds from its own network, from an intranet server or from localhost, for example while developing.', 'wpematico'); ?>
+					<?php esc_html_e('By default campaigns only fetch feeds published on the public internet. Enable this if this site reads feeds from its own network, from an intranet server or from localhost, for example while developing.', 'wpematico'); ?>
 					<br />
-					<?php _e('Feeds hosted on this same site are always allowed and do not need this option.', 'wpematico'); ?>
+					<?php esc_html_e('Feeds hosted on this same site are always allowed and do not need this option.', 'wpematico'); ?>
 				</p>
 
 				<?php submit_button(__('Save Settings', 'wpematico'), 'primary', false); ?>
 				<div class="div-danger-separator"></div>
 
-				<h3><?php _e('Select Actions to Uninstall', 'wpematico'); ?></h3>
-				<label><input class="checkbox" value="1" type="checkbox" <?php checked($danger['wpemdeleoptions'], true); ?> name="wpemdeleoptions" /> <?php _e('Delete all Options.', 'wpematico'); ?></label><br />
-				<label><input class="checkbox" value="1" type="checkbox" <?php checked($danger['wpemdelecampaigns'], true); ?> name="wpemdelecampaigns" /> <?php _e('Delete all Campaigns.', 'wpematico'); ?></label><br />
+				<h3><?php esc_html_e('Select Actions to Uninstall', 'wpematico'); ?></h3>
+				<label><input class="checkbox" value="1" type="checkbox" <?php checked($danger['wpemdeleoptions'], true); ?> name="wpemdeleoptions" /> <?php esc_html_e('Delete all Options.', 'wpematico'); ?></label><br />
+				<label><input class="checkbox" value="1" type="checkbox" <?php checked($danger['wpemdelecampaigns'], true); ?> name="wpemdelecampaigns" /> <?php esc_html_e('Delete all Campaigns.', 'wpematico'); ?></label><br />
 				<p class="description">
-					<?php _e('These selected actions will be performed after WPeMatico plugin is deactivated and you select "Delete" it in the WPeMatico row from the plugins list.', 'wpematico'); ?>
+					<?php esc_html_e('These selected actions will be performed after WPeMatico plugin is deactivated and you select "Delete" it in the WPeMatico row from the plugins list.', 'wpematico'); ?>
 				</p>
 				<?php wp_nonce_field('wpematico-danger'); ?>
 				<input type="hidden" name="action" value="set_danger_data" />
@@ -750,14 +750,14 @@ if (!class_exists('WPeMatico_Tools')) :
 		public static function wpematico_save_danger_data()
 		{
 			// Verificar método HTTP
-			if ('POST' !== $_SERVER['REQUEST_METHOD']) {
-				wp_die(__('Invalid request method.', 'wpematico'));
+			if (!isset($_SERVER['REQUEST_METHOD']) || 'POST' !== $_SERVER['REQUEST_METHOD']) {
+				wp_die(esc_html__('Invalid request method.', 'wpematico'));
 			}
 
 			// Verificar nonce y capacidades
 			check_admin_referer('wpematico-danger');
 			if (!current_user_can('manage_options')) {
-				wp_die(__('You do not have sufficient permissions.', 'wpematico'));
+				wp_die(esc_html__('You do not have sufficient permissions.', 'wpematico'));
 			}
 
 			// Sanitizar y preparar datos
@@ -917,7 +917,7 @@ if (!class_exists('WPeMatico_Tools')) :
 		public static function download_debug_log()
 		{
 
-			if (!current_user_can('manage_options') || !wp_verify_nonce($_GET['nonce'], 'wpematico_debug_log_clear')) {
+			if (!current_user_can('manage_options') || !isset($_GET['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['nonce'])), 'wpematico_debug_log_clear')) {
 				exit;
 			}
 
@@ -929,6 +929,7 @@ if (!class_exists('WPeMatico_Tools')) :
 
 			header('Content-Type: text/plain');
 			header('Content-Disposition: attachment; filename="wpematico_debug.log"');
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- sends a download.
 			readfile($log_file);
 			exit;
 		}
@@ -1245,13 +1246,13 @@ if (!class_exists('WPeMatico_Tools')) :
 				return;
 			}
 
-			if (isset($_GET['page']) && $_GET['page'] === 'wpematico_tools') :
+			if (isset($_GET['page']) && $_GET['page'] === 'wpematico_tools') : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				$allowed = false;
-				if (isset($_GET['tab']) && $_GET['tab'] === 'tools') {
+				if (isset($_GET['tab']) && $_GET['tab'] === 'tools') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 					$allowed = true;
-				} elseif (!isset($_GET['tab']) && !isset($_GET['section'])) {
+				} elseif (!isset($_GET['tab']) && !isset($_GET['section'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 					$allowed = true;
-				} elseif (isset($_GET['section']) && $_GET['section'] === 'tools' && !isset($_GET['tab'])) {
+				} elseif (isset($_GET['section']) && $_GET['section'] === 'tools' && !isset($_GET['tab'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 					$allowed = true;
 				}
 				if ($allowed) :
@@ -1323,7 +1324,7 @@ if (!class_exists('WPeMatico_Tools')) :
 		 */
 		public static function wpematico_tools_section_migration()
 		{
-			if (isset($_GET['page']) && $_GET['page'] === 'wpematico_tools') {
+			if (isset($_GET['page']) && $_GET['page'] === 'wpematico_tools') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				if (class_exists('WPeMatico_Migration_Toolkit')) {
 					echo '<div class="wpe_wrap">';
 					WPeMatico_Migration_Toolkit::render_migration_toolkit_box();
@@ -1347,10 +1348,10 @@ if (!class_exists('WPeMatico_Tools')) :
 			if (!($screen instanceof WP_Screen)) {
 				$screen = get_current_screen();
 			}
-			if (!$screen || !isset($_GET['page']) || $_GET['page'] !== 'wpematico_tools') {
+			if (!$screen || !isset($_GET['page']) || $_GET['page'] !== 'wpematico_tools') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				return;
 			}
-			if (isset($_GET['tab']) && $_GET['tab'] !== 'tools') {
+			if (isset($_GET['tab']) && $_GET['tab'] !== 'tools') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				return;
 			}
 			$index = 0;
@@ -1376,7 +1377,7 @@ endif;
  * Whether the campaign logs must be deleted: wpe_debug_logs_campaign is being
  * turned off and the deletion was asked for.
  */
-function wff_should_delete_logs(array $new, array $old, array $post): bool
+function wff_should_delete_logs(array $new, array $old, array $post): bool // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 {
 	return !$new['wpe_debug_logs_campaign'] && !empty($old['wpe_debug_logs_campaign']) && !empty($post['wpe_delete_debug_logs_campaign']);
 }
@@ -1384,7 +1385,7 @@ function wff_should_delete_logs(array $new, array $old, array $post): bool
 /**
  * Deletes every campaign log.
  */
-function wff_delete_all_campaign_logs(): bool
+function wff_delete_all_campaign_logs(): bool // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 {
 	$campaigns = get_posts([
 		'post_type'	  => 'wpematico',

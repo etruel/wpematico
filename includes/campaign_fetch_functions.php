@@ -29,7 +29,7 @@ class wpematico_campaign_fetch_functions {
 		$dev				 = false;
 		$permalink			 = self::getReadUrl($item->get_permalink(), $campaign);
 		$check_sql			 = "SELECT meta_value FROM $wpdb->postmeta WHERE meta_key = 'wpe_sourcepermalink' AND meta_value = %s LIMIT 1";
-		$permantlink_check	 = $wpdb->get_var($wpdb->prepare($check_sql, $permalink));
+		$permantlink_check	 = $wpdb->get_var($wpdb->prepare($check_sql, $permalink)); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
 		if ($permantlink_check) {
 			$dev = true;
 		}
@@ -74,7 +74,7 @@ class wpematico_campaign_fetch_functions {
 		// strip all HTML tags before apply filter wpematico_after_item_parsers
 		if ($campaign['campaign_striphtml']) {
 			// translators: The title of the processed post.
-			trigger_error(sprintf(__('Deleting html tags: %s', 'wpematico'), $item->get_title()), E_USER_NOTICE);
+			trigger_error(sprintf(esc_html__('Deleting html tags: %s', 'wpematico'), $item->get_title()), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 			
 			$current_item['content'] = strip_tags($current_item['content'], apply_filters('wpematico_dont_strip_tags', '', $campaign));
 		}
@@ -99,7 +99,7 @@ class wpematico_campaign_fetch_functions {
 	public static function wpematico_strip_links($current_item, $campaign, $feed, $item) {
 		// take out links before apply template (if don't strip before html tags)
 		if ($campaign['campaign_strip_links'] && !$campaign['campaign_striphtml']) {
-			trigger_error(__('Cleaning Links from content.', 'wpematico'), E_USER_NOTICE);
+			trigger_error(esc_html__('Cleaning Links from content.', 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 			$current_item['content'] = self::strip_links((string) $current_item['content'], $campaign);
 		}
 
@@ -109,7 +109,7 @@ class wpematico_campaign_fetch_functions {
 	public static function wpematico_strip_links_a($current_item, $campaign, $feed, $item) {
 		// take out links before apply template (if don't strip before html tags)
 		if ($campaign['campaign_strip_links'] && !$campaign['campaign_striphtml']) {
-			trigger_error(__('Cleaning Links from content.', 'wpematico'), E_USER_NOTICE);
+			trigger_error(esc_html__('Cleaning Links from content.', 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 			$current_item['content'] = self::strip_links_a((string) $current_item['content'], $campaign);
 		}
 
@@ -119,14 +119,14 @@ class wpematico_campaign_fetch_functions {
 	public static function wpematico_template_parse($current_item, $campaign, $feed, $item) {
 		// Template parse           
 		if ($campaign['campaign_enable_template']) {
-			trigger_error('<b>' . __('Parsing Post template.', 'wpematico') . '</b>', E_USER_NOTICE);
+			trigger_error('<b>' . esc_html__('Parsing Post template.', 'wpematico') . '</b>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 			if (!empty($current_item['images'][0])) {
 				$img_str = "<img class=\"wpe_imgrss\" src=\"" . esc_url($current_item['images'][0]) . "\">";  // The image only.
 			} else {
 				if (!empty($current_item['featured_image'])) {
 					$img_str = "<img class=\"wpe_imgrss\" src=\"" . esc_url($current_item['featured_image']) . "\">";  // The image only.
 				} else {
-					trigger_error(__('Can\'t find the featured image to add to the content.', 'wpematico'), E_USER_WARNING);
+					trigger_error(esc_html__('Can\'t find the featured image to add to the content.', 'wpematico'), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 					$img_str = '<!-- no image -->';
 				}
 			}
@@ -243,7 +243,7 @@ class wpematico_campaign_fetch_functions {
 			if (isset($campaign['campaign_wrd2cat']['word']) && (!empty($campaign['campaign_wrd2cat']['word'][0]) ) && (!empty($campaign['campaign_wrd2cat']['w2ccateg'][0]) )
 			) {
 				// translators: The title of the processed post.
-				trigger_error(sprintf(__('Processing Words to Category %s', 'wpematico'), $current_item['title']), E_USER_NOTICE);
+				trigger_error(sprintf(esc_html__('Processing Words to Category %s', 'wpematico'), $current_item['title']), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 
 				for ($i = 0; $i < count($campaign['campaign_wrd2cat']['word']); $i++) {
 					$foundit = false;
@@ -273,19 +273,19 @@ class wpematico_campaign_fetch_functions {
 						}
 						if ($foundit !== false) {
 							// translators: %1$s Word found. %2$s Category ID 
-							trigger_error(sprintf(__('Found!: word %1$s to Cat_id %2$s', 'wpematico'), esc_html($word), esc_html($tocat)), E_USER_NOTICE);
+							trigger_error(sprintf(esc_html__('Found!: word %1$s to Cat_id %2$s', 'wpematico'), esc_html($word), esc_html($tocat)), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 							$new_categories[]		 = $tocat;
 							$new_categories_words[]	 = strtolower($word);
 						} else {
 							// translators: The word not found
-							trigger_error(sprintf(__('Not found word %s', 'wpematico'), esc_html($word)), E_USER_NOTICE);
+							trigger_error(sprintf(esc_html__('Not found word %s', 'wpematico'), esc_html($word)), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 						}
 					}
 				}
 
 				if ($w2c_only_use_a_category) {
 					if ($w2c_the_category_most_used) {
-						trigger_error(__('Searching the category with more words.', 'wpematico'), E_USER_NOTICE);
+						trigger_error(esc_html__('Searching the category with more words.', 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 						$content_lower				 = strtolower($current_item['content']);
 						$current_words_count		 = 0;
 						$category_with_more_words	 = 0;
@@ -301,14 +301,14 @@ class wpematico_campaign_fetch_functions {
 						}
 						if (!empty($category_with_more_words)) {
 							// translators: The Category 
-							trigger_error(sprintf(__('The category with more words in content: %s', 'wpematico'), $category_with_more_words), E_USER_NOTICE);
+							trigger_error(sprintf(esc_html__('The category with more words in content: %s', 'wpematico'), $category_with_more_words), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 							$new_categories = array($category_with_more_words);
 						}
 					} else {
 						$new_categories = (isset($new_categories[0]) ? array($new_categories[0]) : array());
 						if (isset($new_categories[0])) {
 							// translators: Category ID 
-							trigger_error(sprintf(__('Assign the first category: %s', 'wpematico'), $new_categories[0]), E_USER_NOTICE);
+							trigger_error(sprintf(esc_html__('Assign the first category: %s', 'wpematico'), $new_categories[0]), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 						}
 					}
 				}
@@ -358,7 +358,7 @@ class wpematico_campaign_fetch_functions {
 				return $relative;
 		}
 
-		$urlInfo = parse_url($baseUrl);
+		$urlInfo = wp_parse_url($baseUrl);
 
 		$basepath			 = $urlInfo['path'];
 		$basepathComponent	 = explode('/', $basepath);
@@ -409,10 +409,10 @@ class wpematico_campaign_fetch_functions {
 		$permalink	 = htmlspecialchars_decode($url);
 		// Colons in URL path segments get encoded by SimplePie, yet some sites expect them unencoded
 		$permalink	 = str_replace('%3A', ':', $permalink);
-		$permalink	 = apply_filters('wpepro_full_permalink', $permalink);
+		$permalink	 = apply_filters('wpepro_full_permalink', $permalink); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 
 		//if is this same host return 
-		$urlInfo = parse_url($permalink);
+		$urlInfo = wp_parse_url($permalink);
 		if (empty($urlInfo['host'])) {
 			return $resolved[$memo] = $permalink;
 		}
@@ -496,7 +496,7 @@ class wpematico_campaign_fetch_functions {
 			$itemUrl = $this->current_item['permalink'];
 
 			if (sizeof($current_item['images'])) { // If there is at least one image in the content
-				trigger_error('<b>' . __('Looking for images in content.', 'wpematico') . '</b>', E_USER_NOTICE);
+				trigger_error('<b>' . esc_html__('Looking for images in content.', 'wpematico') . '</b>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 				//trigger_error(print_r($current_item['images'],true),E_USER_NOTICE);
 				$featured	 = false;
 				$img_new_url = array();
@@ -505,7 +505,7 @@ class wpematico_campaign_fetch_functions {
 						$featured = true;
 					}
 					$imagen_src		 = apply_filters('wpematico_imagen_src', $imagen_src); // allow strip parts 
-					trigger_error(__('Uploading media...', 'wpematico') . $imagen_src, E_USER_NOTICE);
+					trigger_error(esc_html__('Uploading media...', 'wpematico') . $imagen_src, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 					
 					$imagen_src_real = $this->getRelativeUrl($itemUrl, $imagen_src);
 					
@@ -522,16 +522,16 @@ class wpematico_campaign_fetch_functions {
 					$upload_dir		 = wp_upload_dir();
 					$imagen_dst		 = trailingslashit($upload_dir['path']) . $newimgname;
 					$imagen_dst_url	 = trailingslashit($upload_dir['url']) . $newimgname;
-					trigger_error('Filtering image extensions:' . $allowed, E_USER_NOTICE);
+					trigger_error('Filtering image extensions:' . $allowed, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 					
 					// Check for allowed extensions
 					if (in_array(str_replace('.', '', strrchr(strtolower($imagen_dst), '.')), explode(',', $allowed))) {
-						trigger_error('Uploading media=' . $imagen_src . ' <b>to</b> image=' . $imagen_dst . '', E_USER_NOTICE);
+						trigger_error('Uploading media=' . $imagen_src . ' <b>to</b> image=' . $imagen_dst . '', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 						
 						// First I try my fastest function
 						$newfile = ($options_images['customupload']) ? WPeMatico::save_file_from_url($imagen_src_real, $imagen_dst) : false;
 						if ($newfile) { // uploaded
-							trigger_error('Uploaded media=' . $newfile, E_USER_NOTICE);
+							trigger_error('Uploaded media=' . $newfile, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 							$imagen_dst				 = $newfile;
 							$imagen_dst_url			 = trailingslashit($upload_dir['url']) . basename($newfile);
 							$current_item['content'] = str_replace($imagen_src, $imagen_dst_url, $current_item['content']);
@@ -541,45 +541,31 @@ class wpematico_campaign_fetch_functions {
 						} else { // Upload fail 
 							// try other methods
 							$previous_kind = WPeMatico::begin_source_request('file');
-							$bits = WPeMatico::wpematico_get_contents($imagen_src_real); // Read the file
+							$mirror = WPeMatico::fetch_media($imagen_src_real, $imagen_dst, 'image');
 							WPeMatico::end_source_request($previous_kind);
-							
-							if (!$bits) { //Reading errors
-								// Actions if give nothing or getting errors 
-								trigger_error(__('Failed to obtain file:', 'wpematico') . $imagen_src_real, E_USER_WARNING);
+
+							if (!$mirror['error']) { // Upload well
+								trigger_error($mirror['url'], E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
+
+								// Replace the image src from content if its upload well.
+								$current_item['content'] = str_replace($imagen_src, $mirror['url'], $current_item['content']);
+								do_action('wpematico_new_image_url_uploaded', $mirror['url'], $imagen_src, $current_item, $campaign);
+
+								$img_new_url[] = $mirror['url'];
+							} else {
+								trigger_error(esc_html__('Save image file failed:', 'wpematico') . $imagen_dst . ' ' . esc_html($mirror['error']), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
+
 								// Remove the image from content if its upload fail and no link to source.
 								if ($options_images['gralnolinkimg']) {
-									//	trigger_error( __('Remove img tag from content.', 'wpematico' ),E_USER_NOTICE);
 									$current_item['content'] = self::strip_Image_by_src($imagen_src, $current_item['content']);
-								}
-							} else {
-								// Obtained -> Try to upload
-								$mirror = wp_upload_bits($newimgname, NULL, $bits);								
-								if (!$mirror['error']) { // Upload well 
-									trigger_error($mirror['url'], E_USER_NOTICE);
-									
-									// Replace the image src from content if its upload well.
-									$current_item['content'] = str_replace($imagen_src, $mirror['url'], $current_item['content']);
-									do_action('wpematico_new_image_url_uploaded', $mirror['url'], $imagen_src, $current_item, $campaign);
-									
-									$img_new_url[] = $mirror['url'];
-								} else { // Uploading errors
-									//trigger_error('wp_upload_bits error:' . print_r($mirror, true) . '.', E_USER_WARNING);
-									trigger_error(__('Save image file failed:', 'wpematico') . $imagen_dst, E_USER_WARNING);
-									
-									// Remove the image from content if its upload fail and no link to source.
-									if ($options_images['gralnolinkimg']) {
-										//	trigger_error( __('Remove img tag from content.', 'wpematico' ),E_USER_NOTICE);
-										$current_item['content'] = self::strip_Image_by_src($imagen_src, $current_item['content']);
-									}
 								}
 							}
 						}
 					} else {
-						trigger_error(__('Extension not allowed: ', 'wpematico') . urldecode($imagen_dst_url), E_USER_WARNING);
+						trigger_error(esc_html__('Extension not allowed: ', 'wpematico') . urldecode($imagen_dst_url), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 						// Remove the image from content if it is not allowed and no link to source.
 						if ($options_images['gralnolinkimg']) { 
-							trigger_error(__('Stripped src.', 'wpematico'), E_USER_WARNING);
+							trigger_error(esc_html__('Stripped src.', 'wpematico'), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 							$current_item['content'] = self::strip_Image_by_src($imagen_src, $current_item['content']);
 						}
 					}
@@ -597,7 +583,7 @@ class wpematico_campaign_fetch_functions {
 			}  // END If there is at least one image in the content
 		} else {  // If no cache images (not upload to current WordPress
 			if (isset($current_item['images']) && sizeof($current_item['images'])) {
-				trigger_error('<b>' . __('Using remotely linked images in content. No changes.', 'wpematico') . '</b>', E_USER_NOTICE);
+				trigger_error('<b>' . esc_html__('Using remotely linked images in content. No changes.', 'wpematico') . '</b>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 			}
 			$current_item['images'] = array();
 		}
@@ -634,10 +620,10 @@ class wpematico_campaign_fetch_functions {
 			'post_author'	 => get_post_field('post_author', $postid),
 			'post_status'	 => 'inherit'
 		);
-		trigger_error(__('Attaching file:', 'wpematico') . $filename, E_USER_NOTICE);
+		trigger_error(esc_html__('Attaching file:', 'wpematico') . $filename, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 		$attach_id		 = wp_insert_attachment($attachment, $relfilename, $postid);
 		if (!$attach_id)
-			trigger_error(__('Sorry, the attachment could not be inserted. An error has occurred.', 'wpematico') . print_r($filename, true), E_USER_WARNING);
+			trigger_error(esc_html__('Sorry, the attachment could not be inserted. An error has occurred.', 'wpematico') . print_r($filename, true), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.PHP.DevelopmentFunctions.error_log_print_r, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 
 		if (!function_exists('wp_read_video_metadata') || !function_exists('wp_read_audio_metadata')) {
 			require_once(ABSPATH . 'wp-admin/includes/media.php');
@@ -672,29 +658,29 @@ class wpematico_campaign_fetch_functions {
 	 */
 	function featured_image_selector($current_item, $campaign, $feed, $item, $options_images) {
 		if (isset($campaign['campaign_enable_featured_image_selector']) && $campaign['campaign_enable_featured_image_selector']) {
-			trigger_error('<b>' . __('Executing featured image selector...', 'wpematico') . '</b>', E_USER_NOTICE);
+			trigger_error('<b>' . esc_html__('Executing featured image selector...', 'wpematico') . '</b>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 			$index_selector = (int) $campaign['campaign_featured_selector_index'];
 			if (isset($current_item['images'][$index_selector])) {
 				// translators: %1$s image Index.  %2$s Image Url
-				trigger_error('<b>' . sprintf(__('Featured image "%1$s": %2$s', 'wpematico'), $index_selector, $current_item['images'][$index_selector]) . '</b>', E_USER_NOTICE);
+				trigger_error('<b>' . sprintf(esc_html__('Featured image "%1$s": %2$s', 'wpematico'), $index_selector, $current_item['images'][$index_selector]) . '</b>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 				$current_item['featured_image'] = $current_item['images'][$index_selector];
 			} else {
-				trigger_error('<b>' . __('No image was found according to the selected index.', 'wpematico') . '</b>', E_USER_NOTICE);
+				trigger_error('<b>' . esc_html__('No image was found according to the selected index.', 'wpematico') . '</b>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 				$images_array = $current_item['images'];
 				if (isset($campaign['campaign_featured_selector_ifno']) && $campaign['campaign_featured_selector_ifno'] == 'first') {
 					$first_image = array_shift($images_array);
 					if (empty($first_image)) {
-						trigger_error('<b>' . __('The first image was not found in the content.', 'wpematico') . '</b>', E_USER_NOTICE);
+						trigger_error('<b>' . esc_html__('The first image was not found in the content.', 'wpematico') . '</b>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 					} else {
-						trigger_error('<b>' . __('Using first image as the featured image.', 'wpematico') . '</b>', E_USER_NOTICE);
+						trigger_error('<b>' . esc_html__('Using first image as the featured image.', 'wpematico') . '</b>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 						$current_item['featured_image'] = $first_image;
 					}
 				} else {
 					$last_image = array_pop($images_array);
 					if (empty($last_image)) {
-						trigger_error('<b>' . __('The last image was not found in the content.', 'wpematico') . '</b>', E_USER_NOTICE);
+						trigger_error('<b>' . esc_html__('The last image was not found in the content.', 'wpematico') . '</b>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 					} else {
-						trigger_error('<b>' . __('Using last image as the featured image.', 'wpematico') . '</b>', E_USER_NOTICE);
+						trigger_error('<b>' . esc_html__('Using last image as the featured image.', 'wpematico') . '</b>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 						$current_item['featured_image'] = $last_image;
 					}
 				}
@@ -909,7 +895,7 @@ class wpematico_campaign_fetch_functions {
 		}
 		// If 'image_srcset' is set in options_images, process the srcset attribute
 		if (isset($options_images['image_srcset']) && $options_images['image_srcset']) {
-			trigger_error(__("Getting srcset attribute...", 'wpematico'), E_USER_NOTICE);
+			trigger_error(esc_html__("Getting srcset attribute...", 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 			$images_array = (empty($result[0]) ? array() : $result[0]);
 			
 			foreach ($images_array as $img_tag) {
@@ -934,7 +920,7 @@ class wpematico_campaign_fetch_functions {
 						$new_image_tag = preg_replace('/\s*src\s*=\s*(["\']).*?\1/', 'src="' . $max_url . '"', $img_tag);
 						$new_content = str_replace($img_tag, $new_image_tag, $new_content);
 						$out[2][$key_image] = $max_url;
-						trigger_error(sprintf(__("Overriding src attribute with value: %s from srcset.", 'wpematico'), $src_with_srcset), E_USER_NOTICE);
+						trigger_error(sprintf(/* translators: %s: image address. */ esc_html__("Overriding src attribute with value: %s from srcset.", 'wpematico'), $src_with_srcset), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 					}
 				}
 			}
@@ -981,7 +967,7 @@ class wpematico_campaign_fetch_functions {
 
 	static function strip_Image_by_src($src, $content, $withlink = true) {
 		/* Translators: %s: URL of a image URL src value */
-		trigger_error(sprintf(__("Removing: %s from content.", 'wpematico'), '"' . $src . '"'), E_USER_NOTICE);
+		trigger_error(sprintf(esc_html__("Removing: %s from content.", 'wpematico'), '"' . $src . '"'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 		$img_src_real_scaped = addslashes($src);
 		$img_src_real_scaped = addcslashes($img_src_real_scaped, "?.+*");
 
@@ -989,19 +975,19 @@ class wpematico_campaign_fetch_functions {
 			$imgtag			 = '|<a(.+?)><img(.+?)src=["\']' . $img_src_real_scaped . '["\'](.*?)><\/a>|';
 			$current_content = preg_replace($imgtag, '', $content);  //for tag img with a
 			if (is_null($current_content)) {
-				trigger_error(sprintf(__("Link with image URI not found in src.", 'wpematico'), '"' . $src . '"'), E_USER_NOTICE);
+				trigger_error(sprintf(esc_html__("Link with image URI not found in src.", 'wpematico'), '"' . $src . '"'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 			} else {
 				$content = $current_content;
-				trigger_error(sprintf(__("Successfully removed with anchor link.", 'wpematico'), '"' . $src . '"'), E_USER_NOTICE);
+				trigger_error(sprintf(esc_html__("Successfully removed with anchor link.", 'wpematico'), '"' . $src . '"'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 			}
 		}
 		$imgtag			 = '|<img(.+?)src=["\']' . $img_src_real_scaped . '["\'](.*?)>|';
 		$current_content = preg_replace($imgtag, '', $content);  //for tag img without a
 		if (is_null($current_content)) {
-			trigger_error(sprintf(__("Image URI not found in src.", 'wpematico'), '"' . $src . '"'), E_USER_NOTICE);
+			trigger_error(sprintf(esc_html__("Image URI not found in src.", 'wpematico'), '"' . $src . '"'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 		} else {
 			$content = $current_content;
-			trigger_error(sprintf(__("Successfully removed.", 'wpematico'), '"' . $src . '"'), E_USER_NOTICE);
+			trigger_error(sprintf(esc_html__("Successfully removed.", 'wpematico'), '"' . $src . '"'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 		}
 		return $content;
 	}
@@ -1012,10 +998,10 @@ class wpematico_campaign_fetch_functions {
 
 	static function url_meta_set_featured_image($featured_image, $current_item) {
 		global $wpematico_fifu_meta;
-		trigger_error(__('Setting up Featured Image From Url', 'wpematico'), E_USER_NOTICE);
+		trigger_error(esc_html__('Setting up Featured Image From Url', 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 		remove_action('save_post', 'fifu_save_properties');
 		if (!empty($featured_image) && empty($wpematico_fifu_meta)) {
-			trigger_error(__('Adding featured image post meta: ', 'wpematico') . $featured_image, E_USER_NOTICE);
+			trigger_error(esc_html__('Adding featured image post meta: ', 'wpematico') . $featured_image, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 			$featured_image = html_entity_decode(urldecode($featured_image), ENT_NOQUOTES, 'UTF-8');
 			if (function_exists('fifu_is_on') && fifu_is_on('fifu_query_strings')) {
 				$featured_image = preg_replace('/\?.*/', '', $featured_image);
@@ -1044,7 +1030,7 @@ class wpematico_campaign_fetch_functions {
 	static function set_attachment_from_url($post_id, $campaign, $item) {
 		global $wpematico_fifu_meta;
 		if (!empty($wpematico_fifu_meta) && function_exists('fifu_dev_set_image')) {
-			trigger_error(__('Fifu save set attachment from URL.', 'wpematico'), E_USER_NOTICE);
+			trigger_error(esc_html__('Fifu save set attachment from URL.', 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 			fifu_dev_set_image($post_id, $wpematico_fifu_meta['fifu_image_url']);
 		}
 		$wpematico_fifu_meta = array();
@@ -1133,7 +1119,7 @@ class wpematico_campaign_fetch_functions {
 			} else {
 				$video = '<iframe ' . $sizes . ' src="https://www.youtube.com/embed/' . $ytvideoId[0]['data'] . '" frameborder="0" allowfullscreen></iframe>';
 			}
-			trigger_error(__("Parsing Youtube video and feed item contents.", 'wpematico'), E_USER_NOTICE);
+			trigger_error(esc_html__("Parsing Youtube video and feed item contents.", 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 			$video		 = apply_filters('wpematico_yt_video', $video);
 			$enclosures	 = $item->get_enclosures();
 			$title		 = apply_filters('wpematico_yt_altimg', $enclosures[0]->title);
@@ -1222,7 +1208,7 @@ class wpematico_campaign_fetch_functions {
 	 */
 	function strip_Audio_by_src($src, $content) {
 		/* Translators: %s: URL of the audio URL value */
-		trigger_error(sprintf(__("Removing: %s from content.", 'wpematico'), '"' . $src . '"'), E_USER_NOTICE);
+		trigger_error(sprintf(esc_html__("Removing: %s from content.", 'wpematico'), '"' . $src . '"'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 		$audio_src_real_scaped	 = addslashes($src);
 		$audio_src_real_scaped	 = addcslashes($audio_src_real_scaped, "?.+*");
 		$pattern				 = '|<audio(.+?)>(.*?)<source(.*?)src=["\']' . $audio_src_real_scaped . '["\'](.*?)>(.*?)<\/audio>|';
@@ -1245,11 +1231,11 @@ class wpematico_campaign_fetch_functions {
 			$itemUrl = $this->current_item['permalink'];
 
 			if (sizeof($current_item['audios'])) { // If exist audios on content.
-				trigger_error('<b>' . __('Looking for audios in content.', 'wpematico') . '</b>', E_USER_NOTICE);
+				trigger_error('<b>' . esc_html__('Looking for audios in content.', 'wpematico') . '</b>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 				$audio_new_url_array = array();
 				foreach ($current_item['audios'] as $audio_src) {
 
-					trigger_error(__('Uploading media...', 'wpematico') . $audio_src, E_USER_NOTICE);
+					trigger_error(esc_html__('Uploading media...', 'wpematico') . $audio_src, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 					$audio_src_real	 = $this->getRelativeUrl($itemUrl, $audio_src);
 					// Strip all white space on audios URLs.	
 					$audio_src_real	 = str_replace(' ', '%20', $audio_src_real);
@@ -1268,9 +1254,9 @@ class wpematico_campaign_fetch_functions {
 					$upload_dir		 = wp_upload_dir();
 					$audio_dst		 = trailingslashit($upload_dir['path']) . $new_audio_name;
 					$audio_dst_url	 = trailingslashit($upload_dir['url']) . $new_audio_name;
-					trigger_error('Filtering audio extensions:' . $allowed_audio, E_USER_NOTICE);
+					trigger_error('Filtering audio extensions:' . $allowed_audio, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 					if (in_array(str_replace('.', '', strrchr(strtolower($audio_dst), '.')), explode(',', $allowed_audio))) {   // -------- Controlo extensiones permitidas
-						trigger_error('Uploading media=' . $audio_src . ' <b>to</b> audio_dst=' . $audio_dst . '', E_USER_NOTICE);
+						trigger_error('Uploading media=' . $audio_src . ' <b>to</b> audio_dst=' . $audio_dst . '', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 						$newfile = false;
 						if ($options_audios['upload_ranges']) {
 							$newfile = apply_filters('wpematico_partial_upload_file', $audio_dst, $audio_src_real, $options_audios);
@@ -1281,33 +1267,32 @@ class wpematico_campaign_fetch_functions {
 						}
 
 						if ($newfile) { //subió
-							trigger_error('Uploaded media=' . $newfile, E_USER_NOTICE);
+							trigger_error('Uploaded media=' . $newfile, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 							$audio_dst				 = $newfile;
 							$audio_dst_url			 = trailingslashit($upload_dir['url']) . basename($newfile);
 							$current_item['content'] = str_replace($audio_src, $audio_dst_url, $current_item['content']);
 							$audio_new_url_array[]	 = $audio_dst_url;
 						} else { // failed -> fall back to the others
 							$previous_kind = WPeMatico::begin_source_request('file');
-							$bits	 = WPeMatico::wpematico_get_contents($audio_src_real);
+							$mirror	 = WPeMatico::fetch_media($audio_src_real, $audio_dst, 'audio');
 							WPeMatico::end_source_request($previous_kind);
-							$mirror	 = wp_upload_bits($new_audio_name, NULL, $bits);
 							if (!$mirror['error']) {
-								trigger_error($mirror['url'], E_USER_NOTICE);
+								trigger_error($mirror['url'], E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 								$current_item['content'] = str_replace($audio_src, $mirror['url'], $current_item['content']);
 								$audio_new_url_array[]	 = $mirror['url'];
 							} else {
-								trigger_error('wp_upload_bits error:' . print_r($mirror, true) . '.', E_USER_WARNING);
+								trigger_error(esc_html($mirror['error']), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 								// Strip the link when audios must not link to the server.
-								trigger_error(__('Upload file failed:', 'wpematico') . $audio_dst, E_USER_WARNING);
+								trigger_error(esc_html__('Upload file failed:', 'wpematico') . $audio_dst, E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 								if ($options_audios['gralnolink_audio']) {
 									$current_item['content'] = $this->strip_Audio_by_src($audio_src, $current_item['content']);
 								}
 							}
 						}
 					} else {
-						trigger_error(__('Extension not allowed: ', 'wpematico') . urldecode($audio_dst_url), E_USER_WARNING);
+						trigger_error(esc_html__('Extension not allowed: ', 'wpematico') . urldecode($audio_dst_url), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 						if ($options_audios['gralnolink_audio']) { // Strip the link when audios must not link to the server.
-							trigger_error(__('Stripped src.', 'wpematico'), E_USER_WARNING);
+							trigger_error(esc_html__('Stripped src.', 'wpematico'), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 							$current_item['content'] = $this->strip_Audio_by_src($audio_src, $current_item['content']);
 						}
 					}
@@ -1316,7 +1301,7 @@ class wpematico_campaign_fetch_functions {
 			}  // if there is any audio in the content
 		} else {
 			if (isset($current_item['audios']) && sizeof($current_item['audios'])) {
-				trigger_error('<b>' . __('Using remotely linked audios in content. No changes.', 'wpematico') . '</b>', E_USER_NOTICE);
+				trigger_error('<b>' . esc_html__('Using remotely linked audios in content. No changes.', 'wpematico') . '</b>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 			}
 			$current_item['audios'] = array();
 		}
@@ -1379,7 +1364,7 @@ class wpematico_campaign_fetch_functions {
 	 */
 	function strip_Video_by_src($src, $content) {
 		/* Translators: %s: URL of the video URL value */
-		trigger_error(sprintf(__("Removing: %s from content.", 'wpematico'), '"' . $src . '"'), E_USER_NOTICE);
+		trigger_error(sprintf(esc_html__("Removing: %s from content.", 'wpematico'), '"' . $src . '"'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 		$video_src_real_scaped	 = addslashes($src);
 		$video_src_real_scaped	 = addcslashes($video_src_real_scaped, "?.+*");
 		$pattern				 = '|<video(.+?)>(.*?)<source(.*?)src=["\']' . $video_src_real_scaped . '["\'](.*?)>(.*?)<\/video>|';
@@ -1402,11 +1387,11 @@ class wpematico_campaign_fetch_functions {
 			$itemUrl = $this->current_item['permalink'];
 
 			if (sizeof($current_item['videos'])) { // If exist videos on content.
-				trigger_error('<b>' . __('Looking for videos in content.', 'wpematico') . '</b>', E_USER_NOTICE);
+				trigger_error('<b>' . esc_html__('Looking for videos in content.', 'wpematico') . '</b>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 				$video_new_url_array = array();
 				foreach ($current_item['videos'] as $video_src) {
 
-					trigger_error(__('Uploading media...', 'wpematico') . $video_src, E_USER_NOTICE);
+					trigger_error(esc_html__('Uploading media...', 'wpematico') . $video_src, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 					$video_src_real	 = $this->getRelativeUrl($itemUrl, $video_src);
 					// Strip all white space on videos URLs.	
 					$video_src_real	 = str_replace(' ', '%20', $video_src_real);
@@ -1425,9 +1410,9 @@ class wpematico_campaign_fetch_functions {
 					$upload_dir		 = wp_upload_dir();
 					$video_dst		 = trailingslashit($upload_dir['path']) . $new_video_name;
 					$video_dst_url	 = trailingslashit($upload_dir['url']) . $new_video_name;
-					trigger_error('Filtering video extensions:' . $allowed_video, E_USER_NOTICE);
+					trigger_error('Filtering video extensions:' . $allowed_video, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 					if (in_array(str_replace('.', '', strrchr(strtolower($video_dst), '.')), explode(',', $allowed_video))) {   // -------- Controlo extensiones permitidas
-						trigger_error('Uploading media=' . $video_src . ' <b>to</b> video_dst=' . $video_dst . '', E_USER_NOTICE);
+						trigger_error('Uploading media=' . $video_src . ' <b>to</b> video_dst=' . $video_dst . '', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 						$newfile = false;
 
 						if ($options_videos['upload_ranges']) {
@@ -1439,33 +1424,32 @@ class wpematico_campaign_fetch_functions {
 						}
 
 						if ($newfile) { //subió
-							trigger_error('Uploaded media=' . $newfile, E_USER_NOTICE);
+							trigger_error('Uploaded media=' . $newfile, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 							$video_dst				 = $newfile;
 							$video_dst_url			 = trailingslashit($upload_dir['url']) . basename($newfile);
 							$current_item['content'] = str_replace($video_src, $video_dst_url, $current_item['content']);
 							$video_new_url_array[]	 = $video_dst_url;
 						} else { // failed -> fall back to the others
 							$previous_kind = WPeMatico::begin_source_request('file');
-							$bits	 = WPeMatico::wpematico_get_contents($video_src_real);
+							$mirror	 = WPeMatico::fetch_media($video_src_real, $video_dst, 'video');
 							WPeMatico::end_source_request($previous_kind);
-							$mirror	 = wp_upload_bits($new_video_name, NULL, $bits);
 							if (!$mirror['error']) {
-								trigger_error($mirror['url'], E_USER_NOTICE);
+								trigger_error($mirror['url'], E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 								$current_item['content'] = str_replace($video_src, $mirror['url'], $current_item['content']);
 								$video_new_url_array[]	 = $mirror['url'];
 							} else {
-								trigger_error('wp_upload_bits error:' . print_r($mirror, true) . '.', E_USER_WARNING);
+								trigger_error(esc_html($mirror['error']), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 								// Strip the link when videos must not link to the server.
-								trigger_error(__('Upload file failed:', 'wpematico') . $video_dst, E_USER_WARNING);
+								trigger_error(esc_html__('Upload file failed:', 'wpematico') . $video_dst, E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 								if ($options_videos['gralnolink_video']) {
 									$current_item['content'] = $this->strip_Video_by_src($video_src, $current_item['content']);
 								}
 							}
 						}
 					} else {
-						trigger_error(__('Extension not allowed: ', 'wpematico') . urldecode($video_dst_url), E_USER_WARNING);
+						trigger_error(esc_html__('Extension not allowed: ', 'wpematico') . urldecode($video_dst_url), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 						if ($options_videos['gralnolink_video']) { // Strip the link when videos must not link to the server.
-							trigger_error(__('Stripped src.', 'wpematico'), E_USER_WARNING);
+							trigger_error(esc_html__('Stripped src.', 'wpematico'), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 							$current_item['content'] = $this->strip_Video_by_src($video_src, $current_item['content']);
 						}
 					}
@@ -1474,7 +1458,7 @@ class wpematico_campaign_fetch_functions {
 			}  // if there is any video in the content
 		} else {
 			if (isset($current_item['videos']) && sizeof($current_item['videos'])) {
-				trigger_error('<b>' . __('Using remotely linked videos in content. No changes.', 'wpematico') . '</b>', E_USER_NOTICE);
+				trigger_error('<b>' . esc_html__('Using remotely linked videos in content. No changes.', 'wpematico') . '</b>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 			}
 			$current_item['videos'] = array();
 		}
@@ -1507,13 +1491,13 @@ class wpematico_campaign_fetch_functions {
 			if ($only_shorts_enabled) {
 				// No skip if the URL exists (shorts video)
 				if(!$url_exists)
-					trigger_error(__('Skipping standard videos...', 'wpematico'), E_USER_NOTICE);
+					trigger_error(esc_html__('Skipping standard videos...', 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 
 				$skip = !$url_exists;
 			} elseif ($ignore_shorts_enabled) {
 				// Skip if the URL exists and ignoring shorts
 				if($url_exists)
-					trigger_error(__('Skipping Youtube Short...', 'wpematico'), E_USER_NOTICE);
+					trigger_error(esc_html__('Skipping Youtube Short...', 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 				$skip = $url_exists;
 			}
 		}

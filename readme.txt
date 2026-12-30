@@ -2,9 +2,9 @@
 Contributors: etruel, khaztiel, gerarjos14, sniuk
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=B8V39NWK3NFQU
 Tags: RSS, XML, feed to post, rss aggregator, content curation
-Stable tag: 2.9.4
+Stable tag: 2.9.5
 Tested up to: 7.2
-Requires at least: 4.8
+Requires at least: 5.3
 Requires PHP: 7.0
 License: GPLv2 or later
 
@@ -178,6 +178,7 @@ This plugin was originally inspired by WP-o-Matic and early versions of BackWPUp
 6. Feed Viewer in Tools: inspect any feed address and see what it answers.
 7. System Status, to check what your server offers.
 8. The settings of an add-on live in their own tab: here GPT Spinner, a premium extension that rewrites text and creates images with AI.
+9. Campaign Wizard: set up a campaign step by step, each box with its own color and every step one click away.
 
 == Frequently Asked Questions ==
 
@@ -227,6 +228,23 @@ We welcome tutorials, videos, PDFs, and feature suggestions. Send contributions 
 == Changelog ==
 
 > See all detailed changelog at [WPeMatico Releases](https://wpematico.com/releases/)
+
+= 2.9.5 – Dec 30, 2026 =
+
+> _**Recommended security update for all users.**_
+
+* **New:** A clearer way to schedule campaigns: choose an interval, days of the week or a day of the month, up to four times a day, and see the schedule in words with its next three runs before saving.
+* **New:** You decide who can manage campaigns: tick the roles in Settings > Backend Tools > Campaign Access. Administrators always can, those roles get their own WPeMatico menu, and roles already working with campaigns keep their access after updating.
+* **Improved:** A redesigned Campaign Wizard: every box of your campaign as a step in its own color, with a list to jump to any of them, on phones too.
+* **Improved:** Large images, audio and video files are imported with a light, steady use of memory.
+* **Improved:** Every box of the campaign editor has its own color.
+* **Improved:** The dashboard Summary widget focuses on your published campaigns.
+* **Improved:** The code is reviewed against the latest WordPress Plugin Check rules, with every value shown on screen and every request value cleaned where it is used.
+* **Improved:** Schedule times follow your site time zone, as set in Settings > General.
+* **Improved:** The plugin ships lighter: the old `wpe-cron.php` file, replaced in 2.4.2 by the external cron address shown in Settings, is gone.
+* **Improved:** The campaign log always shows the last run, however many times you preview the campaign afterwards.
+* **Note:** After updating, have a look at the next run of the campaigns you set for a particular hour.
+* **Security:** Hardened permission checks across the admin requests and the external cron.
 
 = 2.9.4 – Dec 16, 2026 =
 
@@ -371,6 +389,9 @@ For the changelog of earlier versions, please refer to changelog.md file or [the
 
 
 == Upgrade Notice ==
+
+= 2.9.5 =
+Recommended security update. Using add-ons? Update them together with this version. Campaign schedule times now follow your site time zone.
 
 = 2.9.4 =
 Recommended security update. Using WPeMatico Professional? Update it to 3.7.5 together with this version.

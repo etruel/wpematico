@@ -20,10 +20,10 @@ class Dashboard
 	private static function needs_manager()
 	{
 		if (wp_doing_ajax()) {
-			$action = isset($_REQUEST['action']) ? sanitize_text_field(wp_unslash($_REQUEST['action'])) : '';
+			$action = isset($_REQUEST['action']) ? sanitize_text_field(wp_unslash($_REQUEST['action'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			return in_array($action, ['wpematico_toggle_module', 'wpematico_install_plugin'], true);
 		}
-		return isset($_GET['page']) && 'wpematico_dashboard' === $_GET['page'];
+		return isset($_GET['page']) && 'wpematico_dashboard' === $_GET['page']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 	}
 	private static function dashboard_tabs()
 	{
@@ -103,7 +103,7 @@ class Dashboard
 		<div class="wrap">
 			<header class="wpematico-dashboard-header">
 				<h1 class="wpematico-dashboard-title">
-					<?php echo esc_html__('Dashboard', 'wpematico') . '/' . $tabs[$current_tab]['title']; ?>
+					<?php echo esc_html__('Dashboard', 'wpematico') . '/' . esc_html($tabs[$current_tab]['title']); ?>
 					<?php do_action('wpematico_after_dashboard_title'); ?>
 				</h1>
 				<?php if ($notices = apply_filters('wpematico_dashboard_notices', [])) : ?>
@@ -133,7 +133,7 @@ class Dashboard
 				</main>
 				<footer class="wpematico-dashboard-footer">
 					<p class="wpematico-version">
-						<?php printf(esc_html__('WPeMatico %s', 'wpematico'), esc_html($version)); ?>
+						<?php printf(/* translators: %s: version number. */ esc_html__('WPeMatico %s', 'wpematico'), esc_html($version)); ?>
 					</p>
 					<?php do_action('wpematico_dashboard_footer'); ?>
 				</footer>

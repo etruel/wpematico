@@ -6,6 +6,8 @@
  * @author etruel
  * @since 2.5.3
  */
+
+defined('ABSPATH') || exit;
 class WPeMatico_backend_helpers {
 
 	/**
@@ -92,9 +94,9 @@ class WPeMatico_backend_helpers {
 
 	public static function campaign_column_orderby() {
 		global $pagenow, $post_type;
-		if ('edit.php' != $pagenow || !isset($_GET['orderby']))
+		if ('edit.php' != $pagenow || !isset($_GET['orderby'])) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			return;
-		if ('post_campaign' == $_GET['orderby']) {
+		if ('post_campaign' == $_GET['orderby']) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			$meta_group = array(
 				'key' => 'wpe_campaignid',
 				'type' => 'numeric',

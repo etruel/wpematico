@@ -1,316 +1,244 @@
-jQuery(document).ready(function($){
-	var cont_wizard = 0;
-	var wizard_name_array = [];
-	var wizard_class_array =[];
-	var wizard_id_array = [];
+/**
+ * Campaign Wizard: shows the boxes of the campaign editor one step at a time.
+ *
+ * The real box is moved into the popup and put back in its place, so fields,
+ * events and add-on scripts keep working.
+ */
+jQuery(document).ready(function ($) {
+	var $form = $('#post'),
+			$wizard = $('#wpematico-wizard');
 
-	var feeds_box = $("#feeds-box");
-	var feeds_box_name = feeds_box.find('h2 span').text();
-	var feeds_box_class = 'wizard_metabox_9';
-	var feeds_box_id = 'feeds-box';
-
-	if(cont_wizard==0) {
-		$("#prev_wizard").hide(0);
-	} 
-	
-	//button custom tytle
-	$(".wp-heading-inline").after('<a href="#wizard" class="page-title-action thickbox_open">'+wpematico_object.text_wizard+'</a>');
-
-	function center_function_wizard(){
-		var window_height = $(window).height();
-		var window_width = $(window).width();
-
-		var div_height = $('#thickbox_wizard').height();
-		var div_width = $('#thickbox_wizard').width();
-		$('#thickbox_wizard').css('margin-top',(window_height/2)-(div_height/2)).css('margin-left',(window_width /2)-(div_width/2) );
+	if (!$form.length || !$wizard.length) {
+		return;
 	}
 
-	$(window).on("resize", function(){center_function_wizard();});
+	// Inside the form, so the fields of the box on screen are saved with the campaign.
+	$wizard.appendTo($form);
 
-	function each_metabox_wizard() {
-		$cont_wizard = 0;
-		$(".postbox").each(function(i){
-						
-			if ($(this).find('h2').text().length>0  && jQuery(this).is(':visible') && !jQuery(this).is(':hidden')) {
-							
-				$(this).attr("wizard","wizard_metabox_"+$cont_wizard);
-				$(this).addClass("wizard_metabox_"+$cont_wizard);
-				//save data array name
-				wizard_name_array.push($(this).find('h2 span').text());
-				//save data class array
-				wizard_class_array.push("wizard_metabox_"+$cont_wizard);
-				//save data ID array
-				wizard_id_array.push($(this).attr("id"));
+	$('.wp-heading-inline').after($('<a href="#wizard" class="page-title-action thickbox_open"></a>').text(wpematico_object.text_wizard));
 
-				$cont_wizard++;
-			}	
+	// The first steps, in this order. Then the rest of the main column, the side one and Publish.
+	var first = ['campaign_types', 'youtube-box', 'vimeo-box', 'googlenews-box', 'xml-campaign-box', 'bbpress-box', 'feeds-box', 'options-box', 'images-box', 'cron-box', 'template-box'],
+			current = 'campaign_types',
+			seen = {},
+			$place = $('<span class="wpematico-wizard-place"></span>');
+
+	function putBoxBack() {
+		var $box = $wizard.find('.wizard-slot > .postbox');
+		if ($box.length) {
+			$place.after($box);
+			$place.detach();
+		}
+	}
+
+	// Boxes on screen right now: they depend on the campaign type, the add-ons and Screen Options.
+	function getSteps() {
+		var all = $('#poststuff .postbox').filter(function () {
+			return this.id && $(this).is(':visible') && $.trim($(this).find('h2').first().text()) !== '';
 		});
-	}
-	function get_box_index_by_id(id) {
-		var index_box = -1;
-		for (var i = wizard_id_array.length - 1; i >= 0; i--) {
-			if ( wizard_id_array[i] == id ) {
-				index_box = i;
-				break;
-			}
-		}
-		return index_box;
-	}
-	$(document).on('change','#thickbox_wizard #campaign_type',function() {
-		var index_feed_box = get_box_index_by_id('feeds-box');
-		
-		// Adds feeds box to wizard if it was removed.
-		if ( index_feed_box == -1) {
-			wizard_id_array.splice(1, 0, feeds_box_id);
-			wizard_name_array.splice(1, 0, feeds_box_name);
-			wizard_class_array.splice(1, 0, feeds_box_class);
-		}
-
-		if($(this).val()=='youtube'){
-			youtubox = $("#youtube-box");
-			if (youtubox.find('h2 span').text().length>0  && youtubox.is(':visible') && !youtubox.is(':hidden')) {
-				$cont_wizard++;
-				youtubox.attr("wizard","wizard_metabox_"+$cont_wizard);
-				youtubox.addClass("wizard_metabox_"+$cont_wizard);
-				wizard_id_array.splice(1, 0, youtubox.attr("id"));
-				wizard_name_array.splice(1, 0, youtubox.find('h2 span').text());
-				wizard_class_array.splice(1, 0, "wizard_metabox_"+$cont_wizard);
-			}
-		}else{
-			if (wizard_id_array[1] == 'youtube-box') {
-				youtubox = $("#youtube-box");
-				youtubox.attr("wizard","");
-				youtubox.removeClass("wizard_metabox_"+$cont_wizard);
-				$cont_wizard--;
-				wizard_id_array.splice(1, 1);
-				wizard_name_array.splice(1, 1);
-				wizard_class_array.splice(1, 1);
-			}
-		}
-		
-		if($(this).val()=='xml') {
-			index_feed_box = get_box_index_by_id('feeds-box');
-			if ( index_feed_box >= 0 ) {
-				feeds_box_class = wizard_class_array[index_feed_box];
-				wizard_id_array.splice(index_feed_box, 1);
-				wizard_name_array.splice(index_feed_box, 1);
-				wizard_class_array.splice(index_feed_box, 1);
-			}
-			var xmlbox = $("#xml-campaign-box");
-			if (xmlbox.find('h2 span').text().length>0  && xmlbox.is(':visible') && !xmlbox.is(':hidden')) {
-				$cont_wizard++;
-				xmlbox.attr("wizard","wizard_metabox_"+$cont_wizard);
-				xmlbox.addClass("wizard_metabox_"+$cont_wizard);
-				wizard_id_array.splice(1, 0, xmlbox.attr("id"));
-				wizard_name_array.splice(1, 0, xmlbox.find('h2 span').text());
-				wizard_class_array.splice(1, 0, "wizard_metabox_"+$cont_wizard);
-			}
-		} else {
-			index_xml_box = get_box_index_by_id('xml-campaign-box');
-			if ( index_xml_box >= 0 ) {
-				wizard_id_array.splice(index_xml_box, 1);
-				wizard_name_array.splice(index_xml_box, 1);
-				wizard_class_array.splice(index_xml_box, 1);
-			}
-		}
-		
-	});
-
-	console.log('#### -- Event handlers ---- :', $._data($('#campaign_type')[0], "events") );
-
-	//sort array
-	function sort_array_wizard(){
-		temp_wizard_array_name = new Array();
-		temp_wizard_class_name = new Array();
-		temp_wizard_id_array = new Array();
-
-		for(i=0;i<wizard_name_array.length;i++){
-			if (wizard_id_array[i] == 'campaign_types') {
-				temp_wizard_array_name.push(wizard_name_array[i]);
-				temp_wizard_class_name.push(wizard_class_array[i]);
-				temp_wizard_id_array.push(wizard_id_array[i]);
-			}
-		}
-		for(i=0;i<wizard_name_array.length;i++){
-			if (wizard_id_array[i] == 'youtube-box') {
-				temp_wizard_array_name.push(wizard_name_array[i]);
-				temp_wizard_class_name.push(wizard_class_array[i]);
-				temp_wizard_id_array.push(wizard_id_array[i]);
-			}
-		}
-		for(i=0;i<wizard_name_array.length;i++){
-			if (wizard_id_array[i] == 'feeds-box') {
-				temp_wizard_array_name.push(wizard_name_array[i]);
-				temp_wizard_class_name.push(wizard_class_array[i]);
-				temp_wizard_id_array.push(wizard_id_array[i]);
-			}
-		}
-		for(i=0;i<wizard_name_array.length;i++){
-			// All values of this array are not added in the middle boxes. 
-			var dont_add_on_middle = ['submitdiv', 'feeds-box', 'campaign_types', 'youtube-box'];
-			if (dont_add_on_middle.indexOf(wizard_id_array[i]) == -1) {
-				temp_wizard_array_name.push(wizard_name_array[i]);
-				temp_wizard_class_name.push(wizard_class_array[i]);
-				temp_wizard_id_array.push(wizard_id_array[i]);
-			}
-		}
-		for(i=0;i<wizard_name_array.length;i++){
-			if (wizard_id_array[i] == 'submitdiv') {
-				temp_wizard_array_name.push(wizard_name_array[i]);
-				temp_wizard_class_name.push(wizard_class_array[i]);
-				temp_wizard_id_array.push(wizard_id_array[i]);
-			}
-		}
-			//closed for
-			//sort original array
-		wizard_name_array = new Array();
-		wizard_class_array = new Array();
-		wizard_id_array = new Array();
-		for(j=0;j<temp_wizard_array_name.length;j++){
-			wizard_name_array[j] = temp_wizard_array_name[j];
-			wizard_class_array[j] = temp_wizard_class_name[j];
-			wizard_id_array[j] = temp_wizard_id_array[j];
-		}
-
-	}//closed function
-	function clear_list_wizard(){
-		$("#temp_postbox").find(">div.inside").each(function(i){
-			class_wizard = $(this).attr("wizard");
-			$(this).appendTo("."+class_wizard);
+		var ids = all.map(function () {
+			return this.id;
+		}).get();
+		var head = $.grep(first, function (id) {
+			return $.inArray(id, ids) > -1;
 		});
-	}
-	function events_submit_post_wizard($) {
-		var $submitButtons = $('#temp_postbox').find(':submit, a.submitdelete, #post-preview');
-		$submitButtons.click(function(e) {
-			events_wizard_popup_close();
+		var rest = all.filter(function () {
+			return $.inArray(this.id, head) < 0 && this.id !== 'submitdiv';
 		});
-	}
-	function events_wizard_popup_close() {
-		$(".title_wizard").find("#titlewrap").appendTo("#post-body-content #titlediv");
-		//jQuery('#thickbox_wizard .postbox').css({'height':'30vh'});
-		$("#temp_postbox").find(">div.inside").each(function(i){
-			class_wizard = $(this).attr("wizard");
-			$(this).appendTo("."+class_wizard);						
+		var side = rest.filter(function () {
+			return $(this).closest('#postbox-container-1').length > 0;
 		});
-		$("#thickbox_wizard").slideUp(500,function(){
-			$("#prev_wizard").hide(0);
-			$("#next_wizard").show(0);
-			$("#wizard_mask").fadeOut(500);
-			cont_wizard=0;
-		});
-		//We will delete all elements of classes and names
-		for($i=0; $i<wizard_class_array.length; $i++){
-			$('.postbox').removeClass(wizard_class_array[$i]);
-			$('.postbox').find(">div.inside").removeClass(wizard_class_array[$i]);
-			wizard_class_array[$i] = null;
-			wizard_name_array[$i] = null;
-			wizard_id_array[$i] = null;
+		var main = rest.not(side);
+		var steps = head.concat(main.map(function () {
+			return this.id;
+		}).get(), side.map(function () {
+			return this.id;
+		}).get());
+		if ($.inArray('submitdiv', ids) > -1) {
+			steps.push('submitdiv');
 		}
-		wizard_class_array.length = 0;
-		wizard_name_array.length = 0;
-		wizard_id_array.length = 0;
-		$('.postbox').removeAttr('wizard');
-		$("#temp_postbox").find('h2.temp_uisortable span').text("");
+		return steps;
 	}
-	
-	jQuery(document).on('click','#next_wizard',function(){
-		cont_wizard++;
-		tam_array_metabox = parseInt(wizard_class_array.length);
-		if(cont_wizard<=tam_array_metabox){
-			color_background_title_wizard = $("."+wizard_class_array[cont_wizard]).find("h2.ui-sortable-handle").css("background-color");
-			//clear list
-			clear_list_wizard();
-			//show prev wizard
-			$("#prev_wizard").show(0);
-			$("."+wizard_class_array[cont_wizard]).find('>div.inside').attr("wizard",$("."+wizard_class_array[cont_wizard]).attr("wizard"));
-			$("."+wizard_class_array[cont_wizard]).find('>div.inside').appendTo("#temp_postbox");
-			events_submit_post_wizard($);
-			$('h2.postbox-title').attr('data-background-color','postbox-'+wizard_id_array[cont_wizard]);
-			$(".temp_uisortable span").html($("." + wizard_class_array[cont_wizard]).find('h2').html());
-			//$(".temp_uisortable").css({'background':''+$("."+wizard_class_array[cont_wizard]).find("h2.ui-sortable-handle").css("background")+''});
-			//$(".temp_uisortable").css({'background-color':color_background_title_wizard});
-			$(".temp_uisortable").css('background-color',color_background_title_wizard);
-			//help line
-			$("#temp_postbox>h2>span>span.help_tip").css('display', 'none');
-			$(".help_wizard").text(' ');
-			$(".help_wizard").html($("." + wizard_class_array[cont_wizard]).find('h2 span:nth-child(2)').attr("title-heltip")).css('margin-top', '10px');
-			if ($(".help_wizard").text() != ' ') {
-				jQuery('.wpematico_divider_list_wizard').show(); 
-				//jQuery('#thickbox_wizard .postbox').css({'height':'30vh'});
-							
-			} else {
-				jQuery('.wpematico_divider_list_wizard').hide(); 
-				//jQuery('#thickbox_wizard .postbox').css({'height':'42vh'});
+
+	function getColor($box) {
+		var found = '';
+		$box.find('> .postbox-header h2, > .postbox-header, > h2').each(function () {
+			var style = window.getComputedStyle(this);
+			if (style.backgroundColor !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(style.backgroundColor)) {
+				found = style.backgroundColor;
+			} else if (style.backgroundImage.indexOf('gradient') > -1) {
+				found = (style.backgroundImage.match(/rgb\([^)]*\)/) || [''])[0];
 			}
-			jQuery('#tiptip_holder').fadeOut();
-			if((cont_wizard+1)>=tam_array_metabox) $(this).hide(0);
+			return !found;
+		});
+		return found || '#c3c4c7';
+	}
 
+	function getName($box) {
+		var $title = $box.find('h2').first().clone();
+		$title.find('.help_tip, .dashicons, button, input, select, a').remove();
+		return $.trim($title.text());
+	}
+
+	// Small screens: the list of steps drops down from the step name.
+	var compact = window.matchMedia('(max-width: 782px), (max-height: 500px)');
+
+	function toggleList(open) {
+		$wizard.find('.wizard-main').toggleClass('list-open', open);
+		$wizard.find('.wizard-heading').attr(compact.matches ? {role: 'button', tabindex: 0, 'aria-expanded': open} : {});
+		if (open) {
+			var item = $wizard.find('.wizard-steps li.current')[0];
+			if (item) {
+				item.scrollIntoView({block: 'nearest'});
+			}
 		}
-	});//close nextWizard
+	}
 
-	jQuery(document).on('click','#prev_wizard', function () {
-		clear_list_wizard();
-		cont_wizard--;
-		color_background_title_wizard = $("." + wizard_class_array[cont_wizard]).find("h2.ui-sortable-handle").css("background-color");
-		$("#next_wizard").show(0);
-		$("."+wizard_class_array[cont_wizard]).find('>div.inside').attr("wizard",$("."+wizard_class_array[cont_wizard]).attr("wizard"));
-		$("."+wizard_class_array[cont_wizard]).find('>div.inside').appendTo("#temp_postbox");
-		$('h2.postbox-title').attr('data-background-color','postbox-'+wizard_id_array[cont_wizard]);
-		$(".temp_uisortable span").html($("." + wizard_class_array[cont_wizard]).find('h2 ').html());
-		$(".temp_uisortable").css('background-color',color_background_title_wizard);
-		//help line
-		$("#temp_postbox>h2>span>span.help_tip").css('display', 'none');
-		$(".help_wizard").text(' ');
-		$(".help_wizard").text($("." + wizard_class_array[cont_wizard]).find('h2 span:nth-child(2)').attr("title-heltip")).css('margin-top', '10px');
-		if ($(".help_wizard").text() != ' ') {
-			jQuery('.wpematico_divider_list_wizard').show(); 
-			//jQuery('#thickbox_wizard .postbox').css({'height':'30vh'});
-							
-		} else {
-			jQuery('.wpematico_divider_list_wizard').hide(); 
-			//jQuery('#thickbox_wizard .postbox').css({'height':'42vh'});
+	function show(id) {
+		putBoxBack();
+		toggleList(false);
+
+		var steps = getSteps();
+		if (!steps.length) {
+			return;
 		}
-		jQuery('#tiptip_holder').fadeOut();
-		if(cont_wizard<=0) $(this).hide(0);
+		if ($.inArray(id, steps) < 0) {
+			id = steps[0];
+		}
+		current = id;
+		seen[id] = true;
 
-	});//close prevWizard
+		var index = $.inArray(id, steps),
+				$list = $wizard.find('.wizard-steps').empty();
 
+		$.each(steps, function (i, step) {
+			var $box = $('#' + step),
+					done = seen[step] && step !== id,
+					$button = $('<button type="button"></button>').attr('data-step', step)
+					.append($('<span class="wizard-number"></span>').text(done ? '✓' : i + 1))
+					.append($('<span></span>').text(getName($box)));
+			var $item = $('<li></li>').toggleClass('current', step === id).toggleClass('done', !!done).append($button);
+			$item[0].style.setProperty('--step-color', getColor($box));
+			$list.append($item);
+		});
 
-	jQuery(document).on('click', '.thickbox_open', function (e) {
-		each_metabox_wizard();
-		sort_array_wizard();
+		var $box = $('#' + id),
+				$heading = $wizard.find('.wizard-heading'),
+				tip = $box.find('h2').first().find('[title-heltip]').attr('title-heltip') || '';
+
+		$heading.text(getName($box))[0].style.setProperty('--step-color', getColor($box));
+		$wizard.find('.wizard-help').html(tip).toggle(tip !== '');
+
+		$box.before($place);
+		$wizard.find('.wizard-slot').append($box);
+		$box.find('.CodeMirror').each(function () {
+			if (this.CodeMirror) {
+				this.CodeMirror.refresh();
+			}
+		});
+
+		var $count = $wizard.find('.wizard-count');
+		$count.text($count.data('text').replace('%1$s', index + 1).replace('%2$s', steps.length));
+		$wizard.find('.wizard-progress').css('width', (100 * (index + 1) / steps.length) + '%');
+		$wizard.find('.wizard-prev').prop('disabled', index === 0);
+		$wizard.find('.wizard-next').css('visibility', index < steps.length - 1 ? 'visible' : 'hidden');
+		$wizard.find('.wizard-body').scrollTop(0);
+
+		var item = $list.find('li.current')[0];
+		if (item && item.scrollIntoView) {
+			item.scrollIntoView({block: 'nearest'});
+		}
+		$('#tiptip_holder').hide();
+	}
+
+	function move(offset) {
+		// The box on screen is out of its place, so it has to be back before counting.
+		putBoxBack();
+		var steps = getSteps();
+		show(steps[$.inArray(current, steps) + offset]);
+	}
+
+	function open() {
+		if ($wizard.hasClass('open')) {
+			return;
+		}
 		disable_run_now();
-		color_background_title_wizard = $("."+wizard_class_array[cont_wizard]).find("h2.ui-sortable-handle").css("background-color");
-		$("#wizard_mask").fadeIn(500,function(){
-			center_function_wizard();
-			$("#thickbox_wizard").slideDown(500,function(){
-				$("#titlewrap").appendTo(".title_wizard");
-				$("."+wizard_class_array[0]).find('>div.inside').attr("wizard",$("."+wizard_class_array[0]).attr("wizard"));
-				$("."+wizard_class_array[0]).find('>div.inside').appendTo("#temp_postbox");
-				$(".temp_uisortable span").html($("." + wizard_class_array[0]).find('h2 ').html());
-				$(".temp_uisortable").css('background-color',color_background_title_wizard);
+		seen = {};
+		$wizard.find('.wizard-title').append($('#titlewrap'));
+		$('#title').attr('placeholder', $.trim($('#title-prompt-text').text()));
+		$wizard.addClass('open');
+		$('body').addClass('wpematico-wizard-open');
+		show('campaign_types');
+		$wizard.find('.wizard-window').trigger('focus');
+	}
 
+	function close() {
+		if (!$wizard.hasClass('open')) {
+			return;
+		}
+		putBoxBack();
+		toggleList(false);
+		$('#title').removeAttr('placeholder');
+		$('#titlediv').prepend($('#titlewrap'));
+		$('#title-prompt-text').toggleClass('screen-reader-text', $('#title').val() !== '');
+		$wizard.removeClass('open');
+		$('body').removeClass('wpematico-wizard-open');
+		$('#tiptip_holder').hide();
+	}
 
-				$("#temp_postbox>h2>span>span.help_tip").css('display', 'none');
-				$(".help_wizard").html(' ');
-				$(".help_wizard").text($("." + wizard_class_array[cont_wizard]).find('h2 span:nth-child(2)').attr("title-heltip")).css('margin-top', '10px');
-				if ($(".help_wizard").text() != ' ') {
-					jQuery('.wpematico_divider_list_wizard').show(); 
-					//jQuery('#thickbox_wizard .postbox').css({'height':'30vh'});
-								
-				} else {
-					jQuery('.wpematico_divider_list_wizard').hide(); 
-					//jQuery('#thickbox_wizard .postbox').css({'height':'42vh'});
-				}
-				jQuery('#tiptip_holder').fadeOut();
-			});
-		});
+	$(document).on('click', '.thickbox_open', function (e) {
 		e.preventDefault();
+		open();
 	});
 
-
-	jQuery(document).on('click',".closed_wizard,#wizard_mask", function () {
-		events_wizard_popup_close();
+	$wizard.on('click', '.wizard-steps button', function () {
+		show($(this).attr('data-step'));
+	});
+	$wizard.on('click', '.wizard-heading', function () {
+		if (compact.matches) {
+			toggleList(!$wizard.find('.wizard-main').hasClass('list-open'));
+		}
+	});
+	$wizard.on('keydown', '.wizard-heading', function (e) {
+		if (compact.matches && (e.key === 'Enter' || e.key === ' ')) {
+			e.preventDefault();
+			$(this).trigger('click');
+		}
+	});
+	$wizard.on('click', '.wizard-next', function () {
+		move(1);
+	});
+	$wizard.on('click', '.wizard-prev', function () {
+		move(-1);
+	});
+	$wizard.on('click', '.wizard-close', close);
+	$wizard.on('click', function (e) {
+		if (e.target === this) {
+			close();
+		}
+	});
+	$wizard.on('keydown', function (e) {
+		if (e.key === 'Escape') {
+			if ($wizard.find('.wizard-main').hasClass('list-open')) {
+				toggleList(false);
+			} else {
+				close();
+			}
+		} else if (e.key === 'Enter' && $(e.target).is('input:not([type=submit])')) {
+			// Enter in a field must not publish the campaign.
+			e.preventDefault();
+		}
 	});
 
-});//Close jquery
+	// Saving from the Publish step: the box goes back first, so its errors show in place.
+	$wizard.on('click', '.wizard-slot :submit, .wizard-slot a.submitdelete, .wizard-slot #post-preview', close);
+
+	// Another campaign type has other boxes. Wait until the editor finishes showing them.
+	$wizard.on('change', '#campaign_type', function () {
+		setTimeout(function () {
+			if ($wizard.hasClass('open')) {
+				show(current);
+			}
+		}, 600);
+	});
+});

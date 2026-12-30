@@ -95,7 +95,7 @@ function wpematico_tools_transient_args() {
 function wpematico_tools_page() {
 	global $pagenow, $wp_roles, $current_user;
 	//$cfg = get_option(WPeMatico :: OPTION_KEY);
-	$current_tab = (isset($_GET['tab']) ) ? sanitize_text_field( $_GET['tab'] ) : 'tools';
+	$current_tab = (isset($_GET['tab']) ) ? sanitize_text_field(wp_unslash($_GET['tab'])) : 'tools'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 	$tabs		 = wpematico_get_tools_tabs();
 	$sections = array();
 	$get_sections= "wpematico_get_".$current_tab."_sections";
@@ -120,7 +120,7 @@ function wpematico_tools_page() {
 					), $tab_url);
 
 				$active = $current_tab == $tab_id ? ' nav-tab-active' : '';
-				echo '<a href="' . esc_url($tab_url) . '" title="' . esc_attr(sanitize_text_field($tab_name)) . '" class="nav-tab' . $active . '">' . ( $tab_name ) . '</a>';
+				echo '<a href="' . esc_url($tab_url) . '" title="' . esc_attr(sanitize_text_field($tab_name)) . '" class="nav-tab' . esc_attr($active) . '">' . wp_kses_post( $tab_name ) . '</a>';
 			}
 			?>
 		</h2>
@@ -136,7 +136,7 @@ function wpematico_tools_page() {
 
 function wpematico_print_tab_sections() {
 	global $pagenow, $wp_roles, $current_user;
-	$current_tab = (isset($_GET['tab']) ) ? sanitize_text_field( $_GET['tab'] ) : 'tools';
+	$current_tab = (isset($_GET['tab']) ) ? sanitize_text_field(wp_unslash($_GET['tab'])) : 'tools'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 	$sections = array();
 	$get_sections= "wpematico_get_".$current_tab."_sections";
 	if(function_exists($get_sections)) {
@@ -158,7 +158,7 @@ function wpematico_print_tab_sections() {
 				else
 					$f		 = FALSE;
 				$active	 = $current_section == $section_id ? ' nav-section-active' : '';
-				echo '<a href="' . esc_url($section_url) . '" title="' . esc_attr($section_name) . '" class="nav-section' . $active . '">' . ( $section_name ) . '</a>';
+				echo '<a href="' . esc_url($section_url) . '" title="' . esc_attr($section_name) . '" class="nav-section' . esc_attr($active) . '">' . wp_kses_post( $section_name ) . '</a>';
 			}
 			?>
 		</h3>

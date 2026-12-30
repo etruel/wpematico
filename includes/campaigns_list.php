@@ -47,7 +47,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
             }
 
             // Only on edit.php for wpematico post type
-            if ($pagenow !== 'edit.php' || empty($_GET['post_type']) || $_GET['post_type'] !== 'wpematico') {
+            if ($pagenow !== 'edit.php' || empty($_GET['post_type']) || $_GET['post_type'] !== 'wpematico') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
                 return;
             }
 
@@ -99,9 +99,9 @@ if (!class_exists('WPeMatico_Campaigns')) :
          */
         private static function is_inline_save_request() {
             return wp_doing_ajax()
-                && isset($_POST['action'], $_POST['post_type'])
-                && 'inline-save' === $_POST['action']
-                && 'wpematico' === $_POST['post_type'];
+                && isset($_POST['action'], $_POST['post_type']) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checks the nonce.
+                && 'inline-save' === $_POST['action'] // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checks the nonce.
+                && 'wpematico' === $_POST['post_type']; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checks the nonce.
         }
 
 		/**
@@ -139,7 +139,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 			}
 
 			global $wpdb, $cfg;
-			$overdue = (int) $wpdb->get_var($wpdb->prepare(
+			$overdue = (int) $wpdb->get_var($wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
 					"SELECT COUNT(*)
 					 FROM {$wpdb->postmeta} nr
 					 INNER JOIN {$wpdb->postmeta} act ON act.post_id = nr.post_id AND act.meta_key = 'activated' AND act.meta_value = '1'
@@ -181,7 +181,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 
 			$current_screen = get_current_screen();
 			if (!empty($current_screen)) {
-				if ($current_screen->id == 'edit-wpematico' && (!empty($_GET['post_status']) && $_GET['post_status'] == 'trash' )) {
+				if ($current_screen->id == 'edit-wpematico' && (!empty($_GET['post_status']) && $_GET['post_status'] == 'trash' )) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 					return $actions;
 				}
 			}
@@ -257,7 +257,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 
 				$options = WPeMatico_Campaign_edit::campaign_type_options();
 				$readonly = ( count($options) == 1 ) ? 'disabled' : '';
-				$campaign_type = (isset($_GET['campaign_type']) && !empty($_GET['campaign_type']) ) ? sanitize_text_field($_GET['campaign_type']) : '';
+				$campaign_type = (isset($_GET['campaign_type']) && !empty($_GET['campaign_type']) ) ? sanitize_text_field(wp_unslash($_GET['campaign_type'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				?>
 				<div style="display: inline-block;">
 					<?php // Not id="campaign_type": that is the id of the column header of the
@@ -281,7 +281,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 		public static function query_set_custom_filters($wp_query) {
 			global $current_user, $pagenow, $typenow;
 			if ($pagenow == 'edit.php' && is_admin() && $typenow == 'wpematico') {
-				$campaign_type = (isset($_GET['campaign_type']) && !empty($_GET['campaign_type']) ) ? sanitize_text_field($_GET['campaign_type']) : '';
+				$campaign_type = (isset($_GET['campaign_type']) && !empty($_GET['campaign_type']) ) ? sanitize_text_field(wp_unslash($_GET['campaign_type'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 
 				$filtering = false;
 				if (!empty($campaign_type)) {
@@ -308,7 +308,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 			if ($post_type != 'wpematico')
 				return;
 			// Don't show on trash page
-			if (isset($_REQUEST['post_status']) && $_REQUEST['post_status'] == 'trash')
+			if (isset($_REQUEST['post_status']) && $_REQUEST['post_status'] == 'trash') // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				return;
 			// Don't show if current user is not allowed to edit other's posts for this post type
 			if (empty($typenow))
@@ -353,9 +353,9 @@ if (!class_exists('WPeMatico_Campaigns')) :
 			if ($post_type != 'wpematico')
 				return;
 
-			wp_enqueue_script('wpematico-Date.phpformats', WPeMatico::$uri . 'assets/js/Date.phpformats.js', array('jquery'), '', true);
+			wp_enqueue_script('wpematico-Date.phpformats', WPeMatico::$uri . 'assets/js/Date.phpformats.js', array('jquery'), WPEMATICO_VERSION, true);
 			wp_enqueue_script('wpematico-bulk-quick-edit', WPeMatico::$uri . 'assets/js/bulk_quick_edit.js', array('jquery', 'inline-edit-post'), WPEMATICO_VERSION, true);
-			wp_enqueue_script('wpematico-wpe-hooks', WPeMatico::$uri . 'assets/js/wpe_hooks.js', array(), '', true);
+			wp_enqueue_script('wpematico-wpe-hooks', WPeMatico::$uri . 'assets/js/wpe_hooks.js', array(), WPEMATICO_VERSION, true);
 			wp_enqueue_script('wpematico-campaign-list', WPeMatico::$uri . 'assets/js/campaign_list.js', array('jquery'), WPEMATICO_VERSION, true);
 
 			$wpematico_object = array(
@@ -484,7 +484,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 			}
 			$nonce = '';
 			if (isset($_REQUEST['nonce'])) {
-				$nonce = sanitize_text_field($_REQUEST['nonce']);
+				$nonce = sanitize_text_field(wp_unslash($_REQUEST['nonce']));
 			}
 			if (!wp_verify_nonce($nonce, 'wpe-action-nonce')) {
 				wp_die('Are you sure?');
@@ -502,10 +502,10 @@ if (!class_exists('WPeMatico_Campaigns')) :
 
 				if ($status == '') {
 					// Redirect to the post list screen
-					wp_redirect(admin_url('edit.php?post_type=' . $post->post_type));
+					wp_safe_redirect(admin_url('edit.php?post_type=' . $post->post_type));
 				} else {
 					// Redirect to the edit screen for the new draft post
-					wp_redirect(admin_url('post.php?action=edit&post=' . $new_id));
+					wp_safe_redirect(admin_url('post.php?action=edit&post=' . $new_id));
 				}
 				exit;
 			} else {
@@ -526,7 +526,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 			}
 			$nonce = '';
 			if (isset($_REQUEST['nonce'])) {
-				$nonce = sanitize_text_field($_REQUEST['nonce']);
+				$nonce = sanitize_text_field(wp_unslash($_REQUEST['nonce']));
 			}
 			if (!wp_verify_nonce($nonce, 'wpe-action-nonce')) {
 				wp_die('Are you sure?');
@@ -546,9 +546,9 @@ if (!class_exists('WPeMatico_Campaigns')) :
 
 			// Redirect to the post list screen
 			if (isset($_GET['campaign_edit'])) {
-				wp_redirect(admin_url('post.php?action=edit&post=' . $id));
+				wp_safe_redirect(admin_url('post.php?action=edit&post=' . $id));
 			} else {
-				wp_redirect(admin_url('edit.php?post_type=wpematico'));
+				wp_safe_redirect(admin_url('edit.php?post_type=wpematico'));
 			}
 		}
 
@@ -561,7 +561,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 			}
 			$nonce = '';
 			if (isset($_REQUEST['nonce'])) {
-				$nonce = sanitize_text_field($_REQUEST['nonce']);
+				$nonce = sanitize_text_field(wp_unslash($_REQUEST['nonce']));
 			}
 			if (!wp_verify_nonce($nonce, 'wpe-action-nonce')) {
 				wp_die('Are you sure?');
@@ -581,9 +581,9 @@ if (!class_exists('WPeMatico_Campaigns')) :
 			WPeMatico::add_wp_notice(array('text' => __('Reset Campaign', 'wpematico') . ' <b>' . get_the_title($id) . '</b>', 'below-h2' => false));
 			// Redirect to the post list screen
 			if (isset($_GET['campaign_edit'])) {
-				wp_redirect(admin_url('post.php?action=edit&post=' . $id));
+				wp_safe_redirect(admin_url('post.php?action=edit&post=' . $id));
 			} else {
-				wp_redirect(admin_url('edit.php?post_type=wpematico'));
+				wp_safe_redirect(admin_url('edit.php?post_type=wpematico'));
 			}
 		}
 
@@ -596,7 +596,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 			}
 			$nonce = '';
 			if (isset($_REQUEST['nonce'])) {
-				$nonce = sanitize_text_field($_REQUEST['nonce']);
+				$nonce = sanitize_text_field(wp_unslash($_REQUEST['nonce']));
 			}
 			if (!wp_verify_nonce($nonce, 'wpe-action-nonce')) {
 				wp_die('Are you sure?');
@@ -621,9 +621,9 @@ if (!class_exists('WPeMatico_Campaigns')) :
 
 			// Redirect to the post list screen
 			if (isset($_GET['campaign_edit'])) {
-				wp_redirect(admin_url('post.php?action=edit&post=' . $id));
+				wp_safe_redirect(admin_url('post.php?action=edit&post=' . $id));
 			} else {
-				wp_redirect(admin_url('edit.php?post_type=wpematico'));
+				wp_safe_redirect(admin_url('edit.php?post_type=wpematico'));
 			}
 		}
 
@@ -636,7 +636,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 			}
 			$nonce = '';
 			if (isset($_REQUEST['nonce'])) {
-				$nonce = sanitize_text_field($_REQUEST['nonce']);
+				$nonce = sanitize_text_field(wp_unslash($_REQUEST['nonce']));
 			}
 			if (!wp_verify_nonce($nonce, 'wpe-action-nonce')) {
 				wp_die('Are you sure?');
@@ -669,9 +669,9 @@ if (!class_exists('WPeMatico_Campaigns')) :
 
 			// Redirect to the post list screen
 			if (isset($_GET['campaign_edit'])) {
-				wp_redirect(admin_url('post.php?action=edit&post=' . $id));
+				wp_safe_redirect(admin_url('post.php?action=edit&post=' . $id));
 			} else {
-				wp_redirect(admin_url('edit.php?post_type=wpematico'));
+				wp_safe_redirect(admin_url('edit.php?post_type=wpematico'));
 			}
 		}
 
@@ -686,7 +686,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 				3  => __('Custom field deleted.', 'wpematico'),
 				4  => __('Campaign updated.', 'wpematico'),
 				/* translators: %s: date and time of the revision */
-				5  => isset($_GET['revision']) ? sprintf(__('Campaign restored to revision from %s', 'wpematico'), wp_post_revision_title(absint($_GET['revision']), false)) : false,
+				5  => isset($_GET['revision']) ? sprintf(__('Campaign restored to revision from %s', 'wpematico'), wp_post_revision_title(absint($_GET['revision']), false)) : false, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				6  => __('Campaign published.', 'wpematico'),
 				7  => __('Campaign saved.', 'wpematico'),
 				8  => __('Campaign submitted.', 'wpematico'),
@@ -819,7 +819,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 
 		static function inline_custom_fields($text) {
 			global $post, $pagenow;
-			if (($pagenow == 'edit.php' && isset($_GET['post_type']) && $_GET['post_type'] == 'wpematico' ) || ($pagenow == 'admin-ajax.php' && isset($post) && $post->post_type == 'wpematico' )) {
+			if (($pagenow == 'edit.php' && isset($_GET['post_type']) && $_GET['post_type'] == 'wpematico' ) || ($pagenow == 'admin-ajax.php' && isset($post) && $post->post_type == 'wpematico' )) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				$campaign_data = WPeMatico::get_campaign($post->ID);
 
 				// Check if $campaign_data is a WP_Error object
@@ -907,7 +907,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 					case 'name':
 					case 'title':
 						?><div class="error_code"><?php echo esc_html__("Error retrieving campaign data: ", 'wpematico') . esc_html($errorCode); ?></div>
-						<div class="error_message"><?php esc_html_e($errorMessage); ?></div><?php
+						<div class="error_message"><?php echo esc_html($errorMessage); ?></div><?php
 						break;
 
 					case 'campaign_type':
@@ -946,14 +946,14 @@ if (!class_exists('WPeMatico_Campaigns')) :
 					case 'status':
 						$get_post_type_object = isset(get_post_type_object($campaign_data['campaign_customposttype'])->labels->singular_name) ? get_post_type_object($campaign_data['campaign_customposttype'])->labels->singular_name : '';
 						echo '<div id="campaign_posttype-' . esc_html($post_id) . '" value="' . esc_attr($campaign_data['campaign_posttype']) . '">' . esc_html($get_post_type_object) . '<br />';
-						echo '' . esc_html__(get_post_status_object($campaign_data['campaign_posttype'])->label) . '</div>';
+						echo '' . esc_html(get_post_status_object($campaign_data['campaign_posttype'])->label) . '</div>';
 						break;
 					case 'campaign_type':
 						$CampaignTypestr	  = WPeMatico_Campaign_edit::get_campaign_type_by_field($campaign_data['campaign_type']);
 						// Provenance badge (static SVG + escaped attrs, echoed outside wp_kses_post
 						// which would strip the inline <svg>) before the campaign-type label.
 						$provenance			  = class_exists('WPeMatico_Migration_Toolkit') ? WPeMatico_Migration_Toolkit::provenance_badge($post_id) : '';
-						echo '<div class="center" id="campaign_type-' . esc_html($post_id) . '" value="' . esc_attr__($campaign_data['campaign_type']) . '">' . $provenance . esc_html(str_replace(array(' (Default)', 'Fetcher'), '', $CampaignTypestr)) . '</div>';
+						echo '<div class="center" id="campaign_type-' . esc_html($post_id) . '" value="' . esc_attr($campaign_data['campaign_type']) . '">' . $provenance . esc_html(str_replace(array(' (Default)', 'Fetcher'), '', $CampaignTypestr)) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the badge escapes its own parts.
 						break;
 					case 'count':
 						$postscount			  = get_post_meta($post_id, 'postscount', true);
@@ -1035,7 +1035,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 						if ($starttime <= 0 && !empty($last_timeout)) {
 							/* translators: %1$s Seconds the dead run had been holding the lock. %2$s Date and time it was detected. */
 							$timeout_text = sprintf(
-								__('Timed out after %1$s sec. on %2$s', 'wpematico'),
+								/* translators: %1$s: seconds, %2$s: date and time. */ __('Timed out after %1$s sec. on %2$s', 'wpematico'),
 								$last_timeout['runtime'],
 								wp_date(get_option('date_format') . ' ' . get_option('time_format'), $last_timeout['time'])
 							);
@@ -1155,8 +1155,8 @@ if (!class_exists('WPeMatico_Campaigns')) :
 		}
 
 		static function get_wpematico_categ_bulk_edit($post_id, $post_type) {
-			$post_id   = ( isset($_POST['post_id']) && !empty($_POST['post_id']) ) ? absint($_POST['post_id']) : $post_id;
-			$post_type = ( isset($_POST['campaign_posttype']) && !empty($_POST['campaign_posttype']) ) ? sanitize_text_field($_POST['campaign_posttype']) : $post_type;
+			$post_id   = ( isset($_POST['post_id']) && !empty($_POST['post_id']) ) ? absint($_POST['post_id']) : $post_id; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checks the nonce.
+			$post_type = ( isset($_POST['campaign_posttype']) && !empty($_POST['campaign_posttype']) ) ? sanitize_text_field(wp_unslash($_POST['campaign_posttype'])) : $post_type; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checks the nonce.
 		}
 
 		public static function wpematico_add_to_quick_edit_custom_box($column_name, $post_type) {
@@ -1495,12 +1495,12 @@ if (!class_exists('WPeMatico_Campaigns')) :
 			if (!current_user_can('edit_post', $post_id))
 				return $post_id;
 			$_POST += array("{$slug}_edit_nonce" => '');
-			if (!wp_verify_nonce($_POST["{$slug}_edit_nonce"], plugin_basename(__FILE__))) {
+			if (!wp_verify_nonce(sanitize_key(wp_unslash($_POST["{$slug}_edit_nonce"])), plugin_basename(__FILE__))) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- defaulted on the line above.
 				wp_die('No verify nonce' /* .print_r($_POST,1) */);
 				return;
 			}
 
-			$nivelerror = error_reporting(E_ERROR | E_WARNING | E_PARSE);
+			$nivelerror = error_reporting(E_ERROR | E_WARNING | E_PARSE); // phpcs:ignore PluginCheck.CodeAnalysis.PHPErrorReporting.DirectErrorReportingCall, WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting -- the campaign log sets its own error level during a run.
 
 			$campaign = WPeMatico::get_campaign($post_id);
 			$posdata  = $_POST;
@@ -1559,7 +1559,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 
 			$campaign = apply_filters('wpematico_check_campaigndata', $campaign);
 
-			error_reporting($nivelerror);
+			error_reporting($nivelerror); // phpcs:ignore PluginCheck.CodeAnalysis.PHPErrorReporting.DirectErrorReportingCall, WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting -- the campaign log sets its own error level during a run.
 
 			// The status and the author of the imported posts are settled against the rights
 			// of the user saving the campaign.
@@ -1601,10 +1601,10 @@ if (!class_exists('WPeMatico_Campaigns')) :
 		 * @return string[]
 		 */
 		private static function posted_quick_edit_fields() {
-			if (!isset($_POST['wpematico_quick_edit_fields'])) {
+			if (!isset($_POST['wpematico_quick_edit_fields'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checks the nonce.
 				return self::quick_edit_fields();
 			}
-			$declared = explode(',', sanitize_text_field(wp_unslash($_POST['wpematico_quick_edit_fields'])));
+			$declared = explode(',', sanitize_text_field(wp_unslash($_POST['wpematico_quick_edit_fields']))); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checks the nonce.
 
 			return array_intersect(self::quick_edit_fields(), $declared);
 		}
@@ -1619,7 +1619,7 @@ if (!class_exists('WPeMatico_Campaigns')) :
 		 */
 		static function manage_wpematico_save_bulk_edit() {
 			// Verify user permissions and nonce
-			if (!is_user_logged_in() || !current_user_can('manage_options') || !isset($_POST['wpnonce']) || !wp_verify_nonce($_POST['wpnonce'], 'wpematico-campaigns-list-nonce')) {
+			if (!is_user_logged_in() || !current_user_can(WPeMatico_Capabilities::MANAGE) || !isset($_POST['wpnonce']) || !wp_verify_nonce(sanitize_key(wp_unslash($_POST['wpnonce'])), 'wpematico-campaigns-list-nonce')) {
 				wp_send_json_error(__('Security check failed.', 'wpematico'), 403);
 			}
 
@@ -1659,6 +1659,10 @@ if (!class_exists('WPeMatico_Campaigns')) :
 
 			// Update each campaign
 			foreach ($post_ids as $post_id) {
+				if ('wpematico' !== get_post_type($post_id) || !current_user_can('edit_post', $post_id)) {
+					continue;
+				}
+
 				$campaign = WPeMatico::get_campaign($post_id);
 
 				if (is_wp_error($campaign)) {
@@ -1692,21 +1696,21 @@ if (!class_exists('WPeMatico_Campaigns')) :
 		 * update loop skips, so an option nobody touched keeps its stored value.
 		 */
 		private static function bulk_edit_int($field) {
-			return (isset($_POST[$field]) && '' !== $_POST[$field]) ? absint($_POST[$field]) : null;
+			return (isset($_POST[$field]) && '' !== $_POST[$field]) ? absint($_POST[$field]) : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checks the nonce.
 		}
 
 		private static function bulk_edit_text($field, array $allowed) {
-			$value = isset($_POST[$field]) ? sanitize_text_field(wp_unslash($_POST[$field])) : '';
+			$value = isset($_POST[$field]) ? sanitize_text_field(wp_unslash($_POST[$field])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checks the nonce.
 
 			return in_array($value, $allowed, true) ? $value : null;
 		}
 
 		private static function bulk_edit_bool($field) {
-			if (!isset($_POST[$field]) || '' === $_POST[$field]) {
+			if (!isset($_POST[$field]) || '' === $_POST[$field]) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checks the nonce.
 				return null;
 			}
 
-			return '1' === (string) $_POST[$field];
+			return '1' === sanitize_key(wp_unslash($_POST[$field])); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checks the nonce.
 		}
 	}
 

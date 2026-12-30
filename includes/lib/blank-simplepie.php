@@ -4,6 +4,8 @@
 * @package     Blank SimplePie
 * @since       1.0.0
 */
+
+defined('ABSPATH') || exit;
 if (!class_exists('WPeMatico_SimplePie')) :
 class WPeMatico_SimplePie {
 	public $items = array();
@@ -74,7 +76,7 @@ class WPeMatico_SimplePie_Item {
 		return $this->link;
 	}
 	public function get_date($date_format = 'j F Y, g:i a') {
-		return date($date_format, strtotime($this->date));
+		return gmdate($date_format, strtotime($this->date));
 	}
 	public function set_author($author = '') {
 		$this->author = $author;

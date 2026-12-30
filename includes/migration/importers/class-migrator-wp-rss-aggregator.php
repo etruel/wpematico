@@ -429,13 +429,13 @@ class WPeMatico_Migrator_WPRSS_Aggregator extends WPeMatico_Migrator_Base {
         $url_metas = array('_wpra_url', 'wprss_item_permalink');
         return array(
             array(
-                'meta_key'   => '_wpra_source',
-                'meta_value' => (int) $source_key,
+                'meta_key'   => '_wpra_source', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- campaign posts are found by their meta.
+                'meta_value' => (int) $source_key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- campaign posts are found by their meta.
                 'url_metas'  => $url_metas,
             ),
             array(
-                'meta_key'   => 'wprss_feed_id',
-                'meta_value' => (int) $source_key,
+                'meta_key'   => 'wprss_feed_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- campaign posts are found by their meta.
+                'meta_value' => (int) $source_key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- campaign posts are found by their meta.
                 'url_metas'  => $url_metas,
             ),
         );
@@ -1068,7 +1068,7 @@ class WPeMatico_Migrator_WPRSS_Aggregator extends WPeMatico_Migrator_Base {
      */
     private function table_exists() {
         global $wpdb;
-        $found = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $this->sources_table));
+        $found = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $this->sources_table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
         return ($found === $this->sources_table);
     }
 
@@ -1087,7 +1087,7 @@ class WPeMatico_Migrator_WPRSS_Aggregator extends WPeMatico_Migrator_Base {
         }
         global $wpdb;
         // Table name is a trusted internal identifier (prefix + literal), not user input.
-        $rows = $wpdb->get_results("SELECT * FROM {$this->sources_table} ORDER BY name ASC");
+        $rows = $wpdb->get_results("SELECT * FROM {$this->sources_table} ORDER BY name ASC"); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- only table names and generated placeholders are interpolated.
         $this->sources_cache = is_array($rows) ? $rows : array();
         return $this->sources_cache;
     }
@@ -1106,12 +1106,12 @@ class WPeMatico_Migrator_WPRSS_Aggregator extends WPeMatico_Migrator_Base {
         }
         global $wpdb;
         $table  = $wpdb->prefix . 'agg_displays';
-        $exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table));
+        $exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
         if ($exists !== $table) {
             $this->displays_cache = array();
             return $this->displays_cache;
         }
-        $rows = $wpdb->get_results("SELECT id, sources, settings FROM {$table}");
+        $rows = $wpdb->get_results("SELECT id, sources, settings FROM {$table}"); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- only table names and generated placeholders are interpolated.
         $this->displays_cache = is_array($rows) ? $rows : array();
         return $this->displays_cache;
     }
@@ -1212,7 +1212,7 @@ class WPeMatico_Migrator_WPRSS_Aggregator extends WPeMatico_Migrator_Base {
      */
     private function missing_table_message() {
         global $wpdb;
-        $has_v4 = (int) $wpdb->get_var(
+        $has_v4 = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
             "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'wprss_feed' AND post_status != 'auto-draft'"
         );
         if ($has_v4 > 0) {

@@ -47,7 +47,7 @@ class EDD_SL_Plugin_Updater {
 		$this->beta                     = ! empty( $this->api_data['beta'] ) ? true : false;
 		$this->failed_request_cache_key = 'edd_sl_failed_http_' . md5( $this->api_url );
 
-		$edd_plugin_data[ $this->slug ] = $this->api_data;
+		$edd_plugin_data[ $this->slug ] = $this->api_data; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
 
 		/**
 		 * Fires after the $edd_plugin_data is setup.
@@ -56,7 +56,7 @@ class EDD_SL_Plugin_Updater {
 		 *
 		 * @param array $edd_plugin_data Array of EDD SL plugin data.
 		 */
-		do_action( 'post_edd_sl_plugin_updater_setup', $edd_plugin_data );
+		do_action( 'post_edd_sl_plugin_updater_setup', $edd_plugin_data ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 
 		// Set up hooks.
 		$this->init();
@@ -265,8 +265,8 @@ class EDD_SL_Plugin_Updater {
 
 		printf(
 			'<tr class="plugin-update-tr %3$s" id="%1$s-update" data-slug="%1$s" data-plugin="%2$s">',
-			$this->slug,
-			$file,
+			esc_attr($this->slug),
+			esc_attr($file),
 			in_array( $this->name, $this->get_active_plugins(), true ) ? 'active' : 'inactive'
 		);
 
@@ -308,7 +308,7 @@ class EDD_SL_Plugin_Updater {
 			echo ' ';
 			printf(
 				/* translators: 1. opening anchor tag, do not translate 2. the new plugin version 3. closing anchor tag, do not translate. */
-				__( '%1$sView version %2$s details%3$s.', 'wpematico' ),
+				esc_html__( '%1$sView version %2$s details%3$s.', 'wpematico' ),
 				'<a target="_blank" class="thickbox open-plugin-details-modal" href="' . esc_url( $changelog_link ) . '">',
 				esc_html( $update_cache->response[ $this->name ]->new_version ),
 				'</a>'
@@ -316,7 +316,7 @@ class EDD_SL_Plugin_Updater {
 		} elseif ( ! empty( $changelog_link ) ) {
 			echo ' ';
 			printf(
-				__( '%1$sView version %2$s details%3$s or %4$supdate now%5$s.', 'wpematico' ),
+				/* translators: %1$s: link opening tag, %2$s: version number, %3$s: link closing tag, %4$s: link opening tag, %5$s: link closing tag. */ esc_html__( '%1$sView version %2$s details%3$s or %4$supdate now%5$s.', 'wpematico' ),
 				'<a target="_blank" class="thickbox open-plugin-details-modal" href="' . esc_url( $changelog_link ) . '">',
 				esc_html( $update_cache->response[ $this->name ]->new_version ),
 				'</a>',
@@ -332,7 +332,7 @@ class EDD_SL_Plugin_Updater {
 			);
 		}
 
-		do_action( "in_plugin_update_message-{$file}", $plugin, $plugin );
+		do_action( "in_plugin_update_message-{$file}", $plugin, $plugin ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 
 		echo '</p></div></td></tr>';
 	}
@@ -549,15 +549,15 @@ class EDD_SL_Plugin_Updater {
 	 */
 	public function show_changelog() {
 
-		if ( empty( $_REQUEST['edd_sl_action'] ) || 'view_plugin_changelog' !== $_REQUEST['edd_sl_action'] ) {
+		if ( empty( $_REQUEST['edd_sl_action'] ) || 'view_plugin_changelog' !== $_REQUEST['edd_sl_action'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			return;
 		}
 
-		if ( empty( $_REQUEST['plugin'] ) ) {
+		if ( empty( $_REQUEST['plugin'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			return;
 		}
 
-		if ( empty( $_REQUEST['slug'] ) || $this->slug !== $_REQUEST['slug'] ) {
+		if ( empty( $_REQUEST['slug'] ) || $this->slug !== $_REQUEST['slug'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			return;
 		}
 
@@ -603,7 +603,7 @@ class EDD_SL_Plugin_Updater {
 		 * @param array  $this->api_data    The array of data set up in the class constructor.
 		 * @param string $this->plugin_file The full path and filename of the file.
 		 */
-		$api_params = apply_filters( 'edd_sl_plugin_updater_api_params', $api_params, $this->api_data, $this->plugin_file );
+		$api_params = apply_filters( 'edd_sl_plugin_updater_api_params', $api_params, $this->api_data, $this->plugin_file ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 
 		$request = wp_remote_post(
 			$this->api_url,
@@ -703,7 +703,7 @@ class EDD_SL_Plugin_Updater {
 	 * @return bool
 	 */
 	private function verify_ssl() {
-		return (bool) apply_filters( 'edd_sl_api_request_verify_ssl', true, $this );
+		return (bool) apply_filters( 'edd_sl_api_request_verify_ssl', true, $this ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 	}
 
 	/**

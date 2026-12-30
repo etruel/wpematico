@@ -47,6 +47,8 @@ switch($notify_id) {
 	  var data = {'action': ''};
 }
 
+	data.nonce = wpematicoNotices.nonce;
+
 	jQuery.post(ajaxurl, data, function (response) {
 		//response
 	});

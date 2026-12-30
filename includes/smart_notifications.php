@@ -7,6 +7,8 @@
  * @license     http://opensource.org/licenses/gpl-2.0.php GNU Public License
  * @since       2.3
  */
+
+defined('ABSPATH') || exit;
 class wpe_smart_notifications {
 
 	public static function init() {
@@ -14,21 +16,28 @@ class wpe_smart_notifications {
 		// dismiss AJAX calls
 		add_action('wp_ajax_wpematico_dismiss_wprate_notice', array(__CLASS__, 'dismiss_wprate_notice'));
 		add_action('wp_ajax_wpematico_dismiss_wizard_notice', array(__CLASS__, 'dismiss_wizard_notice'));
-		// temp. will be deleted on finish MDM
-		//add_action('wp_ajax_wpematico_dismiss_mdm_notice', array(__CLASS__, 'dismiss_mdm_notice'));
 	}
 
-	public static function dismiss_mdm_notice() {
-		update_option('wpematico_dismiss_mdm_notice', true);
+	/** Nonce action of the dismiss requests. */
+	const NONCE = 'wpematico-smart-notice';
+
+	/**
+	 * Ends a dismiss request that does not come from an administrator.
+	 */
+	private static function verify_dismiss_request() {
+		if (!check_ajax_referer(self::NONCE, 'nonce', false) || !current_user_can('manage_options')) {
+			wp_send_json_error(null, 403);
+		}
 	}
 
 	public static function admin_head() {
 		global $post_type, $current_screen, $post;
 		//die ('<pre>AAA'. print_r($current_screen, 1).'</pre>');
-		if ($current_screen->post_type != 'wpematico') {
+		if ($current_screen->post_type != 'wpematico' || !current_user_can('manage_options')) {
 			return;
 		}
 		wp_enqueue_script('wpematico-smart-notifications', WPeMatico::$uri . 'assets/js/smart_notifications.js', array('jquery'), WPEMATICO_VERSION, true);
+		wp_localize_script('wpematico-smart-notifications', 'wpematicoNotices', array('nonce' => wp_create_nonce(self::NONCE)));
 
 		self::hooks();
 	}
@@ -41,13 +50,17 @@ class wpe_smart_notifications {
 	}
 
 	public static function dismiss_wprate_notice() {
+		self::verify_dismiss_request();
 		$current_numbers = self::get_number_of_campaigns_post();
 		$current_levels	 = self::get_levels_notifications($current_numbers);
 		update_option('wpematico_level_snotifications', $current_levels);
+		wp_send_json_success();
 	}
 
 	public static function dismiss_wizard_notice() {
+		self::verify_dismiss_request();
 		update_option('wpematico_dismiss_wizard_notice', true);
+		wp_send_json_success();
 	}
 
 	/**
@@ -64,7 +77,7 @@ class wpe_smart_notifications {
 		global $wpdb;
 		$ret		  = array(0, 0);
 		$check_sql	  = "SELECT COALESCE(SUM(meta_value), 0) as countpost, COUNT(*) as count FROM $wpdb->postmeta WHERE meta_key = 'postscount'";
-		$results_data = $wpdb->get_results($check_sql);
+		$results_data = $wpdb->get_results($check_sql); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
 		if (!empty($results_data)) {
 			$ret[0] = $results_data[0]->count;
 			$ret[1] = $results_data[0]->countpost;

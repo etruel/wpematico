@@ -172,13 +172,13 @@ if (!class_exists('WPeMatico_Settings_widgets')) :
 							<strong>WPeMatico</strong>
 							<span><?php esc_html_e('Making autoblogging easy', 'wpematico'); ?></span>
 						</div>
-						<span class="wpem-about-version">v<?php echo $version; ?></span>
+						<span class="wpem-about-version">v<?php echo esc_html($version); ?></span>
 					</div>
 				<?php else : ?>
 					<h3 class="wpematico-hndle">
 						<img class="wpem-about-mark" src="<?php echo esc_url(WPeMatico::$uri . '/images/robotico-helmet.png'); ?>" alt="" />
-						<span class="wpem-about-title"><?php printf(esc_html__('About %s', 'wpematico'), 'WPeMatico'); ?></span>
-						<span class="wpem-about-version">v<?php echo $version; ?></span>
+						<span class="wpem-about-title"><?php printf(/* translators: %s: plugin name. */ esc_html__('About %s', 'wpematico'), 'WPeMatico'); ?></span>
+						<span class="wpem-about-version">v<?php echo esc_html($version); ?></span>
 					</h3>
 				<?php endif; ?>
 				<div class="inside">
@@ -230,10 +230,10 @@ if (!class_exists('WPeMatico_Settings_widgets')) :
 		public static function rate_us() {
 			?>
 			<div id="wpem-rate-us" class="postbox">
-				<h3 class="wpematico-hndle"><?php _e('Rate us', 'wpematico'); ?></h3>
+				<h3 class="wpematico-hndle"><?php esc_html_e('Rate us', 'wpematico'); ?></h3>
 				<div class="inside">
-					<h3 class="text-center"><?php _e('Thanks for using our plugin', 'wpematico'); ?></h3>
-					<p class="description text-center"><?php _e('If you like this plugin, you can write a 5-star review on WordPress.', 'wpematico'); ?></p>
+					<h3 class="text-center"><?php esc_html_e('Thanks for using our plugin', 'wpematico'); ?></h3>
+					<p class="description text-center"><?php esc_html_e('If you like this plugin, you can write a 5-star review on WordPress.', 'wpematico'); ?></p>
 					<div class="wpematico_rating">
 						<div class="wpematico_rating-stars">
 							<span class="dashicons dashicons-star-filled"></span>
@@ -259,19 +259,19 @@ if (!class_exists('WPeMatico_Settings_widgets')) :
 				<h3 class='wpematico-hndle'><span>Starter Bundled Extensions</span></h3>
 				<div class="inside">
 					<div class="sidebar-promo worker" id="sidebar-promo-memberships">
-						<h3><span class="dashicons dashicons-welcome-learn-more"></span> <?php _e('Extended functionalities', 'wpematico');
+						<h3><span class="dashicons dashicons-welcome-learn-more"></span> <?php esc_html_e('Extended functionalities', 'wpematico');
 						?></h3>
 						<p class="description">
 							<?php
 							/* translators: Link to Starter Memberships page */
-							echo sprintf(__('Many AddOns make up the %s with the most wanted features.', 'wpematico') . '  ', '<a href="https://etruel.com/starter-memberships/" target="_blank" rel="noopener"><strong>WPeMatico Extensions</strong></a>');
+							echo sprintf(esc_html__('Many AddOns make up the %s with the most wanted features.', 'wpematico') . '  ', '<a href="https://etruel.com/starter-memberships/" target="_blank" rel="noopener"><strong>WPeMatico Extensions</strong></a>');
 							?> 
 						</p>
 						<p class="description">
-							<?php _e('Lot of new features with contents, images, tags, filters, custom fields, custom feed tags and much more extends in the WPeMatico free plugin, going further than RSS feed limits and takes you to a new experience.', 'wpematico'); ?>
+							<?php esc_html_e('Lot of new features with contents, images, tags, filters, custom fields, custom feed tags and much more extends in the WPeMatico free plugin, going further than RSS feed limits and takes you to a new experience.', 'wpematico'); ?>
 						</p>
 						<div class="text-center" style="margin-top: 15px;">
-							<a class="button button-primary" title="Features and prices" href="https://etruel.com/starter-memberships/" target="_blank"><?php _e('Pro status: Here we go!', 'wpematico'); ?></a>
+							<a class="button button-primary" title="Features and prices" href="https://etruel.com/starter-memberships/" target="_blank"><?php esc_html_e('Pro status: Here we go!', 'wpematico'); ?></a>
 						</div>
 					</div>
 				</div>
@@ -288,15 +288,15 @@ if (!class_exists('WPeMatico_Settings_widgets')) :
 				<h3 class='wpematico-hndle'><span>Support</span></h3>
 				<div class="inside">
 					<div class="sidebar-promo" id="sidebar-promo-support">
-						<h3><span class="dashicons dashicons-sos"></span> <?php _e('Have some questions?', 'wpematico'); ?></h3>
+						<h3><span class="dashicons dashicons-sos"></span> <?php esc_html_e('Have some questions?', 'wpematico'); ?></h3>
 						<p class="description">
-							<?php _e('You may find answers in our', 'wpematico'); ?> <a target="_blank" href="https://etruel.com/faqs/">FAQ</a>.
+							<?php esc_html_e('You may find answers in our', 'wpematico'); ?> <a target="_blank" href="https://etruel.com/faqs/">FAQ</a>.
 						</p>
 						<p class="description">
-							<?php _e('You may', 'wpematico'); ?> <a target="_blank" href="https://etruel.com/my-account/support/"><?php _e('contact us', 'wpematico'); ?></a> <?php _e('with customization requests and suggestions.', 'wpematico'); ?>
+							<?php esc_html_e('You may', 'wpematico'); ?> <a target="_blank" href="https://etruel.com/my-account/support/"><?php esc_html_e('contact us', 'wpematico'); ?></a> <?php esc_html_e('with customization requests and suggestions.', 'wpematico'); ?>
 						</p>
 						<p class="description">
-							<?php _e('Please visit our website to learn about our free and premium services at', 'wpematico'); ?> <a href="https://etruel.com/downloads/premium-support/" target="_blank" title="etruel.com">etruel.com</a>.
+							<?php esc_html_e('Please visit our website to learn about our free and premium services at', 'wpematico'); ?> <a href="https://etruel.com/downloads/premium-support/" target="_blank" title="etruel.com">etruel.com</a>.
 						</p>
 					</div>
 				</div>
@@ -321,7 +321,7 @@ if (!class_exists('WPeMatico_Settings_widgets')) :
 						<h3 class="translate"><span class="dashicons dashicons-translation"></span> <?php esc_html_e('Translation friendly', 'wpematico'); ?></h3>
 						<?php if ($count > 1) { ?>
 							<p class="title"><strong><?php esc_html_e('WPeMatico speaks your language', 'wpematico'); ?></strong></p>
-							<p class="description"><?php printf(esc_html__('Ready in %1$s languages. The plugin follows whatever language you set in WordPress.', 'wpematico'), number_format_i18n($count)); ?></p>
+							<p class="description"><?php printf(/* translators: %1$s: number of languages. */ esc_html__('Ready in %1$s languages. The plugin follows whatever language you set in WordPress.', 'wpematico'), esc_html(number_format_i18n($count))); ?></p>
 						<?php } ?>
 						<p class="title"><strong><?php esc_html_e('Miss your language?', 'wpematico'); ?></strong></p>
 						<p class="description"><?php esc_html_e('Yours is not among them? Ask for it. Tell us which language you work in and we will put WPeMatico into it.', 'wpematico'); ?></p>

@@ -26,32 +26,32 @@ function wpematico_get_addons_update() {
 
 add_action('admin_init', 'redirect_to_wpemaddons', 0);
 
-function redirect_to_wpemaddons() {
+function redirect_to_wpemaddons() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 	global $pagenow;
 	if (wp_doing_ajax() or wp_doing_cron())
 		return;
-	$getpage = (isset($_REQUEST['page']) && !empty($_REQUEST['page']) ) ? $_REQUEST['page'] : '';
+	$getpage = (isset($_REQUEST['page']) && !empty($_REQUEST['page']) ) ? sanitize_text_field(wp_unslash($_REQUEST['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 	if ($pagenow != 'admin-ajax.php' || $getpage == 'wpemaddons')
 		if ($pagenow == 'plugins.php' && ($getpage == '')) {
-			$plugin	 = isset($_REQUEST['plugin']) ? $_REQUEST['plugin'] : '';
-			$s		 = isset($_REQUEST['s']) ? urlencode($_REQUEST['s']) : '';
+			$plugin	 = isset($_REQUEST['plugin']) ? sanitize_text_field(wp_unslash($_REQUEST['plugin'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
+			$s		 = isset($_REQUEST['s']) ? urlencode(sanitize_text_field(wp_unslash($_REQUEST['s']))) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 
-			$actioned = array_multi_key_exists(array('error', 'deleted', 'activate', 'activate-selected', 'activate-multi', 'deactivate', 'deactivate-selected', 'deactivate-multi', '_error_nonce'), $_REQUEST, false);
-			if (( isset($_SERVER['HTTP_REFERER']) && strpos($_SERVER['HTTP_REFERER'], 'page=wpemaddons') ) && $actioned) {
+			$actioned = array_multi_key_exists(array('error', 'deleted', 'activate', 'activate-selected', 'activate-multi', 'deactivate', 'deactivate-selected', 'deactivate-multi', '_error_nonce'), $_REQUEST, false); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
+			if (( isset($_SERVER['HTTP_REFERER']) && strpos(esc_url_raw(wp_unslash($_SERVER['HTTP_REFERER'])), 'page=wpemaddons') ) && $actioned) {
 				// Keep the query core just built: it carries the outcome of the action
 				// (`deleted=N`, `activate=true`, `error=true`), and starting from an
 				// empty string threw all of it away, so the screen came back with
 				// nothing to report.
-				$location = add_query_arg('page', 'wpemaddons', esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])));
+				$location = add_query_arg('page', 'wpemaddons', esc_url_raw(wp_unslash($_SERVER['REQUEST_URI']))); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- always set on an admin screen.
 				if (!headers_sent()) {
-					wp_redirect($location);
+					wp_safe_redirect($location);
 					exit;
 				}
 			}
 		}
 }
 
-function wpe_include_plugins() {
+function wpe_include_plugins() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 	global $user_ID;
 	$user_ID = get_current_user_id();
 	if (!defined('WPEM_ADMIN_DIR')) {
@@ -72,8 +72,8 @@ add_action('load-plugins_page_wpemaddons', 'wpematico_addons_handle_bulk_actions
  * @return string Action name, empty when none was chosen.
  */
 function wpematico_addons_current_action() {
-	if (isset($_REQUEST['action']) && '-1' != $_REQUEST['action']) {
-		return sanitize_text_field(wp_unslash($_REQUEST['action']));
+	if (isset($_REQUEST['action']) && '-1' != $_REQUEST['action']) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
+		return sanitize_text_field(wp_unslash($_REQUEST['action'])); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 	}
 	return '';
 }
@@ -107,7 +107,7 @@ function wpematico_addons_handle_bulk_actions() {
 	wpe_include_plugins();
 }
 
-function WPeAddon_admin_scripts() {
+function WPeAddon_admin_scripts() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 	wp_enqueue_script('jquery');
 	wp_enqueue_script('plupload-all');
 	wp_enqueue_style('plugin-install');
@@ -119,7 +119,7 @@ function WPeAddon_admin_scripts() {
 
 add_action('admin_head', 'WPeAddon_admin_head');
 
-function WPeAddon_admin_head() {
+function WPeAddon_admin_head() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 	global $pagenow, $page_hook;
 	if ($pagenow == 'plugins.php' && $page_hook == 'plugins_page_wpemaddons') {
 		?>
@@ -288,7 +288,7 @@ function WPeAddon_admin_head() {
 	}
 }
 
-function add_admin_plugins_page() {
+function add_admin_plugins_page() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 	global $s, $plugins, $status, $wp_list_table;
 
 	if (!defined('WPEM_ADMIN_DIR')) {
@@ -308,7 +308,7 @@ function add_admin_plugins_page() {
 	// wp-admin/plugins.php sets it, and this screen never reaches that file — so
 	// forcing it empty here is why the search box returned the full list, always.
 	// urlencode() matches core: _search_callback() urldecode()s it back.
-	$s		= isset($_REQUEST['s']) ? urlencode(wp_unslash($_REQUEST['s'])) : '';
+	$s		= isset($_REQUEST['s']) ? urlencode(sanitize_text_field(wp_unslash($_REQUEST['s']))) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 	$status	= 'all';
 	$page	= 1;
 
@@ -318,7 +318,7 @@ function add_admin_plugins_page() {
 			array('error', 'deleted', 'activate', 'activate-multi', 'deactivate', 'deactivate-multi',
 				'enabled-auto-update', 'disabled-auto-update', 'enabled-auto-update-multi',
 				'disabled-auto-update-multi', '_error_nonce'),
-			$_SERVER['REQUEST_URI']
+			$_SERVER['REQUEST_URI'] // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- address of this screen, escaped where printed.
 	);
 	// prepare_items() builds $plugins['all'] itself, through the all_plugins filter.
 	// Pre-filling it here scanned every plugin header for a value that was then
@@ -421,7 +421,7 @@ function wpematico_addons_search_script() {
 				$live  = $('.wpem-addons-filter-live'),
 				strings = {
 					/* translators: 1: matching add-ons, 2: add-ons listed. */
-					live: <?php echo wp_json_encode(__('Showing %1$s of %2$s.', 'wpematico')); ?>,
+					live: <?php echo wp_json_encode(/* translators: %1$s: extensions shown, %2$s: total extensions. */ __('Showing %1$s of %2$s.', 'wpematico')); ?>,
 					none: <?php echo wp_json_encode(__('No add-ons match your search.', 'wpematico')); ?>
 				};
 
@@ -542,9 +542,9 @@ function wpematico_addons_custom_columns($column_name, $plugin_file, $plugin_dat
 			// uses it. Only an installed plugin has to be looked up, since its row
 			// is built from the plugin headers and those have no image.
 			if (!empty($plugin_data['icon'])) {
-				echo $plugin_data['icon'];
+				echo $plugin_data['icon']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon markup built and escaped by this screen.
 			} elseif (isset($addon['icon'])) {
-				echo $addon['icon'];
+				echo $addon['icon']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon markup built and escaped by this screen.
 			}
 			break;
 
@@ -554,8 +554,8 @@ function wpematico_addons_custom_columns($column_name, $plugin_file, $plugin_dat
 			if (!isset($plugin_data['Remote'])) {
 				// Installed: show WordPress' native auto-updates toggle so users
 				// managing many sites can enable automatic updates from here.
-				echo wpematico_addon_auto_update_html($plugin_file, $plugin_data);
-				echo wpematico_addon_update_reason_html($plugin_file, $plugin_data);
+				echo wpematico_addon_auto_update_html($plugin_file, $plugin_data); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the function escapes its own output.
+				echo wpematico_addon_update_reason_html($plugin_file, $plugin_data); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the function escapes its own output.
 				break;
 			}
 
@@ -801,7 +801,7 @@ function wpematico_addon_auto_update_html($plugin_file, $plugin_data = array()) 
 	$enabled	 = in_array($plugin_file, $auto_updates, true);
 	$action		 = $enabled ? 'disable' : 'enable';
 	// Reuse WordPress core translations (default text domain) for these strings.
-	$text		 = $enabled ? __('Disable auto-updates') : __('Enable auto-updates');
+	$text		 = $enabled ? __('Disable auto-updates') : __('Enable auto-updates'); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress core string, translated by WordPress.
 	$btn_class	 = $enabled ? 'wpem-btn-autoupdate is-enabled' : 'wpem-btn-autoupdate';
 
 	$url = add_query_arg(
@@ -858,7 +858,7 @@ function wpematico_is_autoupdate_save_action() {
  * @return bool
  */
 function wpematico_is_addon_autoupdate_request() {
-	return !empty($_REQUEST['wpem_addons'])
+	return !empty($_REQUEST['wpem_addons']) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			&& in_array(
 					wpematico_addons_current_action(),
 					array(
@@ -902,15 +902,15 @@ function wpematico_addons_result_notice() {
 		delete_option('action_notice_wpematico_addons');
 	}
 
-	if (isset($_GET['error'])) {
-		$message = isset($_GET['main'])
-			? __('You cannot delete a plugin while it is active on the main site.')
+	if (isset($_GET['error'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
+		$message = isset($_GET['main']) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
+			? __('You cannot delete a plugin while it is active on the main site.') // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress core string, translated by WordPress.
 			: __('The plugin could not be activated because it triggered a fatal error.', 'wpematico');
 		echo '<div id="message" class="error notice is-dismissible"><p>' . esc_html($message) . '</p></div>';
 		return;
 	}
 
-	if (isset($_GET['deleted'])) {
+	if (isset($_GET['deleted'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 		// delete_plugins() leaves its result in an option, and a failure comes back
 		// as a WP_Error there and nowhere else.
 		$option = 'plugins_delete_result_' . get_current_user_id();
@@ -924,7 +924,7 @@ function wpematico_addons_result_notice() {
 			return;
 		}
 
-		$message = ('1' === (string) $_GET['deleted'])
+		$message = ('1' === sanitize_key(wp_unslash($_GET['deleted']))) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			? __('The selected add-on has been deleted.', 'wpematico')
 			: __('The selected add-ons have been deleted.', 'wpematico');
 		echo '<div id="message" class="updated notice is-dismissible"><p>' . esc_html($message) . '</p></div>';
@@ -932,18 +932,18 @@ function wpematico_addons_result_notice() {
 	}
 
 	$messages = array(
-		'activate'					=> __('Plugin activated.'),
-		'activate-multi'			=> __('Selected plugins activated.'),
-		'deactivate'				=> __('Plugin deactivated.'),
-		'deactivate-multi'			=> __('Selected plugins deactivated.'),
-		'enabled-auto-update'		=> __('Plugin will be auto-updated.'),
-		'disabled-auto-update'		=> __('Plugin will no longer be auto-updated.'),
-		'enabled-auto-update-multi'	=> __('Selected plugins will be auto-updated.'),
-		'disabled-auto-update-multi' => __('Selected plugins will no longer be auto-updated.'),
+		'activate'					=> __('Plugin activated.'), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress core string, translated by WordPress.
+		'activate-multi'			=> __('Selected plugins activated.'), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress core string, translated by WordPress.
+		'deactivate'				=> __('Plugin deactivated.'), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress core string, translated by WordPress.
+		'deactivate-multi'			=> __('Selected plugins deactivated.'), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress core string, translated by WordPress.
+		'enabled-auto-update'		=> __('Plugin will be auto-updated.'), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress core string, translated by WordPress.
+		'disabled-auto-update'		=> __('Plugin will no longer be auto-updated.'), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress core string, translated by WordPress.
+		'enabled-auto-update-multi'	=> __('Selected plugins will be auto-updated.'), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress core string, translated by WordPress.
+		'disabled-auto-update-multi' => __('Selected plugins will no longer be auto-updated.'), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress core string, translated by WordPress.
 	);
 
 	foreach ($messages as $arg => $message) {
-		if (isset($_GET[$arg])) {
+		if (isset($_GET[$arg])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			echo '<div id="message" class="updated notice is-dismissible"><p>' . esc_html($message) . '</p></div>';
 			return;
 		}
@@ -975,7 +975,7 @@ function wpematico_showhide_addons($plugins, $filter = false) {
 	// body class, which reserves an unexplained gap above the admin menu.
 	$screen_id			 = ($current_screen instanceof WP_Screen) ? $current_screen->id : '';
 	if ($screen_id == 'plugins_page_wpemaddons') {
-		$plugins = apply_filters('etruel_wpematico_addons_array', read_wpem_addons($plugins), 10, 1);
+		$plugins = apply_filters('etruel_wpematico_addons_array', read_wpem_addons($plugins), 10, 1); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 		foreach ($plugins as $key => $value) {
 			if (strpos($key, 'wpematico_') === FALSE) {
 				unset($plugins[$key]);
@@ -998,7 +998,7 @@ function wpematico_showhide_addons($plugins, $filter = false) {
 		}
 
 		if ($filter) {
-			$plugins = apply_filters('etruel_wpematico_addons_array', read_wpem_addons($plugins), 10, 1);
+			$plugins = apply_filters('etruel_wpematico_addons_array', read_wpem_addons($plugins), 10, 1); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 			foreach ($plugins as $key => $value) {
 				if (strpos($key, 'wpematico_') === FALSE) {
 					unset($plugins[$key]);
@@ -1262,7 +1262,7 @@ function wpematico_get_addons_maybe_fetch($feed_url = '', $transient = 'etruel_w
 					'id'			 => $download_id
 				);
 			}
-			$addons = apply_filters('etruel_wpematico_addons_array', array_filter($addon));
+			$addons = apply_filters('etruel_wpematico_addons_array', array_filter($addon)); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 		}
 
 		if ($failed || empty($addons)) {
@@ -1273,7 +1273,7 @@ function wpematico_get_addons_maybe_fetch($feed_url = '', $transient = 'etruel_w
 			set_transient($transient . '_backoff', 1, $backoff);
 			set_transient('etruel_wpematico_store_backoff', 1, $backoff);
 		} else {
-			$length	 = apply_filters('etruel_wpematico_addons_transient_length', DAY_IN_SECONDS * 5);
+			$length	 = apply_filters('etruel_wpematico_addons_transient_length', DAY_IN_SECONDS * 5); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 			set_transient($transient, $addons, $length);
 			$cached	 = $addons;
 		}
@@ -1363,7 +1363,7 @@ function wpematico_is_same_addon($plugin, $addon) {
  * Return the array of plugins plus WPeMatico Add-on found on etruel.com website
  * @param array $plugins current plugins
  */
-function read_wpem_addons($plugins) {
+function read_wpem_addons($plugins) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 
 	$options = wpematico_addons_cfg();
 	$cached	 = array();
@@ -1472,7 +1472,7 @@ add_filter('views_plugins', function($views) {
 });
 
 add_action('pre_current_active_plugins', function() {
-    if (isset($_GET['wpematico_addons']) && $_GET['wpematico_addons'] == 'active') {
+    if (isset($_GET['wpematico_addons']) && $_GET['wpematico_addons'] == 'active') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
         global $wp_list_table;
 		$all_plugins = get_plugins(); // Get all installed plugins
 		$wpematico_addons  = wpematico_showhide_addons($all_plugins, true);
@@ -1489,7 +1489,7 @@ add_action('pre_current_active_plugins', function() {
         $wp_list_table->items = array_filter($wp_list_table->items, function($plugin_data, $plugin_file) use ($wpematico_active_addons) {
             return in_array($plugin_file, $wpematico_active_addons, true);
         }, ARRAY_FILTER_USE_BOTH);
-    }elseif(isset($_GET['wpematico_addons']) && $_GET['wpematico_addons'] == 'addons'){
+    }elseif(isset($_GET['wpematico_addons']) && $_GET['wpematico_addons'] == 'addons'){ // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 		global $wp_list_table;
 		$all_plugins = get_plugins(); // Get all installed plugins
 		$wpematico_addons  = wpematico_showhide_addons($all_plugins, true);
@@ -1573,7 +1573,7 @@ function wpematico_enable_vimeo_campaign_type() {
  * @since 3.1.1
  * @return void
  */
-function manage_old_addons(){
+function manage_old_addons(){ // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 	foreach (wpematico_get_old_addons() as $extension) {
 
 		add_action("plugin_action_links_{$extension['basename']}",  function($links, $plugin_file) use ($extension){

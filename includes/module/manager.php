@@ -224,7 +224,7 @@ class Manager
 					<?php else : ?>
 						<label class="wpematico-switch" aria-label="<?php
 																	echo esc_attr(sprintf(
-																		__('Toggle %s module', 'wpematico'),
+																		/* translators: %s: module name. */ __('Toggle %s module', 'wpematico'),
 																		$module->get('title')
 																	));
 																	?>">
@@ -265,7 +265,7 @@ class Manager
 			wp_send_json_error(esc_html__('Permission denied', 'wpematico'));
 		}
 
-		$module_id = isset($_POST['module']) ? sanitize_text_field($_POST['module']) : '';
+		$module_id = isset($_POST['module']) ? sanitize_text_field(wp_unslash($_POST['module'])) : '';
 		$enable	   = isset($_POST['enable']) && $_POST['enable'] === '1';
 
 		if (empty($module_id) || !isset($this->modules[$module_id])) {
@@ -312,7 +312,7 @@ class Manager
 	$plugin_url     = isset($_POST['plugin_url']) ? esc_url_raw(wp_unslash($_POST['plugin_url'])) : '';
 	$activate_after = ! empty($_POST['activate_after']); // new param: true = activate, false = skip
 	$network        = ! empty($_POST['network_wide']) && is_multisite() && current_user_can('manage_network_plugins');
-	$module_id = isset($_POST['module']) ? sanitize_text_field($_POST['module']) : '';
+	$module_id = isset($_POST['module']) ? sanitize_text_field(wp_unslash($_POST['module'])) : '';
 	// Answering for a module that does not exist used to fatal further down.
 	$module    = isset($this->modules[$module_id]) ? $this->modules[$module_id] : null;
 
@@ -373,7 +373,7 @@ class Manager
 	$installed = $upgrader->install($tmp_file);
 	// Clean up the temporary file.
 	if (file_exists($tmp_file)) {
-		@unlink($tmp_file);
+		wp_delete_file($tmp_file);
 	}
 
 	if (is_wp_error($installed)) {

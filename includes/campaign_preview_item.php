@@ -120,6 +120,7 @@ class wpematico_campaign_preview_item {
 
 		self::$getting_post = true;
 		$campaign_fetch = new wpematico_campaign_fetch(0);
+		$campaign_fetch->save_log = false;
 		$campaign_fetch->cfg = self::$cfg;
 		$campaign_fetch->campaign_id = $campaign_id;
 		$campaign_fetch->campaign = $campaign;
@@ -182,16 +183,16 @@ class wpematico_campaign_preview_item {
 
 		$campaign = WPeMatico::get_campaign($campaign_id);
 
-		if (empty($_REQUEST['item_hash'])) {
+		if (empty($_REQUEST['item_hash'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce and capability are checked by the request handler.
 			status_header(404);
-			die(__('The item is invalid.', 'wpematico'));
+			die(esc_html__('The item is invalid.', 'wpematico'));
 		}
-		self::$item_hash = sanitize_text_field($_REQUEST['item_hash']);
+		self::$item_hash = sanitize_text_field(wp_unslash($_REQUEST['item_hash'])); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce and capability are checked by the request handler.
 
-		$feed = isset($_REQUEST['feed']) ? esc_url_raw(trim(wp_unslash($_REQUEST['feed']))) : '';
+		$feed = isset($_REQUEST['feed']) ? esc_url_raw(trim(wp_unslash($_REQUEST['feed']))) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- esc_url_raw() sanitizes it.
 		if (!self::valid_feed($feed, $campaign)) {
 			status_header(404);
-			die(__('The feed is invalid.', 'wpematico'));
+			die(esc_html__('The feed is invalid.', 'wpematico'));
 		}
 
 		$campaign = apply_filters('wpematico_preview_item_campaign', $campaign, $feed, self::$cfg);
@@ -199,7 +200,7 @@ class wpematico_campaign_preview_item {
 
 		if (! self::get_current_preview_item($campaign_id, $campaign, $feed) ) {
 			status_header(404);
-			die(__('The item could not be previewed.', 'wpematico'));
+			die(esc_html__('The item could not be previewed.', 'wpematico'));
 		}
 		?>
 		<div class="preview-page-post-title">
@@ -278,24 +279,24 @@ class wpematico_campaign_preview_item {
 
 		$campaign = WPeMatico::get_campaign($campaign_id);
 
-		if (empty($_REQUEST['item_hash'])) {
-			wp_die(__('The item is invalid.', 'wpematico'));
+		if (empty($_REQUEST['item_hash'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce and capability are checked by the request handler.
+			wp_die(esc_html__('The item is invalid.', 'wpematico'));
 		}
-		$item_hash = sanitize_text_field($_REQUEST['item_hash']);
+		$item_hash = sanitize_text_field(wp_unslash($_REQUEST['item_hash'])); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce and capability are checked by the request handler.
 
 		
-		$feed = isset($_REQUEST['feed']) ? esc_url_raw(trim(wp_unslash($_REQUEST['feed']))) : '';
+		$feed = isset($_REQUEST['feed']) ? esc_url_raw(trim(wp_unslash($_REQUEST['feed']))) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- esc_url_raw() sanitizes it.
 		if (!self::valid_feed($feed, $campaign)) {
-			wp_die(__('The feed is invalid.', 'wpematico'));
+			wp_die(esc_html__('The feed is invalid.', 'wpematico'));
 		}
 
 
 		if (defined('WP_DEBUG') and WP_DEBUG){
 			// E_ALL already includes E_STRICT since PHP 5.4, and PHP 8.4 deprecated the
 			// constant, so referencing it here only produced a deprecation notice.
-			set_error_handler('wpematico_joberrorhandler',E_ALL);
+			set_error_handler('wpematico_joberrorhandler',E_ALL); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- the campaign log is built on the PHP error handler.
 		}else{
-			set_error_handler('wpematico_joberrorhandler',E_ALL & ~E_NOTICE);
+			set_error_handler('wpematico_joberrorhandler',E_ALL & ~E_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- the campaign log is built on the PHP error handler.
 		}
 		
 		
@@ -320,16 +321,16 @@ class wpematico_campaign_preview_item {
 	<!DOCTYPE html>
 	<!-- Ticket #11289, IE bug fix: always pad the error page with enough characters such that it is greater than 512 bytes, even after gzip compression abcdefghijklmnopqrstuvwxyz1234567890aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz11223344556677889900abacbcbdcdcededfefegfgfhghgihihjijikjkjlklkmlmlnmnmononpopoqpqprqrqsrsrtstsubcbcdcdedefefgfabcadefbghicjkldmnoepqrfstugvwxhyz1i234j567k890laabmbccnddeoeffpgghqhiirjjksklltmmnunoovppqwqrrxsstytuuzvvw0wxx1yyz2z113223434455666777889890091abc2def3ghi4jkl5mno6pqr7stu8vwx9yz11aab2bcc3dd4ee5ff6gg7hh8ii9j0jk1kl2lmm3nnoo4p5pq6qrr7ss8tt9uuvv0wwx1x2yyzz13aba4cbcb5dcdc6dedfef8egf9gfh0ghg1ihi2hji3jik4jkj5lkl6kml7mln8mnm9ono
 	-->
-	<html xmlns="http://www.w3.org/1999/xhtml" <?php if ( function_exists( 'language_attributes' ) && function_exists( 'is_rtl' ) ) language_attributes(); else echo "dir='$text_direction'"; ?>>
+	<html xmlns="http://www.w3.org/1999/xhtml" <?php if ( function_exists( 'language_attributes' ) && function_exists( 'is_rtl' ) ) language_attributes(); else echo "dir='" . esc_attr($text_direction) . "'"; ?>>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 		<meta name="viewport" content="width=device-width">
 		<?php
 		if ( function_exists( 'wp_no_robots' ) ) {
-			wp_no_robots();
+			if (function_exists('wp_robots')) { add_filter('wp_robots', 'wp_robots_no_robots'); wp_robots(); } else { wp_no_robots(); /* phpcs:ignore WordPress.WP.DeprecatedFunctions.wp_no_robotsFound -- WordPress older than 5.7. */ }
 		}
 		?>
-		<title><?php _e('WPeMatico Preview Feed', 'wpematico'); ?></title>
+		<title><?php esc_html_e('WPeMatico Preview Feed', 'wpematico'); ?></title>
 		<?php
 			if ( 'rtl' == $text_direction ) {
 				echo '<style type="text/css"> body { font-family: Tahoma, Arial; } </style>';
@@ -351,8 +352,8 @@ class wpematico_campaign_preview_item {
 			<input type="hidden" id="item_hash" name="item_hash" value="<?php echo esc_attr($item_hash); ?>"/>
 			<input type="hidden" id="nonce_get_item" name="nonce_get_item" value="<?php echo esc_attr(wp_create_nonce(wpematico_campaign_screen_nonce_action('campaign-preview-get-item', $campaign_id))); ?>"/>
 				<div id="preview-post-actions">
-					<?php if (!empty($_REQUEST['return_url'])) : ?>
-						<a href="<?php echo esc_url($_REQUEST['return_url']); ?>" class="button">Back</a>
+					<?php if (!empty($_REQUEST['return_url'])) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce and capability are checked by the request handler. ?>
+						<a href="<?php echo esc_url(sanitize_text_field(wp_unslash($_REQUEST['return_url'] ?? ''))); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce and capability are checked by the request handler. ?>" class="button">Back</a>
 					<?php endif; ?>
 					<button type="button" data-itemhash="<?php echo esc_attr($item_hash); ?>" data-feed="<?php echo esc_attr($feed); ?>" class="item_fetch cpanelbutton dashicons dashicons-welcome-add-page" title="<?php esc_attr_e('Fetch Now', 'wpematico'); ?>"></button>
 					<?php
@@ -372,11 +373,11 @@ class wpematico_campaign_preview_item {
 				
 				<div id="preview-post-content">
 					<div class="preview-page-post-title">
-						<h2><span class="dashicons dashicons-admin-generic wpe_spinner" style="margin-top: 8px;"></span> <?php _e('Loading post title...', 'wpematico'); ?></h2>
+						<h2><span class="dashicons dashicons-admin-generic wpe_spinner" style="margin-top: 8px;"></span> <?php esc_html_e('Loading post title...', 'wpematico'); ?></h2>
 					</div>
 					
 					<div id="preview-page-post-content">
-						<span class="dashicons dashicons-admin-generic wpe_spinner"></span> <?php _e('Loading post content...', 'wpematico'); ?>
+						<span class="dashicons dashicons-admin-generic wpe_spinner"></span> <?php esc_html_e('Loading post content...', 'wpematico'); ?>
 					</div>
 
 				</div>

@@ -6,6 +6,8 @@
  * @license     http://opensource.org/licenses/gpl-2.0.php GNU Public License
  * @since       1.6.4
  */
+
+defined('ABSPATH') || exit;
 class wpe_notification_traslate {
 	public static $locale = null;
 	public static $textdomain = 'wpematico';
@@ -93,7 +95,7 @@ class wpe_notification_traslate {
 		global $wpdb;
 		$ret = array(0, 0);
 		$check_sql = "SELECT COALESCE(SUM(meta_value), 0) as countpost, COUNT(*) as count FROM $wpdb->postmeta WHERE meta_key = 'postscount'";
-		$results_data = $wpdb->get_results( $check_sql  );
+		$results_data = $wpdb->get_results( $check_sql  ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
 		if ( ! empty($results_data) ) {
 			$ret[0] = $results_data[0]->count;
 			$ret[1] = $results_data[0]->countpost;
@@ -194,6 +196,9 @@ class wpe_notification_traslate {
 	* @since 1.6.4
 	*/
 	public static function ajax_close_callback() {
+		if (!check_ajax_referer('wpematico-translate-notice', 'nonce', false) || !current_user_can('manage_options')) {
+			wp_send_json_error(null, 403);
+		}
 		//save option
 		$current_numbers = self::get_number_of_campaigns_post();
 		$current_levels = self::get_levels_notifications($current_numbers);
@@ -276,12 +281,12 @@ class wpe_notification_traslate {
 ?>	
 <!--#########################HTML STRUCTURE#############################-->	
 	<div id="post-body">
-		<div class="div-wpmatico-traslate" style="<?php esc_attr_e($style_wpmatico_traslate); ?>">
+		<div class="div-wpmatico-traslate" style="<?php echo esc_attr($style_wpmatico_traslate); ?>">
 			<h3>Translations of WPeMatico
-			 <span class="icon-minimizar-div  <?php esc_attr_e($class_iconeyes); ?>" style="margin-right: 30px;" ></span>
+			 <span class="icon-minimizar-div  <?php echo esc_attr($class_iconeyes); ?>" style="margin-right: 30px;" ></span>
 			 <span class="icon-cerrar-div dashicons dashicons-no"></span></h3>
 			
-			 <div class="description-traslate" style="<?php esc_attr_e($style_wpmatico_traslate_div); ?>">
+			 <div class="description-traslate" style="<?php echo esc_attr($style_wpmatico_traslate_div); ?>">
 				<p class="parr-wpmatico-traslate"><?php echo wp_kses_post($message); ?></p>
 				<img class="img-wpmatico-traslate" src="<?php echo esc_url(WPeMatico :: $uri) ; ?>images/icon-256x256.jpg" title=""></a><br />
 			</div>
@@ -309,6 +314,7 @@ class wpe_notification_traslate {
 			function close_translate_notification(){
 				var data = {
 					'action': 'wpematico_close_tnotification',
+					'nonce': <?php echo wp_json_encode(wp_create_nonce('wpematico-translate-notice')); ?>,
 				};
 				// since 2.8 ajaxurl is always defined in the admin header and points to admin-ajax.php
 				jQuery.post(ajaxurl, data, function(response) {

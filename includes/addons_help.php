@@ -137,7 +137,7 @@ function wpematico_addons_help_tabs($screen = null) {
 	if (!($screen instanceof WP_Screen)) {
 		$screen = get_current_screen();
 	}
-	if (!$screen || !isset($_GET['page']) || 'wpemaddons' !== $_GET['page']) {
+	if (!$screen || !isset($_GET['page']) || 'wpemaddons' !== $_GET['page']) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 		return;
 	}
 

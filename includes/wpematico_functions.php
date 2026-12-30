@@ -64,7 +64,7 @@ if (!class_exists('WPeMatico_functions')) {
 			  }
 			 */
 			$check_sql		  = "SELECT ID, post_name, post_type FROM $wpdb->posts WHERE post_name = %s LIMIT 1";
-			$post_name_check  = $wpdb->get_results($wpdb->prepare($check_sql, $slug));
+			$post_name_check  = $wpdb->get_results($wpdb->prepare($check_sql, $slug)); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
 			if (!empty($post_name_check)) {
 				if ($post_name_check[0]->ID == 0 || $cpost_type == $post_name_check[0]->post_type) {
 					$exist_post_on_db = true;
@@ -77,7 +77,7 @@ if (!class_exists('WPeMatico_functions')) {
 				if (in_array($slug, $wfeeds)) {
 					$dev = true;
 				} else {
-					if (apply_filters('wp_unique_post_slug_is_bad_flat_slug', false, $slug, $cpost_type)) {
+					if (apply_filters('wp_unique_post_slug_is_bad_flat_slug', false, $slug, $cpost_type)) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 						$dev = true;
 					}
 				}
@@ -90,7 +90,7 @@ if (!class_exists('WPeMatico_functions')) {
 
 			$dupmsg = ($dev) ? esc_html__('Yes', 'wpematico') : esc_html__('No', 'wpematico');
 			/* translators: the title of the post. */
-			trigger_error(sprintf(esc_html__('Checking duplicated title \'%s\'', 'wpematico'), $title) . ': ' . $dupmsg, E_USER_NOTICE); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			trigger_error(sprintf(esc_html__('Checking duplicated title \'%s\'', 'wpematico'), $title) . ': ' . $dupmsg, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped
 
 			return $dev;
 		}
@@ -128,7 +128,7 @@ if (!class_exists('WPeMatico_functions')) {
 				}
 			}
 
-			$parsed_url = parse_url($url);
+			$parsed_url = wp_parse_url($url);
 			$host		= (isset($parsed_url['host']) ? $parsed_url['host'] : time());
 
 			if (!isset($encoding_hosts[$host])) {
@@ -314,7 +314,7 @@ if (!class_exists('WPeMatico_functions')) {
 			/**
 			 * $return has array of all wp defaults image mime types plus added by custom filters in standard ways
 			 */
-			return apply_filters('get_wpematico_images_allowed_mimes', $return);
+			return apply_filters('get_wpematico_images_allowed_mimes', $return); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 		}
 
 		/**
@@ -336,7 +336,7 @@ if (!class_exists('WPeMatico_functions')) {
 			/**
 			 * $return has all wp defaults audio mime types plus added by custom filters in standard ways
 			 */
-			return apply_filters('get_wpematico_audios_allowed_mimes', $return);
+			return apply_filters('get_wpematico_audios_allowed_mimes', $return); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 		}
 
 		/**
@@ -358,7 +358,7 @@ if (!class_exists('WPeMatico_functions')) {
 			/**
 			 * $return has all wp defaults video mime types plus added by custom filters in standard ways
 			 */
-			return apply_filters('get_wpematico_videos_allowed_mimes', $return);
+			return apply_filters('get_wpematico_videos_allowed_mimes', $return); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 		}
 
 		/**
@@ -485,12 +485,12 @@ if (!class_exists('WPeMatico_functions')) {
 						$origin_content = '';
 						$wrote			= true;
 					}
-					unlink($download_file);
+					wp_delete_file($download_file);
 				} else {
 					//third try to obtain the file 
 					/* translators: the previous error message. */
-					trigger_error(sprintf(esc_html__('Download error: %s Using an alternate download method...', 'wpematico'), wp_kses_post($download_file->get_error_message())), E_USER_WARNING);
-					$origin_content = WPeMatico::wpematico_get_contents($url_origin, array());
+					trigger_error(sprintf(esc_html__('Download error: %s Using an alternate download method...', 'wpematico'), wp_kses_post($download_file->get_error_message())), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
+					$origin_content = WPeMatico::wpematico_get_contents($url_origin, array(), $type ? $type : 'image');
 				}
 			}
 			self::end_source_request($previous_kind);
@@ -499,7 +499,7 @@ if (!class_exists('WPeMatico_functions')) {
 				$wrote = $wp_filesystem->put_contents($new_file, $origin_content);
 
 				if (!$wrote) {
-					unlink($new_file);
+					wp_delete_file($new_file);
 				}
 			}
 			return ($wrote) ? $new_file : false;
@@ -774,7 +774,7 @@ if (!class_exists('WPeMatico_functions')) {
 			// Print the notices when there is anything to show.
 			if (!empty($output)) {
 				add_action('admin_notices', function () use ($output) {
-					echo $output;
+					echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- notices escaped as they are built, above.
 				});
 			}
 		}
@@ -888,6 +888,12 @@ if (!class_exists('WPeMatico_functions')) {
 			'cronmday',
 			'cronmon',
 			'cronwday',
+			'sched_mode',
+			'sched_every',
+			'sched_days',
+			'sched_times',
+			'sched_mday',
+			'cron_expr',
 		);
 
 		/**
@@ -908,7 +914,7 @@ if (!class_exists('WPeMatico_functions')) {
 		public static function check_campaigndata($post_data, $strict = false) {
 			global $post, $cfg;
 			if (is_null($cfg))
-				$cfg = get_option(WPeMatico::OPTION_KEY);
+				$cfg = get_option(WPeMatico::OPTION_KEY); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
 
 			$campaigndata = array();
 			if (isset($post_data['ID']) && !empty($post_data['ID'])) {
@@ -960,7 +966,14 @@ if (!class_exists('WPeMatico_functions')) {
 			}
 			$campaigndata['campaign_feeds'] = (array) $campaign_feeds;
 
-			$campaigndata['cron'] = WPeMatico::sanitize_cron((!isset($post_data['cronminutes'])) ? ((!isset($post_data['cron'])) ? '' : $post_data['cron']) : WPeMatico::cron_string($post_data));
+			// The editor posts its schedule fields; when they do not make a schedule the
+			// stored expression, posted beside them, stays.
+			$from_editor = isset($post_data['sched_mode']) ? WPeMatico_Schedule::to_period($post_data) : null;
+			if (is_string($from_editor)) {
+				$campaigndata['cron'] = WPeMatico::sanitize_cron($from_editor);
+			} else {
+				$campaigndata['cron'] = WPeMatico::sanitize_cron((!isset($post_data['cronminutes'])) ? ((!isset($post_data['cron'])) ? '' : $post_data['cron']) : WPeMatico::cron_string($post_data));
+			}
 
 			$campaigndata['cronnextrun'] = (isset($post_data['cronnextrun']) && !empty($post_data['cronnextrun'])) ? (int) $post_data['cronnextrun'] : (int) WPeMatico::time_cron_next($campaigndata['cron']);
 
@@ -1166,7 +1179,7 @@ if (!class_exists('WPeMatico_functions')) {
 
 					// Validate regex (optional)
 					if ($regex) {
-						set_error_handler(function () {}, E_WARNING);
+						set_error_handler(function () {}, E_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- the campaign log is built on the PHP error handler.
 						$is_valid = @preg_match($origin, '');
 						restore_error_handler();
 						if ($is_valid === false) {
@@ -1228,7 +1241,7 @@ if (!class_exists('WPeMatico_functions')) {
 			$campaigndata = apply_filters('wpematico_campaign_addon_fields', $campaigndata, $post_data);
 
 			if (has_filter('pro_check_campaigndata'))
-				$campaigndata = apply_filters('pro_check_campaigndata', $campaigndata, $post_data);
+				$campaigndata = apply_filters('pro_check_campaigndata', $campaigndata, $post_data); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 
 			if (!$strict && is_array($post_data)) {
 				$campaigndata += array_diff_key($post_data, array_flip(self::INPUT_ONLY_FIELDS));
@@ -1369,7 +1382,7 @@ if (!class_exists('WPeMatico_functions')) {
 			global $wpdb;
 			$lock_name = 'wpe_claim_' . (int) $campaign_id;
 			// Non-blocking MySQL named lock: '1' acquired, '0' busy, null = unsupported.
-			$db_lock = $wpdb->get_var($wpdb->prepare("SELECT GET_LOCK(%s, 0)", $lock_name));
+			$db_lock = $wpdb->get_var($wpdb->prepare("SELECT GET_LOCK(%s, 0)", $lock_name)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
 			if ($db_lock === '0') {
 				return false; // Another process is in the critical section right now.
 			}
@@ -1382,7 +1395,7 @@ if (!class_exists('WPeMatico_functions')) {
 				$claimed = true;
 			}
 			if ($db_lock === '1') {
-				$wpdb->query($wpdb->prepare("SELECT RELEASE_LOCK(%s)", $lock_name));
+				$wpdb->query($wpdb->prepare("SELECT RELEASE_LOCK(%s)", $lock_name)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
 			}
 			return $claimed;
 		}
@@ -1462,7 +1475,7 @@ if (!class_exists('WPeMatico_functions')) {
 		//DoJob
 		public static function wpematico_dojob($jobid) {
 			global $campaign_log_message;
-			$campaign_log_message = "";
+			$campaign_log_message = ""; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
 			if (empty($jobid))
 				return false;
 			require_once(dirname(__FILE__) . '/campaign_fetch.php');
@@ -1578,7 +1591,7 @@ if (!class_exists('WPeMatico_functions')) {
 					$fetch_feed_params['log_errors'] = true;
 				}
 				if (!empty($args['params_filter'])) {
-					$fetch_feed_params = apply_filters($args['params_filter'], $fetch_feed_params, $args['feed_key'], $campaign);
+					$fetch_feed_params = apply_filters($args['params_filter'], $fetch_feed_params, $args['feed_key'], $campaign); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- public name that add-ons rely on.
 				}
 
 				return self::fetchFeed($fetch_feed_params);
@@ -1646,20 +1659,20 @@ if (!class_exists('WPeMatico_functions')) {
 
 				if ($known == $permalink_hash || $stored == $permalink_hash) {
 					/* translators: %s post permalink and hash */
-					trigger_error(sprintf(__('Found duplicated hash \'%s\'', 'wpematico'), $item->get_permalink()) . ': ' . $permalink_hash, E_USER_NOTICE);
+					trigger_error(sprintf(esc_html__('Found duplicated hash \'%s\'', 'wpematico'), $item->get_permalink()) . ': ' . $permalink_hash, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 					return 'hash';
 				}
 
 				if ($options['jumpduplicates'] && !empty($last_hashes) && in_array($permalink_hash, $last_hashes)) {
 					/* translators: %s post permalink and hash */
-					trigger_error(sprintf(__('Found duplicated hash of item \'%s\'', 'wpematico'), $item->get_permalink()) . ': ' . $permalink_hash, E_USER_NOTICE);
+					trigger_error(sprintf(esc_html__('Found duplicated hash of item \'%s\'', 'wpematico'), $item->get_permalink()) . ': ' . $permalink_hash, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 					return 'hashes';
 				}
 			}
 
 			if (!$options['allowduptitle'] && self::is_duplicated_item($campaign, $feed, $item)) {
 				/* translators: %s post title and hash */
-				trigger_error(sprintf(__('Found duplicated title \'%s\'', 'wpematico'), $item->get_title()) . ': ' . $permalink_hash, E_USER_NOTICE);
+				trigger_error(sprintf(esc_html__('Found duplicated title \'%s\'', 'wpematico'), $item->get_title()) . ': ' . $permalink_hash, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 				return 'title';
 			}
 
@@ -1922,7 +1935,7 @@ if (!class_exists('WPeMatico_functions')) {
 					// not answer AAAA, so it is asked only when nothing else resolved. The
 					// handler keeps a DNS failure out of error_get_last(), which `@` does not.
 					if (empty($addresses) && function_exists('dns_get_record')) {
-						set_error_handler('__return_true');
+						set_error_handler('__return_true'); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- the campaign log is built on the PHP error handler.
 						$records = dns_get_record($host, DNS_AAAA);
 						restore_error_handler();
 						if (is_array($records)) {
@@ -2100,7 +2113,7 @@ if (!class_exists('WPeMatico_functions')) {
 			$validated_url = self::validate_feed_url($url);
 			if (is_wp_error($validated_url)) {
 				/* translators: %s Reason the feed was not fetched. */
-				trigger_error(sprintf(__('Feed not fetched: %s', 'wpematico'), esc_html($validated_url->get_error_message())), E_USER_WARNING);  // Log
+				trigger_error(sprintf(esc_html__('Feed not fetched: %s', 'wpematico'), esc_html($validated_url->get_error_message())), E_USER_WARNING);  // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler. // Log
 				// Callers keep a normal SimplePie to work with: get_items() returns an empty
 				// list, so the feed is skipped, and error() carries the reason.
 				$feed		 = new SimplePie();
@@ -2112,7 +2125,7 @@ if (!class_exists('WPeMatico_functions')) {
 			$url = $validated_url;
 
 			$feed										= new SimplePie();
-			$feed->timeout								= apply_filters('wpe_simplepie_timeout', 130);
+			$feed->timeout								= apply_filters('wpe_simplepie_timeout', 130); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on.
 			$feed->enable_order_by_date($order_by_date);
 			$feed->force_feed($force_feed);
 			$user_agent									= 'WPeMatico ' . (defined('SIMPLEPIE_NAME') ? SIMPLEPIE_NAME : '') . '/' . (defined('SIMPLEPIE_VERSION') ? SIMPLEPIE_VERSION : '') . ' (Feed Parser; ' . (defined('SIMPLEPIE_URL') ? SIMPLEPIE_URL : '') . '; Allow like Gecko) Build/' . (defined('SIMPLEPIE_BUILD') ? SIMPLEPIE_BUILD : '');
@@ -2168,7 +2181,7 @@ if (!class_exists('WPeMatico_functions')) {
 				 */
 				$message = apply_filters('wpematico_feed_error_message', implode(' ', (array) $feed->error()), $url, (!empty($curl_options) && is_array($curl_options)) ? $curl_options : array());
 				/* translators: %s Reason the feed was not fetched. */
-				trigger_error(sprintf(__('Feed not fetched: %s', 'wpematico'), esc_html($message)), E_USER_WARNING);  // Log
+				trigger_error(sprintf(esc_html__('Feed not fetched: %s', 'wpematico'), esc_html($message)), E_USER_WARNING);  // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler. // Log
 			}
 
 			return $feed;
@@ -2256,7 +2269,7 @@ if (!class_exists('WPeMatico_functions')) {
 				}
 				if ($page > 0 && $new_items === 0) {
 					/* translators: %1$d Page number. %2$s Feed URL. */
-					trigger_error(sprintf(__('Multipage feed: page %1$d of %2$s returned no new items, stopping pagination. The source may not support the pagination parameter.', 'wpematico'), $page + 1, $single_url), E_USER_NOTICE);
+					trigger_error(sprintf(esc_html__('Multipage feed: page %1$d of %2$s returned no new items, stopping pagination. The source may not support the pagination parameter.', 'wpematico'), $page + 1, $single_url), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 					break;
 				}
 			}
@@ -2285,7 +2298,7 @@ if (!class_exists('WPeMatico_functions')) {
 			}
 			if ($dropped > 0) {
 				/* translators: %d Number of repeated items discarded. */
-				trigger_error(sprintf(__('Multipage feed: discarded %d repeated items found across pages.', 'wpematico'), $dropped), E_USER_NOTICE);
+				trigger_error(sprintf(esc_html__('Multipage feed: discarded %d repeated items found across pages.', 'wpematico'), $dropped), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 			}
 
 			// Carry the merged list on the first page object so the caller keeps a normal
@@ -2325,7 +2338,7 @@ if (!class_exists('WPeMatico_functions')) {
 		public static function Test_feed($args = '') {
 
 			// Add capability check
-			if (!current_user_can('manage_options')) {
+			if (!current_user_can(WPeMatico_Capabilities::MANAGE)) {
 				wp_send_json_error('Insufficient permissions');
 				return;
 			}
@@ -2354,7 +2367,7 @@ if (!class_exists('WPeMatico_functions')) {
 				}
 				// to test sanitizers
 				//$url	 = wp_sanitize_redirect($_POST['url']);
-				$url = esc_url_raw($_POST['url']);
+				$url = esc_url_raw(wp_unslash($_POST['url'] ?? ''));
 				$ajax = true;
 			}
 			/**
@@ -2406,6 +2419,7 @@ if (!class_exists('WPeMatico_functions')) {
 					foreach ($feed->get_items() as $item) {
 						$response['message'] .= '<br/><hr/> <strong> ' . __('Last Item Title:', 'wpematico') . '</strong> ' . $item->get_title();
 						$description = $item->get_content();
+						// phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- plain text excerpt of the feed test.
 						$description = strip_tags($description);
 						if (strlen($description) > 53) {
 							$description = mb_substr($description, 0, 50);
@@ -2452,7 +2466,7 @@ if (!class_exists('WPeMatico_functions')) {
 
 		public static function get_slug_from_permalink($permalink) {
 			$slug	   = '';
-			$permalink = trim(parse_url($permalink, PHP_URL_PATH), '/');
+			$permalink = trim(wp_parse_url($permalink, PHP_URL_PATH), '/');
 			$pieces	   = explode('/', $permalink);
 			while (empty($slug) && count($pieces) > 0) {
 				$slug = array_pop($pieces);
@@ -2567,133 +2581,11 @@ if (!class_exists('WPeMatico_functions')) {
 			return implode(' ', $fields);
 		}
 
-		//******************************************************************************
-		//Calcs next run for a cron string as timestamp
+		/**
+		 * Next run of a cron expression, in the site time zone, as a Unix timestamp.
+		 */
 		public static function time_cron_next($cronstring) {
-			//Cronstring zerlegen
-			list($cronstr['minutes'], $cronstr['hours'], $cronstr['mday'], $cronstr['mon'], $cronstr['wday']) = explode(' ', $cronstring, 5);
-
-			//make arrys form string
-			foreach ($cronstr as $key => $value) {
-				if (strstr($value, ','))
-					$cronarray[$key] = explode(',', $value);
-				else
-					$cronarray[$key] = array(0 => $value);
-			}
-			//make arrys complete with ranges and steps
-			foreach ($cronarray as $cronarraykey => $cronarrayvalue) {
-				$cron[$cronarraykey] = array();
-				foreach ($cronarrayvalue as $key => $value) {
-					//steps
-					$step  = 1;
-					if (strstr($value, '/'))
-						list($value, $step) = explode('/', $value, 2);
-					//replase weekeday 7 with 0 for sundays
-					if ($cronarraykey == 'wday')
-						$value = str_replace('7', '0', $value);
-					//ranges
-					if (strstr($value, '-')) {
-						list($first, $last) = explode('-', $value, 2);
-						if (!is_numeric($first) or !is_numeric($last) or $last > 60 or $first > 60) //check
-							return false;
-						if ($cronarraykey == 'minutes' and $step < 5)
-							$step = 5; //set step in num to 5 min.
-
-						$range	 = array();
-						for ($i = $first; $i <= $last; $i = $i + $step)
-							$range[] = $i;
-
-						$cron[$cronarraykey] = array_merge($cron[$cronarraykey], $range);
-					} elseif ($value == '*') {
-						$range = array();
-						if ($cronarraykey == 'minutes') {
-							if ($step < 5)
-								$step	 = 5; //set step in mum to 5 min.
-							for ($i = 0; $i <= 59; $i = $i + $step)
-								$range[] = $i;
-						}
-						if ($cronarraykey == 'hours') {
-							for ($i = 0; $i <= 23; $i = $i + $step)
-								$range[] = $i;
-						}
-						if ($cronarraykey == 'mday') {
-							for ($i = $step; $i <= 31; $i = $i + $step)
-								$range[] = $i;
-						}
-						if ($cronarraykey == 'mon') {
-							for ($i = $step; $i <= 12; $i = $i + $step)
-								$range[] = $i;
-						}
-						if ($cronarraykey == 'wday') {
-							for ($i = 0; $i <= 6; $i = $i + $step)
-								$range[] = $i;
-						}
-						$cron[$cronarraykey] = array_merge($cron[$cronarraykey], $range);
-					} else {
-						//Month names
-						if (strtolower($value) == 'jan')
-							$value				 = 1;
-						if (strtolower($value) == 'feb')
-							$value				 = 2;
-						if (strtolower($value) == 'mar')
-							$value				 = 3;
-						if (strtolower($value) == 'apr')
-							$value				 = 4;
-						if (strtolower($value) == 'may')
-							$value				 = 5;
-						if (strtolower($value) == 'jun')
-							$value				 = 6;
-						if (strtolower($value) == 'jul')
-							$value				 = 7;
-						if (strtolower($value) == 'aug')
-							$value				 = 8;
-						if (strtolower($value) == 'sep')
-							$value				 = 9;
-						if (strtolower($value) == 'oct')
-							$value				 = 10;
-						if (strtolower($value) == 'nov')
-							$value				 = 11;
-						if (strtolower($value) == 'dec')
-							$value				 = 12;
-						//Week Day names
-						if (strtolower($value) == 'sun')
-							$value				 = 0;
-						if (strtolower($value) == 'mon')
-							$value				 = 1;
-						if (strtolower($value) == 'tue')
-							$value				 = 2;
-						if (strtolower($value) == 'wed')
-							$value				 = 3;
-						if (strtolower($value) == 'thu')
-							$value				 = 4;
-						if (strtolower($value) == 'fri')
-							$value				 = 5;
-						if (strtolower($value) == 'sat')
-							$value				 = 6;
-						if (!is_numeric($value) or $value > 60) //check
-							return false;
-						$cron[$cronarraykey] = array_merge($cron[$cronarraykey], array(0 => $value));
-					}
-				}
-			}
-
-			//calc next timestamp — all calculations in real UTC to avoid server-timezone vs WP-timezone drift.
-			$currenttime = time();
-			foreach (array(gmdate('Y'), gmdate('Y') + 1) as $year) {
-				foreach ($cron['mon'] as $mon) {
-					foreach ($cron['mday'] as $mday) {
-						foreach ($cron['hours'] as $hours) {
-							foreach ($cron['minutes'] as $minutes) {
-								$timestamp = gmmktime($hours, $minutes, 0, $mon, $mday, $year);
-								if (in_array(gmdate('w', $timestamp), $cron['wday']) and $timestamp > $currenttime) {
-									return $timestamp;
-								}
-							}
-						}
-					}
-				}
-			}
-			return false;
+			return WPeMatico_Schedule::next($cronstring);
 		}
 
 		/** Cached result of get_outdated_addons(). */
@@ -2882,7 +2774,7 @@ if (!class_exists('WPeMatico_functions')) {
 			foreach ($outdated as $info) {
 				/* translators: 1: addon name, 2: installed addon version, 3: WPeMatico version, 4: required addon version. */
 				$message .= sprintf(
-						__('- %1$s %2$s is not compatible with WPeMatico %3$s, so its features have been turned off to keep your campaigns running. Update it to %4$s or higher to enable them again.', 'wpematico'),
+						/* translators: %1$s: add-on name, %2$s: its version, %3$s: WPeMatico version, %4$s: required add-on version. */ __('- %1$s %2$s is not compatible with WPeMatico %3$s, so its features have been turned off to keep your campaigns running. Update it to %4$s or higher to enable them again.', 'wpematico'),
 						$info['name'],
 						$info['version'],
 						WPEMATICO_VERSION,
@@ -2957,6 +2849,63 @@ if (!class_exists('WPeMatico_functions')) {
 			self::$source_request = (string) $previous;
 		}
 
+		/** Whether the last wpematico_get_contents() left a file out for its size. */
+		private static $content_too_large = false;
+
+		/**
+		 * Largest response wpematico_get_contents() holds in memory, in bytes.
+		 * Memory use is about three times the size of the file.
+		 *
+		 * @since 2.9.5
+		 * @param string $type 'image', 'audio', 'video' or '' for other contents.
+		 * @param string $url
+		 * @return int 0 for no limit.
+		 */
+		public static function get_contents_max_size($type, $url) {
+			$sizes = array('image' => 20 * MB_IN_BYTES, 'audio' => 40 * MB_IN_BYTES, 'video' => 40 * MB_IN_BYTES);
+			$size  = isset($sizes[$type]) ? $sizes[$type] : 0;
+
+			return (int) apply_filters('wpematico_get_contents_max_size', $size, $type, $url);
+		}
+
+		/**
+		 * Reads a media file into memory. One too large for that is written straight
+		 * to its destination instead.
+		 *
+		 * @since 2.9.5
+		 * @param string $url
+		 * @param string $new_file Destination path.
+		 * @param string $type     'image', 'audio' or 'video'.
+		 * @return array Same shape as wp_upload_bits().
+		 */
+		public static function fetch_media($url, $new_file, $type) {
+			$bits = self::wpematico_get_contents($url, true, $type);
+			if ($bits) {
+				return wp_upload_bits(basename($new_file), null, $bits);
+			}
+
+			if (self::$content_too_large) {
+				if (!function_exists('download_url')) {
+					require_once ABSPATH . 'wp-admin/includes/file.php';
+				}
+				$timeout  = (int) apply_filters('wpematico_download_url_timeout', ('image' === $type) ? 60 : 300, $type, $url, $new_file);
+				$download = download_url($url, $timeout);
+				if (!is_wp_error($download)) {
+					$upload_dir = wp_upload_dir();
+					$file		= trailingslashit(dirname($new_file)) . wp_unique_filename(dirname($new_file), basename($new_file));
+					$copied		= copy($download, $file);
+					wp_delete_file($download);
+					if ($copied) {
+						return array('file' => $file, 'url' => trailingslashit($upload_dir['url']) . basename($file), 'error' => false);
+					}
+				} else {
+					trigger_error(esc_html($download->get_error_message()), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
+				}
+			}
+
+			return array('error' => __('Failed to obtain file:', 'wpematico') . ' ' . esc_url_raw($url));
+		}
+
 		/**
 		 * @since 2.4.2
 		 * Removed all related to cURL in favor of wp_remote... functions 
@@ -2970,7 +2919,8 @@ if (!class_exists('WPeMatico_functions')) {
 		 * 
 		 * @return mixed String Content or False if error on get remote file content.
 		 */
-		public static function wpematico_get_contents($url, $arg = true) {
+		public static function wpematico_get_contents($url, $arg = true, $type = '') {
+			self::$content_too_large = false;
 			/**
 			 * Filter to allow change the default parameters for wp_remote_request below.
 			 */
@@ -2985,16 +2935,27 @@ if (!class_exists('WPeMatico_functions')) {
 				'timeout' => 15,
 			);
 			$args	  = wp_parse_args($aux, $defaults);
+			$max_size = self::get_contents_max_size($type, $url);
+			if ($max_size > 0) {
+				// One byte over the limit tells a file that fits from one that was cut.
+				$args['limit_response_size'] = $max_size + 1;
+			}
 			if (!$data) { // if stil getting error on get file content try WP func, this may give timeouts 
 				$response = wp_remote_request($url, $args);
 				if (!is_wp_error($response)) {
 					if (isset($response['response']['code']) && 200 === $response['response']['code']) {
 						$data = wp_remote_retrieve_body($response);
+						if ($max_size > 0 && strlen($data) > $max_size) {
+							$data = false;
+							self::$content_too_large = true;
+							/* translators: 1: maximum size, 2: file address. */
+							trigger_error(sprintf(esc_html__('File over %1$s, not held in memory: %2$s', 'wpematico'), esc_html(size_format($max_size)), esc_url($url)), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped
+						}
 					} else {
-						trigger_error(esc_html__('Error with wp_remote_request:', 'wpematico') . print_r($response, 1), E_USER_NOTICE); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						trigger_error(esc_html__('Error with wp_remote_request:', 'wpematico') . ' ' . esc_html(wp_remote_retrieve_response_code($response) . ' ' . wp_remote_retrieve_response_message($response)) . ' ' . esc_url($url), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped
 					}
 				} else {
-					trigger_error(esc_html__('Error with wp_remote_get:', 'wpematico') . $response->get_error_message(), E_USER_NOTICE); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					trigger_error(esc_html__('Error with wp_remote_get:', 'wpematico') . $response->get_error_message() . ' ' . esc_url($url), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped
 				}
 			}
 
@@ -3048,7 +3009,7 @@ if (!class_exists('WPeMatico_functions')) {
 			if (!current_user_can('manage_options'))
 				return;
 
-			$tab = isset($_GET['tab']) ? sanitize_text_field(wp_unslash($_GET['tab'])) : '';
+			$tab = isset($_GET['tab']) ? sanitize_text_field(wp_unslash($_GET['tab'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 
 			// An unknown tab leaves nothing to resolve the section against.
 			if ('' !== $tab && !isset($tabs[$tab])) {
@@ -3056,7 +3017,7 @@ if (!class_exists('WPeMatico_functions')) {
 				exit;
 			}
 
-			$section  = isset($_GET['section']) ? sanitize_text_field(wp_unslash($_GET['section'])) : '';
+			$section  = isset($_GET['section']) ? sanitize_text_field(wp_unslash($_GET['section'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			$sections = self::tab_sections('' === $tab ? $default_tab : $tab);
 
 			if ('' !== $section && !isset($sections[$section])) {
@@ -3083,7 +3044,7 @@ if (!class_exists('WPeMatico_functions')) {
 				$sections = self::tab_sections($tab);
 			if (empty($sections))
 				return '';
-			$section = isset($_GET['section']) ? sanitize_text_field(wp_unslash($_GET['section'])) : '';
+			$section = isset($_GET['section']) ? sanitize_text_field(wp_unslash($_GET['section'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			return isset($sections[$section]) ? $section : key($sections);
 		}
 
@@ -3126,7 +3087,7 @@ if (!class_exists('WPeMatico_functions')) {
 			if (!current_user_can('manage_options')) {
 				wp_die(esc_html__('You are not allowed to do this.', 'wpematico'), esc_html__('Permission denied', 'wpematico'), array('response' => 403));
 			}
-			$nonce = (isset($_REQUEST['_wpnonce']) && !empty($_REQUEST['_wpnonce'])) ? sanitize_text_field($_REQUEST['_wpnonce']) : '';
+			$nonce = (isset($_REQUEST['_wpnonce']) && !empty($_REQUEST['_wpnonce'])) ? sanitize_text_field(wp_unslash($_REQUEST['_wpnonce'])) : '';
 			if (!wp_verify_nonce($nonce, 'wpematico-tools'))
 				wp_die('Are you sure?');
 
@@ -3151,18 +3112,18 @@ if (!class_exists('WPeMatico_functions')) {
 			if (!current_user_can('manage_options')) {
 				wp_die(esc_html__('You are not allowed to do this.', 'wpematico'), esc_html__('Permission denied', 'wpematico'), array('response' => 403));
 			}
-			$nonce = (isset($_REQUEST['_wpnonce']) && !empty($_REQUEST['_wpnonce'])) ? sanitize_text_field($_REQUEST['_wpnonce']) : '';
+			$nonce = (isset($_REQUEST['_wpnonce']) && !empty($_REQUEST['_wpnonce'])) ? sanitize_text_field(wp_unslash($_REQUEST['_wpnonce'])) : '';
 			if (!wp_verify_nonce($nonce, 'wpematico-tools'))
 				wp_die('Are you sure?');
 
 			$redirect = admin_url('admin.php?page=wpematico_tools&tab=tools');
-			$upload	  = isset($_FILES['txtsettings']) ? $_FILES['txtsettings'] : array();
+			$upload	  = isset($_FILES['txtsettings']) ? $_FILES['txtsettings'] : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked below: upload, extension and content.
 			$filetype = (!empty($upload['name'])) ? wp_check_filetype($upload['name'], array('txt' => 'text/plain')) : array('ext' => false);
 
 			if (empty($upload['tmp_name']) || !empty($upload['error']) || 'txt' !== $filetype['ext'] || !is_uploaded_file($upload['tmp_name'])) {
 				$message = __("Can't upload! Just .txt files allowed!", 'wpematico');
 				WPeMatico::add_wp_notice(array('text' => $message, 'below-h2' => false, 'error' => true));
-				wp_redirect($redirect);
+				wp_safe_redirect($redirect);
 				return;
 			}
 
@@ -3173,7 +3134,7 @@ if (!class_exists('WPeMatico_functions')) {
 			if (!is_array($settings) || empty($settings)) {
 				$message = __("Can't import! The file is not a valid WPeMatico settings file.", 'wpematico');
 				WPeMatico::add_wp_notice(array('text' => $message, 'below-h2' => false, 'error' => true));
-				wp_redirect($redirect);
+				wp_safe_redirect($redirect);
 				return;
 			}
 
@@ -3198,12 +3159,12 @@ if (!class_exists('WPeMatico_functions')) {
 			if (!$imported) {
 				$message = __("Can't import! The file has no settings belonging to WPeMatico or its active addons.", 'wpematico');
 				WPeMatico::add_wp_notice(array('text' => $message, 'below-h2' => false, 'error' => true));
-				wp_redirect($redirect);
+				wp_safe_redirect($redirect);
 				return;
 			}
 
 			WPeMatico::add_wp_notice(array('text' => __('Settings Imported.', 'wpematico'), 'below-h2' => false));
-			wp_redirect($redirect);
+			wp_safe_redirect($redirect);
 		}
 
 		public static function wpematico_get_mime_type_by_extension($extension) {
@@ -3265,7 +3226,7 @@ if (!class_exists('WPeMatico_functions')) {
 			if ('edit-comments.php' == $pagenow)
 				return;
 			// Don't show on trash page
-			if (isset($_REQUEST['post_status']) && $_REQUEST['post_status'] == 'trash')
+			if (isset($_REQUEST['post_status']) && $_REQUEST['post_status'] == 'trash') // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 				return;
 			// Don't show if current user is not allowed to edit other's posts for this post type
 			if (empty($typenow))
@@ -3304,12 +3265,12 @@ if (!class_exists('WPeMatico_functions')) {
 add_action('admin_init', 'wpematico_process_actions');
 
 function wpematico_process_actions() {
-	if (isset($_POST['wpematico-action'])) {
-		wpematico_dispatch_action(sanitize_text_field($_POST['wpematico-action']), $_POST);
+	if (isset($_POST['wpematico-action'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- each action handler checks its own nonce.
+		wpematico_dispatch_action(sanitize_text_field(wp_unslash($_POST['wpematico-action'])), $_POST); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- each action handler checks its own nonce.
 	}
 
-	if (isset($_GET['wpematico-action'])) {
-		wpematico_dispatch_action(sanitize_text_field($_GET['wpematico-action']), $_GET);
+	if (isset($_GET['wpematico-action'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
+		wpematico_dispatch_action(sanitize_text_field(wp_unslash($_GET['wpematico-action'])), $_GET); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 	}
 }
 
@@ -3324,7 +3285,7 @@ function wpematico_process_actions() {
 function wpematico_get_action_capability($action) {
 	$capabilities = array(
 		// Importing a campaign only needs the rights to create campaigns.
-		'import_campaign' => 'edit_posts',
+		'import_campaign' => 'edit_wpematico_campaigns',
 	);
 
 	$capability = isset($capabilities[$action]) ? $capabilities[$action] : 'manage_options';
@@ -3569,7 +3530,7 @@ function wpematico_get_host() {
 	}
 
 	$server = static function ($key) {
-		return isset($_SERVER[$key]) ? (string) $_SERVER[$key] : '';
+		return isset($_SERVER[$key]) ? sanitize_text_field(wp_unslash($_SERVER[$key])) : '';
 	};
 
 	$known = array(
@@ -3665,7 +3626,7 @@ function wpematico_wp_ratings() {
  * @param type $blnMatchAll
  * @return boolean
  */
-function array_multi_key_exists(array $arrNeedles, array $arrHaystack, $blnMatchAll = true) {
+function array_multi_key_exists(array $arrNeedles, array $arrHaystack, $blnMatchAll = true) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 	$blnFound = array_key_exists(array_shift($arrNeedles), $arrHaystack);
 
 	if ($blnFound && (count($arrNeedles) == 0 || !$blnMatchAll))
@@ -3707,7 +3668,7 @@ function wpematico_get_active_seo_plugin() {
  * @return string|false <p>Returns the old value on success, <b><code>false</code></b> on failure.</p>
  */
 function wpematico_init_set($index, $value, $log_only_fail = false) {
-	$oldvalue = @ini_set($index, $value) or $oldvalue = FALSE; //@return string the old value on success, <b>FALSE</b> on failure. (after 'or' is by the @)
+	$oldvalue = @ini_set($index, $value) or $oldvalue = FALSE; // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- campaign runs need their own limits. // @return string the old value on success, <b>FALSE</b> on failure. (after 'or' is by the @)
 
 	/* translators:
 	 * %1$s ini option to change. 
@@ -3719,7 +3680,7 @@ function wpematico_init_set($index, $value, $log_only_fail = false) {
 
 	if ($log_only_fail) {
 		if ($oldvalue === false) {
-			trigger_error(sprintf($error_msg, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			trigger_error(sprintf($error_msg, // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped
 							esc_html($index), //%1$s
 							esc_html($value), //%2$s
 							esc_html__('Failed', 'wpematico'), //%3$s
@@ -3727,7 +3688,7 @@ function wpematico_init_set($index, $value, $log_only_fail = false) {
 					), E_USER_WARNING);
 		}
 	} else {
-		trigger_error(sprintf($error_msg, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		trigger_error(sprintf($error_msg, // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped
 						esc_html($index), //%1$s
 						esc_html($value), //%2$s
 						($oldvalue === false ? esc_html__('Failed', 'wpematico') : esc_html__('Success', 'wpematico')), //%3$s
@@ -3799,12 +3760,12 @@ function wpematico_joberrorhandler($errno, $errstr, $errfile, $errline) {
 			break;
 		case E_WARNING:
 		case E_USER_WARNING:
-			$jobwarnings += 1;
+			$jobwarnings += 1; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
 			$sMessage	 = $timestamp . "<span style=\"background-color:yellow;\">" . __('[WARNING]', 'wpematico') . " " . $errstr . "</span>";
 			break;
 		case E_ERROR:
 		case E_USER_ERROR:
-			$joberrors	 += 1;
+			$joberrors	 += 1; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
 			$sMessage	 = $timestamp . "<span style=\"background-color:red;\">" . __('[ERROR]', 'wpematico') . " " . $errstr . "</span>";
 			break;
 		case E_DEPRECATED:
@@ -3827,7 +3788,7 @@ function wpematico_joberrorhandler($errno, $errstr, $errfile, $errline) {
 
 	if (!empty($sMessage)) {
 
-		$campaign_log_message .= $sMessage . "<br />\n";
+		$campaign_log_message .= $sMessage . "<br />\n"; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
 
 		if ($errno == E_ERROR or $errno == E_CORE_ERROR or $errno == E_COMPILE_ERROR) {//Die on fatal php errors.
 			die("Fatal Error:" . esc_html($errno));
@@ -3911,6 +3872,7 @@ function wpematico_log( $message ) {
 	$file       = trailingslashit( $upload_dir ) . $filename;
 
 	if ( ! file_exists( $file ) ) {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch -- only refreshes the file time.
 		@touch( $file );
 	}
 

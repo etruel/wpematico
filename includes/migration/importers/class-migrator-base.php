@@ -270,8 +270,8 @@ abstract class WPeMatico_Migrator_Base {
         $placeholders = implode(', ', array_fill(0, count($meta_keys), '%s'));
         $type_holders = implode(', ', array_fill(0, count($types), '%s'));
 
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders built from fixed counts, values passed to prepare().
-        return (int) $wpdb->get_var($wpdb->prepare(
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only table names and generated placeholders are interpolated.
+        return (int) $wpdb->get_var($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
             "SELECT COUNT(DISTINCT pm.post_id) FROM {$wpdb->postmeta} pm
              INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
              WHERE pm.meta_key IN ({$placeholders})
@@ -282,9 +282,10 @@ abstract class WPeMatico_Migrator_Base {
                    WHERE linked.post_id = p.ID
                      AND linked.meta_key = 'wpe_sourcepermalink'
                      AND linked.meta_value != ''
-               )",
+               )", // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- only table names and generated placeholders are interpolated.
             array_merge($meta_keys, $types)
         ));
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     }
 
     /**
@@ -447,8 +448,8 @@ abstract class WPeMatico_Migrator_Base {
             if (empty($descriptor['meta_key']) || !isset($descriptor['meta_value'])) {
                 continue;
             }
-            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders built from a fixed count, values passed to prepare().
-            $rows = $wpdb->get_col($wpdb->prepare(
+            // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only table names and generated placeholders are interpolated.
+            $rows = $wpdb->get_col($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- only table names and generated placeholders are interpolated.
                 "SELECT p.ID FROM {$wpdb->posts} p
                  INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID
                  WHERE pm.meta_key = %s AND pm.meta_value = %s
@@ -457,6 +458,7 @@ abstract class WPeMatico_Migrator_Base {
                  ORDER BY p.post_date DESC",
                 array_merge(array($descriptor['meta_key'], (string) $descriptor['meta_value']), $types)
             ));
+            // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             foreach ($rows as $id) {
                 $ids[(int) $id] = true;  // keyed: a post matching two schemas counts once.
             }
@@ -1027,7 +1029,7 @@ abstract class WPeMatico_Migrator_Base {
         global $wpdb;
         // Only match a live campaign: deleting (trash or permanent) the imported
         // campaign must let a re-import create a fresh one instead of resurrecting it.
-        $id = $wpdb->get_var($wpdb->prepare(
+        $id = $wpdb->get_var($wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
             "SELECT pm.post_id FROM {$wpdb->postmeta} pm
              INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
              WHERE pm.meta_key = 'migrated_source_id' AND pm.meta_value = %s

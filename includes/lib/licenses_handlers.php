@@ -456,7 +456,7 @@ class wpematico_licenses_handlers {
 		}
 		$do			 = isset($_POST['do']) ? sanitize_key(wp_unslash($_POST['do'])) : '';
 		$plugin_name = isset($_POST['plugin']) ? sanitize_text_field(wp_unslash($_POST['plugin'])) : '';
-		$typed		 = isset($_POST['license']) ? self::resolve_posted_key($plugin_name, wp_unslash($_POST['license'])) : '';
+		$typed		 = isset($_POST['license']) ? self::resolve_posted_key($plugin_name, wp_unslash($_POST['license'])) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- resolve_posted_key() sanitizes it.
 
 		$plugins_args = array();
 		$plugins_args = apply_filters('wpematico_plugins_updater_args', $plugins_args);
@@ -643,8 +643,8 @@ class wpematico_licenses_handlers {
 		$plugins_args = apply_filters('wpematico_plugins_updater_args', $plugins_args);
 
 		if (empty($plugins_args)) {
-			echo '<div class="msg"><p>', __('This is where you would enter the license keys for one of our premium plugins, should you activate one.', 'wpematico'), '</p>';
-  			 echo '<p>', __('See some of the WPeMatico Add-ons in the', 'wpematico'), ' <a href="', admin_url( 'plugins.php?page=wpemaddons').'">Extensions list</a>.</p></div>';
+			echo '<div class="msg"><p>', esc_html__('This is where you would enter the license keys for one of our premium plugins, should you activate one.', 'wpematico'), '</p>';
+  			 echo '<p>', esc_html__('See some of the WPeMatico Add-ons in the', 'wpematico'), ' <a href="', esc_url(admin_url( 'plugins.php?page=wpemaddons')).'">Extensions list</a>.</p></div>';
   			 return true;
 		}
 		echo '<div class="wpe-licenses-form">';
@@ -652,12 +652,13 @@ class wpematico_licenses_handlers {
 			$license = self::get_key($plugin_name);
 			$name	 = esc_attr($plugin_name);
 
-			echo '<div class="postbox-license" data-plugin="' . $name . '">
+			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- render_status() escapes its own output.
+			echo '<div class="postbox-license" data-plugin="' . esc_attr($name) . '">
 			<h2><span class="dashicons dashicons-admin-plugins"></span>' . esc_html($args['api_data']['item_name']) . esc_html__(' License', 'wpematico') . '</h2>
 			<div class="wpe-license-body">
 			<div class="wpe-lk-field">
-				<label class="wpe-lk-label" for="license_key_' . $name . '">' . esc_html__('License Key', 'wpematico') . '</label>
-				<input id="license_key_' . $name . '" data-plugin="' . $name . '" class="inp_license_key" name="license_key[' . $name . ']" type="text" autocomplete="off" spellcheck="false" value="' . esc_attr($license ? self::mask_key($license) : '') . '" />
+				<label class="wpe-lk-label" for="license_key_' . esc_attr($name) . '">' . esc_html__('License Key', 'wpematico') . '</label>
+				<input id="license_key_' . esc_attr($name) . '" data-plugin="' . esc_attr($name) . '" class="inp_license_key" name="license_key[' . esc_attr($name) . ']" type="text" autocomplete="off" spellcheck="false" value="' . esc_attr($license ? self::mask_key($license) : '') . '" />
 				<span class="wpe-lk-hint">' . esc_html__('Enter your license key', 'wpematico') . '</span>
 			</div>
 			<div class="wpe-status-section"' . ($license ? '' : ' style="display:none;"') . '>
@@ -667,6 +668,7 @@ class wpematico_licenses_handlers {
 			</div><!-- .wpe-license-body -->
 			</div><!-- .postbox-license -->
 			';
+			// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		echo '</div><!-- .wpe-licenses-form -->';
 	}

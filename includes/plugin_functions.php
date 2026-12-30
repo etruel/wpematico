@@ -39,17 +39,17 @@ function wpematico_register_modal_style() {
 	wp_register_style('wffmodalpop', WPEMATICO_PLUGIN_URL . 'assets/css/modalpop.css', array(), WPEMATICO_VERSION);
 }
 
-function wff_admin_styles() {
+function wff_admin_styles() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 	global $pagenow, $page_hook;
-	if($pagenow=='plugins.php' && !isset($_GET['page'])){
+	if($pagenow=='plugins.php' && !isset($_GET['page'])){ // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 		wp_enqueue_style( 'wffmodalpop' );
 	}
 }
 
-function wff_admin_footer() {
+function wff_admin_footer() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 	global $pagenow, $page_hook;
 
-	if ($pagenow == 'plugins.php' && !isset($_GET['page'])) {
+	if ($pagenow == 'plugins.php' && !isset($_GET['page'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 		$nonce = wp_create_nonce('wpematico_feedback_nonce');
 		?>
 		<div id="wpe_feedback" class="wpe_modal_log-box fade" style="display:none;">
@@ -100,7 +100,7 @@ function wff_admin_footer() {
 						</div>
 						<div class="form_footer">
 							<div style="float: left; margin-left: 20px;"><?php
-								printf(esc_html__('💡 Remember, we offer FREE support on %s.', 'wpematico'),
+								printf(/* translators: %s: link to the support forum. */ esc_html__('💡 Remember, we offer FREE support on %s.', 'wpematico'),
 										'<a href="https://etruel.com/my-account/support/" target="_blank" rel="noopener noreferrer" class="support-link">' . esc_html__('Our Site', 'wpematico') . '</a>');
 								esc_html_e(' – we’re happy to help!', 'wpematico');
 								?>
@@ -145,7 +145,7 @@ function wff_admin_footer() {
 						action: 'handle_feedback_submission',
 						reason: reason,
 						explicit_reason: explicit_reason,
-						security: '<?php echo $nonce; ?>' // Nonce added here
+						security: '<?php echo esc_js($nonce); ?>' // Nonce added here
 					},
 					success: function (response) {
 						if (response.success) {
@@ -173,7 +173,7 @@ function wff_admin_footer() {
 					data: {
 						action: 'handle_feedback_submission',
 						reason: 'skipped',
-						security: '<?php echo $nonce; ?>' // Nonce added here
+						security: '<?php echo esc_js($nonce); ?>' // Nonce added here
 					},
 					success: function (response) {
 						if (response.success) {
@@ -199,9 +199,9 @@ function wff_admin_footer() {
 }
 
 // Feedback handling function with all safety checks
-function wff_handle_feedback_submission() {
+function wff_handle_feedback_submission() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
     // 1. Verify nonce
-    if (!isset($_POST['security']) || !wp_verify_nonce($_POST['security'], 'wpematico_feedback_nonce')) {
+    if (!isset($_POST['security']) || !wp_verify_nonce(sanitize_key(wp_unslash($_POST['security'])), 'wpematico_feedback_nonce')) {
         wp_send_json_error('Invalid nonce.');
     }
 
@@ -212,9 +212,9 @@ function wff_handle_feedback_submission() {
 
     // 3. Validate and sanitize the form
     $allowed_reasons = ['short_period', 'temporary_deactivation', 'stopped_working', 'broke_site', 'another_plugin', 'no_longer_needed', 'other', 'skipped'];
-    $reason = isset($_POST['reason']) && in_array($_POST['reason'], $allowed_reasons) ? sanitize_text_field($_POST['reason']) : '';
+    $reason = isset($_POST['reason']) && in_array($_POST['reason'], $allowed_reasons) ? sanitize_text_field(wp_unslash($_POST['reason'])) : '';
     
-    $explicit_reason = isset($_POST['explicit_reason']) ? sanitize_textarea_field($_POST['explicit_reason']) : '';
+    $explicit_reason = isset($_POST['explicit_reason']) ? sanitize_textarea_field(wp_unslash($_POST['explicit_reason'])) : '';
 
     if (empty($reason)) {
         wp_send_json_error('Invalid reason.');
@@ -222,7 +222,7 @@ function wff_handle_feedback_submission() {
 
     // 4. save the attempt in the log (optional but recommended)
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('WPematico feedback submission attempt by user ID: ' . get_current_user_id());
+        error_log('WPematico feedback submission attempt by user ID: ' . get_current_user_id()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- diagnostic output for the administrator.
     }
 
     // 5. Send email (only if not skipped)
@@ -235,7 +235,7 @@ function wff_handle_feedback_submission() {
             $message .= "\n\nThe user wrote: " . $explicit_reason;
         }
         
-        $headers = ['From: ' . get_bloginfo('name') . ' <wordpress@' . parse_url(home_url(), PHP_URL_HOST) . '>'];
+        $headers = ['From: ' . get_bloginfo('name') . ' <wordpress@' . wp_parse_url(home_url(), PHP_URL_HOST) . '>'];
         
         if (!wp_mail($to, $subject, $message, $headers)) {
             wp_send_json_error('Failed to send email.');
@@ -461,6 +461,11 @@ function wpematico_install($old_db_version = '') {
 		wpematico_enable_googlenews_campaign_type();
 	}
 
+	// 2.9.5 gives campaigns their own access setting.
+	if ($old_db_version && version_compare($old_db_version, '2.9.5', '<')) {
+		WPeMatico_Capabilities::migrate();
+	}
+
 	// Add future per-version migrations here following the same pattern:
 	// if ($old_db_version && version_compare($old_db_version, '2.9.X', '<')) { ... }
 
@@ -574,6 +579,7 @@ function wpematico_owned_options() {
 	$options = array(
 		WPeMatico::OPTION_KEY,
 		'wpematico_db_version',
+		'wpematico_roles_notice',
 		'WPeMatico_danger',
 		'wpematico_active_modules',
 		'wpem_show_locally_addons',
@@ -634,7 +640,7 @@ function wpematico_delete_owned_dynamic_options() {
 	));
 
 	foreach ($prefixes as $prefix) {
-		$names = $wpdb->get_col($wpdb->prepare(
+		$names = $wpdb->get_col($wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
 				"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
 				$wpdb->esc_like($prefix) . '%'
 		));
@@ -656,11 +662,11 @@ function wpematico_uninstall() {
 	$danger['wpemdelecampaigns'] = (isset($danger['wpemdelecampaigns']) && !empty($danger['wpemdelecampaigns'])) ? $danger['wpemdelecampaigns'] : false;
 	if (is_network_admin() && $danger['wpemdeleoptions']) {
 		if (isset($wpdb->blogs)) {
-			$blogs = $wpdb->get_results(
+			$blogs = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
 					$wpdb->prepare(
 							'SELECT blog_id ' .
 							'FROM ' . $wpdb->blogs . ' ' .
-							"WHERE blog_id <> '%s'",
+							"WHERE blog_id <> %s",
 							$blog_id
 					)
 			);
@@ -732,7 +738,7 @@ function wpematico_quick_edit_tax_request() {
 
 add_action('wp_ajax_fetch_taxonomies', 'fetch_taxonomies');
 
-function fetch_taxonomies() {
+function fetch_taxonomies() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 	$request = wpematico_quick_edit_tax_request();
 	if (false === $request) {
 		wp_die('', '', array('response' => 403));
@@ -758,7 +764,7 @@ function fetch_taxonomies() {
 
 add_action('wp_ajax_fetch_tags', 'fetch_tags');
 
-function fetch_tags() {
+function fetch_tags() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 	$request = wpematico_quick_edit_tax_request();
 	if (false === $request) {
 		wp_die('', '', array('response' => 403));
@@ -814,7 +820,7 @@ function fetch_tags() {
  * @param int $post_id Campaign the quick edit is asking about, 0 on bulk edit.
  * @return string
  */
-function get_campaign_tags($taxonomy_name, $post_id = 0) {
+function get_campaign_tags($taxonomy_name, $post_id = 0) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 	$post_id = intval($post_id);
 	if ($taxonomy_name != 'post_tag') {
 		$current_tags = get_the_terms($post_id, $taxonomy_name);
@@ -836,7 +842,7 @@ function get_campaign_tags($taxonomy_name, $post_id = 0) {
 	return $current_tags;
 }
 
-function get_campaign_tax($taxonomy_name, $post_id = 0) {
+function get_campaign_tax($taxonomy_name, $post_id = 0) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- public name that add-ons rely on.
 	$post_id = intval($post_id);
 	if ($taxonomy_name == 'category') {
 		$campaign_data = get_post_meta($post_id, 'campaign_data');

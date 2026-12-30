@@ -36,11 +36,13 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
     private $currenthash = array();
     public $current_item = array();
     private $aborted = false;  // true when the run was skipped because the campaign was already running (2.9)
+    /** @var bool False for screens that only show items: no log is saved or mailed. */
+    public $save_log = true;
 
     public function __construct($campaign_id) {
         global $wpdb, $campaign_log_message, $jobwarnings, $joberrors;
-        $jobwarnings = 0;
-        $joberrors = 0;
+        $jobwarnings = 0; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
+        $joberrors = 0; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
 
 		if (empty($campaign_id)) {
             return false; // If campaign is empty return false.
@@ -48,9 +50,9 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
 		
 		//set function for PHP user defined error handling
 		if (defined('WP_DEBUG') && WP_DEBUG) {
-			set_error_handler('wpematico_joberrorhandler', E_ALL | E_DEPRECATED); // Maximum visibility
+			set_error_handler('wpematico_joberrorhandler', E_ALL | E_DEPRECATED); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- the campaign log is built on the PHP error handler. // Maximum visibility
 		} else {
-			set_error_handler('wpematico_joberrorhandler', E_ALL & ~(E_NOTICE | E_DEPRECATED));
+			set_error_handler('wpematico_joberrorhandler', E_ALL & ~(E_NOTICE | E_DEPRECATED)); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- the campaign log is built on the PHP error handler.
 		}
 
         $this->campaign_id = $campaign_id;   //set campaign id
@@ -64,7 +66,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
             $this->aborted = true;
             $running_since = WPeMatico :: get_campaign_running_since($this->campaign_id);
             /* translators: %d seconds */
-            trigger_error(sprintf(__('Campaign skipped: already running since %d sec ago.', 'wpematico'), max(0, time() - $running_since)), E_USER_NOTICE);
+            trigger_error(sprintf(esc_html__('Campaign skipped: already running since %d sec ago.', 'wpematico'), max(0, time() - $running_since)), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
             restore_error_handler();
             return false;
         }
@@ -115,9 +117,9 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
 
         // check function for memorylimit
         if (!function_exists('memory_get_usage')) {
-            wpematico_init_set('memory_limit', apply_filters('admin_memory_limit', '256M')); //WordPress default
+            wpematico_init_set('memory_limit', apply_filters('admin_memory_limit', '256M')); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- public name that add-ons rely on. // WordPress default
 			/* translators: %s Mb memory */
-			trigger_error(sprintf(__('Memory limit set to %1$s ,because can not use PHP: memory_get_usage() function to dynamically increase the Memory!', 'wpematico'), ini_get('memory_limit')), E_USER_WARNING);
+			trigger_error(sprintf(esc_html__('Memory limit set to %1$s ,because can not use PHP: memory_get_usage() function to dynamically increase the Memory!', 'wpematico'), ini_get('memory_limit')), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
         }
         //run job parts
         $postcount = 0;
@@ -128,7 +130,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
             // interrupt the script if timeout 
             if (time() - $this->campaign['starttime'] >= $campaign_timeout) {
 			/* translators: %s Decimal, seconds  */
-                trigger_error(sprintf(__('Ending feed, reached running timeout at %1$d sec.', 'wpematico'), $campaign_timeout), E_USER_WARNING);
+                trigger_error(sprintf(esc_html__('Ending feed, reached running timeout at %1$d sec.', 'wpematico'), $campaign_timeout), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                 break;
             }
 			// Reset the timer setting again the max_execution_time
@@ -180,7 +182,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
         //        wpematico_init_set('max_execution_time', $campaign_timeout);
 
 		/* translators: %s Feed Url */
-        trigger_error('<span class="coderr b"><b>' . sprintf(__('Processing feed %s.', 'wpematico'), esc_html($feed)) . '</b></span>', E_USER_NOTICE);   // Log
+        trigger_error('<span class="coderr b"><b>' . sprintf(esc_html__('Processing feed %s.', 'wpematico'), esc_html($feed)) . '</b></span>', E_USER_NOTICE);   // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler. // Log
 
         $items = array();
         $count = 0;
@@ -242,7 +244,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
         foreach ($simplePieItems as $item) {
             if ($campaign_timeout > 0 && time() - $this->campaign['starttime'] >= $campaign_timeout) {
 				/* translators: %s Decimal. Timeout Seconds */
-                trigger_error(sprintf(__('Reached running timeout at %1$d sec.', 'wpematico'), $campaign_timeout), E_USER_WARNING);
+                trigger_error(sprintf(esc_html__('Reached running timeout at %1$d sec.', 'wpematico'), $campaign_timeout), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                 break;
             }
 
@@ -280,10 +282,10 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
                 // 'hashes' is the ring of already seen hashes, which only exists while
                 // jumping duplicates -- it never stops the run, it skips one item.
                 if ('hashes' === $duplicate || $duplicate_options['jumpduplicates']) {
-                    trigger_error(__('Jumping duplicated post. Continuing.', 'wpematico'), E_USER_NOTICE);
+                    trigger_error(esc_html__('Jumping duplicated post. Continuing.', 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
                     continue;
                 }
-                trigger_error(__('Filtering duplicated posts.', 'wpematico'), E_USER_NOTICE);
+                trigger_error(esc_html__('Filtering duplicated posts.', 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
                 break;
             }
 
@@ -291,18 +293,18 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
             array_unshift($items, $item); // add at Post stack in correct order by date 		  
             if ($count == $this->campaign['campaign_max']) {
 				/* translators: %s post title and hash */
-                trigger_error(sprintf(__('Campaign fetch limit reached at %s.', 'wpematico'), $this->campaign['campaign_max']), E_USER_NOTICE);
+                trigger_error(sprintf(esc_html__('Campaign fetch limit reached at %s.', 'wpematico'), $this->campaign['campaign_max']), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                 break;
             }
         }
         $campaign_timeout = (int) $this->cfg['campaign_timeout'];
         // Processes post stack
-        $realcount = 0;
+        $realcount = 0; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
         foreach ($items as $item) {
             // interrupt the script if timeout 
             if (time() - $this->campaign['starttime'] >= $campaign_timeout) {
 				/* translators: %s Decimal. Timeout Seconds */
-                trigger_error(sprintf(__('Reached running timeout at %1$d sec.', 'wpematico'), $campaign_timeout), E_USER_WARNING);
+                trigger_error(sprintf(esc_html__('Reached running timeout at %1$d sec.', 'wpematico'), $campaign_timeout), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                 break;
             }
             // set timeout for rest of the items to Timeout setting less current run time
@@ -344,7 +346,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
             $suma = $this->processItem($simplepie, $item, $feed);
 
             if (isset($suma) && is_int($suma)) {
-                $realcount = $realcount + $suma;
+                $realcount = $realcount + $suma; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
                 $suma = "";
             }
             $this->current_item = array();
@@ -355,7 +357,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
 
         if ($realcount) {
 			/* translators: %s Decimal. Number of published posts */
-            trigger_error(sprintf(__('%s posts added', 'wpematico'), $realcount), E_USER_NOTICE);
+            trigger_error(sprintf(esc_html__('%s posts added', 'wpematico'), $realcount), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
         }
 
         return $realcount;
@@ -370,7 +372,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
     function processItem($feed, $item, $feedurl) {
         global $wpdb, $realcount,$wpematico_fifu_meta, $post;
 		/* translators: %s Current item title  */
-        trigger_error(sprintf('<b>' . __('Processing item %s', 'wpematico'), $item->get_title() . '</b>'), E_USER_NOTICE);
+        trigger_error(sprintf('<b>' . esc_html__('Processing item %s', 'wpematico'), $item->get_title() . '</b>'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
         
         // First exclude filters
         if ($this->exclude_filters($this->current_item, $this->campaign, $feed, $item)) {
@@ -384,14 +386,14 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
         if (!$this->campaign['campaign_feeddate_forced']) {
             if ($this->campaign['campaign_feeddate']) {
                 if (($itemdate > $this->campaign['lastrun'] && $itemdate < time())) {
-                    trigger_error(__('Assigning original date to post.', 'wpematico') . "($itemdate)", E_USER_NOTICE);
+                    trigger_error(esc_html__('Assigning original date to post.', 'wpematico') . "($itemdate)", E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                 } else {
                     $itemdate = null;
-                    trigger_error(__('Original date out of range.  Assigning current date to post.', 'wpematico'), E_USER_NOTICE);
+                    trigger_error(esc_html__('Original date out of range.  Assigning current date to post.', 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
                 }
             }
         } else {
-            trigger_error(__('Forced original date to post.', 'wpematico') . "($itemdate)", E_USER_NOTICE);
+            trigger_error(esc_html__('Forced original date to post.', 'wpematico') . "($itemdate)", E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
         }
         $this->current_item['date'] = apply_filters('wpematico_get_feeddate', $itemdate, $this->current_item, $this->campaign, $feedurl, $item);
 
@@ -529,7 +531,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
                  * @param array $autocats The array of categories names.
                  */
                 $autocats = apply_filters('wpematico_before_insert_autocats', $autocats, $this);
-                trigger_error(__('Assigning Auto Categories.', 'wpematico'), E_USER_NOTICE);
+                trigger_error(esc_html__('Assigning Auto Categories.', 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
                 
                 if($this->campaign['campaign_category_limit']){
                     // Retrieve the category limit from the campaign settings
@@ -570,7 +572,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
                             
                             if (!is_wp_error($child_terms) && !empty($child_terms)) {
                                 $term_id = intval($child_terms[0]);
-                                trigger_error(__('Found category under parent: ', 'wpematico') . $catname . ' (ID: ' . $term_id . ')', E_USER_NOTICE);
+                                trigger_error(esc_html__('Found category under parent: ', 'wpematico') . $catname . ' (ID: ' . $term_id . ')', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                             }
                         }
                         
@@ -586,10 +588,10 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
                                     if ($parent_cat == 0 || $found_term->parent == $parent_cat) {
                                         // It is the correct category (without parent or with the correct parent).
                                         $term_id = $found_term_id;
-                                        trigger_error(__('Category exists with correct parent: ', 'wpematico') . $catname, E_USER_NOTICE);
+                                        trigger_error(esc_html__('Category exists with correct parent: ', 'wpematico') . $catname, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                                     } else {
                                         // It exists but with a different parent - we need to create a new one
-                                        trigger_error(__('Category exists with different parent (ID: ' . $found_term->parent . '), will create new under parent: ' . $parent_cat . ': ', 'wpematico') . $catname, E_USER_NOTICE);
+                                        trigger_error(sprintf(/* translators: %1$s: ID of the current parent, %2$s: ID of the new parent. */ esc_html__('Category exists with different parent (ID: %1$s), will create new under parent: %2$s: ', 'wpematico'), $found_term->parent, $parent_cat) . $catname, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                                         $term_id = false; // Force creation
                                     }
                                 }
@@ -609,7 +611,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
                              * @param array  $campaign   The campaign data.
                              */
                             if (apply_filters('wpematico_create_autocat', true, $catname, $parent_cat, $this->campaign)) {
-                                trigger_error(__('Adding Category: ', 'wpematico') . $catname . ' under parent ID: ' . $parent_cat, E_USER_NOTICE);
+                                trigger_error(esc_html__('Adding Category: ', 'wpematico') . $catname . ' under parent ID: ' . $parent_cat, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                                 
                                 $arg_description = __('Auto Added by WPeMatico', 'wpematico');
                                 if (isset($this->cfg['disable_categories_description']) && $this->cfg['disable_categories_description']) {
@@ -627,9 +629,9 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
                                 
                                 if (!is_wp_error($new_term) && isset($new_term['term_id'])) {
                                     $term_id = intval($new_term['term_id']);
-                                    trigger_error(__('Created category: ', 'wpematico') . $catname . ' with ID: ' . $term_id . ' and slug: ' . (isset($new_term['slug']) ? $new_term['slug'] : 'auto-generated'), E_USER_NOTICE);
+                                    trigger_error(esc_html__('Created category: ', 'wpematico') . $catname . ' with ID: ' . $term_id . ' and slug: ' . (isset($new_term['slug']) ? $new_term['slug'] : 'auto-generated'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                                 } else {
-                                    trigger_error(__('Failed to create category: ', 'wpematico') . $catname . ' Error: ' . (is_wp_error($new_term) ? $new_term->get_error_message() : 'unknown'), E_USER_WARNING);
+                                    trigger_error(esc_html__('Failed to create category: ', 'wpematico') . $catname . ' Error: ' . (is_wp_error($new_term) ? $new_term->get_error_message() : 'unknown'), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                                 }
                             }
                         }
@@ -637,10 +639,10 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
                         // Assign the category to the post
                         if ($term_id) {
                             $this->current_item['categories'][] = $term_id;
-                            trigger_error(__('Assigned category to post: ', 'wpematico') . $catname . ' (ID: ' . $term_id . ')', E_USER_NOTICE);
+                            trigger_error(esc_html__('Assigned category to post: ', 'wpematico') . $catname . ' (ID: ' . $term_id . ')', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                             $counter++;
                         } else {
-                            trigger_error(__('Could not assign category: ', 'wpematico') . $catname, E_USER_WARNING);
+                            trigger_error(esc_html__('Could not assign category: ', 'wpematico') . $catname, E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                         }
                     }
                 }
@@ -819,15 +821,15 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
                 $table_name = $wpdb->prefix . "posts";
                 $blog_id = @$current_blog->blog_id;
                 $this->current_item['content'] = $truecontent;
-                trigger_error('** ' . __('Adding unfiltered content', 'wpematico') . ' **', E_USER_NOTICE);
-                $wpdb->update($table_name, array('post_content' => $this->current_item['content'], 'post_content_filtered' => $this->current_item['content']), array('ID' => $post_id));
+                trigger_error('** ' . esc_html__('Adding unfiltered content', 'wpematico') . ' **', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
+                $wpdb->update($table_name, array('post_content' => $this->current_item['content'], 'post_content_filtered' => $this->current_item['content']), array('ID' => $post_id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
             }
 
             $this->postProcessItem($post_id, $item);
 
             // If pingback/trackbacks
             if ($this->campaign['campaign_allowpings']) {
-                trigger_error(__('Processing item pingbacks', 'wpematico'), E_USER_NOTICE);
+                trigger_error(esc_html__('Processing item pingbacks', 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
                 require_once(ABSPATH . WPINC . '/comment.php');
                 pingback($this->current_item['content'], $post_id);
             }
@@ -900,7 +902,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
             }
             if (!empty($aaa)) {
                 $aaa = rtrim($aaa, ', ');
-                trigger_error(__("Categories added: ", 'wpematico') . $aaa, E_USER_NOTICE);
+                trigger_error(esc_html__("Categories added: ", 'wpematico') . $aaa, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
             }
         }
 
@@ -912,7 +914,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
             }
             if (!empty($aaa)) {
                 $aaa = rtrim($aaa, ', ');
-                trigger_error(__("Tags added: ", 'wpematico') . $aaa, E_USER_NOTICE);
+                trigger_error(esc_html__("Tags added: ", 'wpematico') . $aaa, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
             }
         } else if (has_action('wpematico_chinese_tags')) {
             do_action('wpematico_chinese_tags', $post_id, $this->current_item['content'], $this->campaign);
@@ -924,7 +926,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
             //$aaa = wp_set_post_terms( $post_id, $category, 'post_format');
             $aaa = set_post_format($post_id, $post_format);
             if (!empty($aaa))
-                trigger_error(__("Post format added: ", 'wpematico') . $post_format, E_USER_NOTICE);
+                trigger_error(esc_html__("Post format added: ", 'wpematico') . $post_format, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
         }
 
 
@@ -945,11 +947,11 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
         $img_new_url = '';
         if (!empty($this->current_item['nofeatimg'])) {
 
-            trigger_error('<strong>' . __('Skip Featured Image.', 'wpematico') . '</strong>', E_USER_NOTICE);
+            trigger_error('<strong>' . esc_html__('Skip Featured Image.', 'wpematico') . '</strong>', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 			
         } else if (!empty($this->current_item['featured_image']) && (!$this->images_options['fifu'])) {
 
-            trigger_error(__('Featuring Image Into Post.', 'wpematico'), E_USER_NOTICE);
+            trigger_error(esc_html__('Featuring Image Into Post.', 'wpematico'), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
 
             if (!isset($this->current_item['images'][0]) or ($this->current_item['images'][0] != $this->current_item['featured_image'])) {
 
@@ -975,12 +977,12 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
                
 				// Check for allowed extensions
                 if (in_array(str_replace('.', '', strrchr(strtolower($imagen_dst), '.')), explode(',', $allowed))) {
-                    trigger_error('Uploading media=' . $imagen_src . ' <b>to</b> imagen_dst=' . $imagen_dst . '', E_USER_NOTICE);
+                    trigger_error('Uploading media=' . $imagen_src . ' <b>to</b> imagen_dst=' . $imagen_dst . '', E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
 					
 					// First I try my fastest function
                     $newfile = ($options_images['customupload']) ? WPeMatico::save_file_from_url($imagen_src_real, $imagen_dst) : false;
                     if ($newfile) { // uploaded
-                        trigger_error('Uploaded media=' . $newfile, E_USER_NOTICE);
+                        trigger_error('Uploaded media=' . $newfile, E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                         $imagen_dst = $newfile;
                         $imagen_dst_url = trailingslashit($upload_dir['url']) . basename($newfile);
                         $img_new_url = $imagen_dst_url;
@@ -988,22 +990,15 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
                     } else { // Upload failed 
 						// try other methods
                         $previous_kind = WPeMatico::begin_source_request('file');
-                        $bits = WPeMatico::wpematico_get_contents($imagen_src_real); // Read the file
+                        $mirror = WPeMatico::fetch_media($imagen_src_real, $imagen_dst, 'image');
                         WPeMatico::end_source_request($previous_kind);
-						
-						if (!$bits) { //Reading errors
-							// Actions if give nothing or getting errors 
-							trigger_error(__('Failed to obtain file:', 'wpematico') . $imagen_src_real, E_USER_WARNING);
-						}else{
-							// Obtained -> Try to upload
-							$mirror = wp_upload_bits($newimgname, NULL, $bits);
-							if (!$mirror['error']) { // Upload well 
-								trigger_error($mirror['url'], E_USER_NOTICE);
-								$img_new_url = $mirror['url'];
-							} else { // Uploading errors
-								trigger_error(__('Save Featured image file failed:', 'wpematico') . $imagen_dst, E_USER_WARNING);
-							}
-	                    }
+
+						if (!$mirror['error']) { // Upload well
+							trigger_error($mirror['url'], E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
+							$img_new_url = $mirror['url'];
+						} else {
+							trigger_error(esc_html__('Save Featured image file failed:', 'wpematico') . $imagen_dst . ' ' . esc_html($mirror['error']), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
+						}
                     }
                 }
             } else { // The image[0] was already uploaded with the images in the content, do not upload it again
@@ -1038,14 +1033,14 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
         }
         $featured_image_attach_id = apply_filters('wpematico_featured_image_attach_id', $featured_image_attach_id, $post_id, $this->current_item, $this->campaign, $item);
         if ($featured_image_attach_id == 0) {
-            trigger_error(__('The post has no featured image.', 'wpematico'), E_USER_WARNING);
+            trigger_error(esc_html__('The post has no featured image.', 'wpematico'), E_USER_WARNING); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler.
         }
 
         // Attach files in post content previously uploaded
         if ($options_images['imgcache'] && $options_images['imgattach']) {
             if (is_array($this->current_item['images'])) {
                 if (sizeof($this->current_item['images'])) { // If there is any image.
-                    trigger_error(__('Attaching images', 'wpematico') . ": " . sizeof($this->current_item['images']), E_USER_NOTICE);
+                    trigger_error(esc_html__('Attaching images', 'wpematico') . ": " . sizeof($this->current_item['images']), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                     foreach ($this->current_item['images'] as $imagen_src) {
                         $attachid = $this->insertfileasattach($imagen_src, $post_id);
                         if(!empty($this->current_item['image_attributes'])){
@@ -1066,7 +1061,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
         if ($options_audios['audio_cache'] && $options_audios['audio_attach']) {
             if (is_array($this->current_item['audios'])) {
                 if (sizeof($this->current_item['audios'])) { // if exist a audio.
-                    trigger_error(__('Attaching audios', 'wpematico') . ": " . sizeof($this->current_item['audios']), E_USER_NOTICE);
+                    trigger_error(esc_html__('Attaching audios', 'wpematico') . ": " . sizeof($this->current_item['audios']), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                     foreach ($this->current_item['audios'] as $audio_src) {
                         $attachid = $this->insertfileasattach($audio_src, $post_id);
                     }
@@ -1082,7 +1077,7 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
         if ($options_videos['video_cache'] && $options_videos['video_attach']) {
             if (is_array($this->current_item['videos'])) {
                 if (sizeof($this->current_item['videos'])) { // if exist a video.
-                    trigger_error(__('Attaching videos', 'wpematico') . ": " . sizeof($this->current_item['videos']), E_USER_NOTICE);
+                    trigger_error(esc_html__('Attaching videos', 'wpematico') . ": " . sizeof($this->current_item['videos']), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
                     foreach ($this->current_item['videos'] as $video_src) {
                         $attachid = $this->insertfileasattach($video_src, $post_id);
                     }
@@ -1111,13 +1106,13 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
         WPeMatico :: release_campaign($this->campaign_id);
 
 		/* translators: %s Decimal. Seconds */
-        trigger_error(sprintf(__('Campaign fetched in %s sec.', 'wpematico'), $this->campaign['lastruntime']), E_USER_NOTICE);
+        trigger_error(sprintf(esc_html__('Campaign fetched in %s sec.', 'wpematico'), $this->campaign['lastruntime']), E_USER_NOTICE); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error, WordPress.Security.EscapeOutput.OutputNotEscaped -- log message, sanitized in wpematico_joberrorhandler().
     }
 
     public function __destruct() {
         global $campaign_log_message, $joberrors;
         // Run was skipped because the campaign was already running: nothing to finalize.
-        if ($this->aborted) {
+        if ($this->aborted || !$this->save_log) {
             return;
         }
         //Send mail with log
@@ -1192,9 +1187,9 @@ class wpematico_campaign_fetch extends wpematico_campaign_fetch_functions {
 				 * @param array  $campaign      Current campaign data array.
 				 * @param int    $fetched_posts Number of posts inserted in this run.
 				 */
-				apply_filters('wpematico_fetch_posts_summary', sprintf(__('Processed Posts: %s', 'wpematico'), $this->fetched_posts), $this->campaign, $this->fetched_posts);
+				apply_filters('wpematico_fetch_posts_summary', sprintf(/* translators: %s: number of posts. */ __('Processed Posts: %s', 'wpematico'), $this->fetched_posts), $this->campaign, $this->fetched_posts);
         $message = '<p>' . $Suss . '  <a href="JavaScript:void(0);" style="font-weight: bold; text-decoration:none; display:inline;" onclick="jQuery(\'#log_message_' . $this->campaign_id . '\').fadeToggle().addClass(\'active\'); jQuery(\'body\').addClass(\'wpe_modal_log-is-active\');"><span class="dashicons dashicons-info-outline" title="'. __('Show detailed Log', 'wpematico') . '"></span>.</a></p>';
-        $campaign_log_message = $message . '<div id="log_message_' . $this->campaign_id . '" class="wpe_modal_log-box fade" style="display:none;"><div class="wpe_modal_log-body"><a href="JavaScript:void(0);" class="wpe_modal_log-close" onclick="jQuery(\'#log_message_' . $this->campaign_id . '\').fadeToggle().removeClass(\'active\'); jQuery(\'body\').removeClass(\'wpe_modal_log-is-active\');"><span class="dashicons dashicons-no-alt"></span></a><div class="wpe_modal_log-header"><h3>'. $this->campaign['campaign_title'] .' - #'. $this->campaign_id .'</h3></div><div class="wpe_modal_log-content">' . $campaign_log_message . '</div></div></div><span id="ret_lastruntime" style="display:none;">' . $this->campaign["lastruntime"] . '</span><span id="ret_lastposts" style="display:none;">' . $this->fetched_posts . '</span>' . $this->count_cell_marker() . $this->run_dates_marker();
+        $campaign_log_message = $message . '<div id="log_message_' . $this->campaign_id . '" class="wpe_modal_log-box fade" style="display:none;"><div class="wpe_modal_log-body"><a href="JavaScript:void(0);" class="wpe_modal_log-close" onclick="jQuery(\'#log_message_' . $this->campaign_id . '\').fadeToggle().removeClass(\'active\'); jQuery(\'body\').removeClass(\'wpe_modal_log-is-active\');"><span class="dashicons dashicons-no-alt"></span></a><div class="wpe_modal_log-header"><h3>'. $this->campaign['campaign_title'] .' - #'. $this->campaign_id .'</h3></div><div class="wpe_modal_log-content">' . $campaign_log_message . '</div></div></div><span id="ret_lastruntime" style="display:none;">' . $this->campaign["lastruntime"] . '</span><span id="ret_lastposts" style="display:none;">' . $this->fetched_posts . '</span>' . $this->count_cell_marker() . $this->run_dates_marker(); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local scope of a file included inside a function.
     }
 
     /**

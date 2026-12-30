@@ -272,6 +272,10 @@ function wpematico_helpsettings($dev = '') {
 				'title'	 => __('Hide the WP dashboard widget', 'wpematico'),
 				'tip'	 => __('Removes the WPeMatico widget from the WordPress dashboard.', 'wpematico'),
 			),
+			'campaign_roles'					 => array(
+				'title'	 => __('Who can manage campaigns', 'wpematico'),
+				'tip'	 => __('Each ticked role works with campaigns as it does with posts: who can edit the posts of others can edit their campaigns.', 'wpematico'),
+			),
 		),
 		'Sidebar Advanced'	 => array(
 			'disablecheckfeeds'				 => array(

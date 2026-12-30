@@ -83,7 +83,7 @@ class WPeMatico_Migration_Detect {
      */
     private static function has_feedzy_data() {
         global $wpdb;
-        return (bool) $wpdb->get_var(
+        return (bool) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
             "SELECT 1 FROM {$wpdb->posts}
              WHERE post_type = 'feedzy_imports' AND post_status NOT IN ('trash', 'auto-draft')
              LIMIT 1"
@@ -99,11 +99,10 @@ class WPeMatico_Migration_Detect {
     private static function has_wpra_data() {
         global $wpdb;
         $table = $wpdb->prefix . 'agg_sources';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no core API covers this query.
             return false;
         }
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted prefix + literal.
-        return (bool) $wpdb->get_var("SELECT 1 FROM {$table} LIMIT 1");
+        return (bool) $wpdb->get_var("SELECT 1 FROM {$table} LIMIT 1"); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- no core API covers this query.
     }
 
     /**
@@ -197,8 +196,8 @@ class WPeMatico_Migration_Detect {
             return;
         }
 
-        $screen_page = isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : '';
-        $section     = isset($_GET['section']) ? sanitize_text_field(wp_unslash($_GET['section'])) : '';
+        $screen_page = isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
+        $section     = isset($_GET['section']) ? sanitize_text_field(wp_unslash($_GET['section'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 
         $active  = self::module_active();
         $variant = $active ? 'on' : 'off';

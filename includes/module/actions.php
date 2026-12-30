@@ -505,7 +505,7 @@ class Actions {
 	 * where core explains what went wrong.
 	 */
 	public static function redirect_to_dashboard($location) {
-		if (empty($_REQUEST['wpem_module_return'])) {
+		if (empty($_REQUEST['wpem_module_return'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request value.
 			return $location;
 		}
 

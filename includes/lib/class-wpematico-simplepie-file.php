@@ -67,7 +67,7 @@ if (class_exists('WPeMatico_SimplePie_File_Base', false) && !class_exists('WPeMa
 				$this->body			 = '';
 
 				/* translators: %s Reason the feed was not fetched. */
-				trigger_error(sprintf(__('Feed not fetched: %s', 'wpematico'), esc_html($this->error)), E_USER_WARNING);  // Log
+				trigger_error(sprintf(esc_html__('Feed not fetched: %s', 'wpematico'), esc_html($this->error)), E_USER_WARNING);  // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error -- the campaign log is built on the PHP error handler. // Log
 
 				return;
 			}
