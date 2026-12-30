@@ -610,7 +610,7 @@ if (!class_exists('WPeMatico_Settings')) :
 												<div id="cronautopass" <?php if (!$cfg['set_cron_code']) echo 'style="display:none;"'; ?>>
 													<div class="wpematico_input-group pl-60 pt-10">
 														<input type="hidden" id="autocode" value="<?php echo esc_attr(substr(md5(time()), 0, 8)); ?>"/>
-														<a style="font-size: 2.2em;" title="<?php esc_html_e('Click to use this random code.', 'wpematico'); ?>" class="button" onclick="Javascript: jQuery('#cron_code').val(jQuery('#autocode').val());"><span class="dashicons dashicons-migrate"></span></a>
+														<a title="<?php esc_html_e('Click to use this random code.', 'wpematico'); ?>" class="button" onclick="Javascript: jQuery('#cron_code').val(jQuery('#autocode').val());"><span class="dashicons dashicons-migrate"></span></a>
 														<input name="cron_code" title="<?php esc_html_e('Any text you like.', 'wpematico'); ?>" id="cron_code" type="text" value="<?php echo esc_attr($cfg['cron_code']); ?>" class="standard-text" style="max-width: max-content;" /> 
 													</div>
 													<p class="description"><?php echo wp_kses_post(html_entity_decode($helptip['cron_code'], ENT_QUOTES | ENT_HTML401, 'UTF-8')); ?></p>

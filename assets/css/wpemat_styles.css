@@ -2066,7 +2066,7 @@ body.wpematico-wizard-open {
 .wpematico-schedule .wpematico-sched-presets { display: inline-flex; gap: 10px; margin-left: 6px; }
 .wpematico-schedule .wpematico-time-list { display: inline-flex; flex-wrap: wrap; gap: 8px; }
 .wpematico-schedule .wpematico-time { display: inline-flex; align-items: center; gap: 2px; }
-.wpematico-schedule #wpematico-cron-help { flex-basis: 100%; margin: 0; }
+.wpematico-schedule .wpematico-cron-help { flex-basis: 100%; margin: 0; }
 .wpematico-sched-preview { max-width: 700px; margin: 0 0 8px; padding: 10px 12px; border-left: 4px solid #2271b1; background: #f6f7f7; }
 .wpematico-sched-preview p { margin: 0; }
 .wpematico-sched-preview .wpematico-sched-summary { font-weight: 600; }
@@ -2074,3 +2074,70 @@ body.wpematico-wizard-open {
 .wpematico-sched-preview .wpematico-sched-next { margin: 2px 0 0 18px; list-style: disc; }
 .wpematico-sched-preview .wpematico-sched-next li { margin: 0; }
 .wpematico-sched-preview .wpematico-sched-error { color: #8a2424; font-weight: 600; }
+
+/* Buttons with an icon: WordPress gives the icon a line of 1.9, which drops it in buttons of any other height. */
+body.wp-core-ui .button .dashicons {
+	line-height: 1;
+	vertical-align: middle;
+}
+
+/* Bar of buttons under the feed list: it grows with its buttons. */
+#paging-box {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	height: auto;
+	min-height: 30px;
+}
+#paging-box .button-primary {
+	margin-right: 0;
+}
+#paging-box .rightText {
+	margin-left: auto;
+}
+
+/* Campaign editor on phones */
+@media (max-width: 782px) {
+	form#post input[type="checkbox"],
+	form#post input[type="radio"] {
+		margin: 3px 6px 3px 0;
+	}
+	#feeds-box .feed_header .name_column,
+	#feeds-box .feed_header .feed_column,
+	#feeds-box .feed_header .author_column {
+		display: none !important;
+	}
+	#feeds_list .sortitem {
+		flex-wrap: wrap;
+		gap: 6px;
+		padding: 10px;
+		border-bottom: 1px solid #dcdcde;
+	}
+	#feeds_list .sortitem .feed_name,
+	#feeds_list .sortitem .feed_name_read_only,
+	#feeds_list .sortitem .feed_column {
+		flex: 1 1 100%;
+		width: 100%;
+		margin: 0;
+	}
+	#feeds_list .sortitem select {
+		flex: 1 1 140px;
+		width: auto;
+		margin: 0;
+	}
+	#feeds_list .sortitem #feed_actions {
+		width: auto;
+		margin: 0;
+	}
+	#images-box .pDiv {
+		flex-wrap: wrap;
+	}
+	#images-box .pDiv .left {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px;
+		float: none !important;
+	}
+}

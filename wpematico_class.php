@@ -44,7 +44,7 @@ if (!class_exists('WPeMatico')) {
 			'WPeMatico Polylang'			=> '1.1.2',
 			'WPeMatico Publish 2 Email'		=> '1.6',
 			'WPeMatico RSS Feed Reader'		=> '2.0.0',
-			'WPeMatico Synchronizer'		=> '2.3',
+			'WPeMatico Synchronizer'		=> '2.3.2',
 		);
 
 		public static $name	   = '';

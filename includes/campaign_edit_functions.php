@@ -920,11 +920,9 @@ public static function options_box( $post ) {
 }
 	//*************************************************************************************
 public static function cron_box( $post ) { 
-	global $post, $campaign_data, $helptip, $wp_locale;
+	global $post, $campaign_data, $helptip;
 	$activated = $campaign_data['activated'];
 	$cron	   = $campaign_data['cron'] ? $campaign_data['cron'] : WPeMatico_Schedule::DEFAULT_PERIOD;
-	$sched	   = WPeMatico_Schedule::from_period($cron);
-	$times	   = $sched['times'] ? $sched['times'] : array('03:00');
 
 	// Schedules an add-on offers on top of the ones the fields below already cover.
 	$core_presets = array('every5', 'every15', 'every60', 'every3h', 'every6h', 'every12h', 'every1day');
@@ -935,107 +933,9 @@ public static function cron_box( $post ) {
 		<input class="checkbox" value="1" type="checkbox" <?php checked($activated,true); ?> name="activated" id="activated" /> <label for="activated"><?php esc_html_e('Activate scheduling', 'wpematico' ); ?></label><span class="dashicons dashicons-warning help_tip" title="<?php echo esc_attr($helptip['schedule']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"></span>
 	</p>
 	<input type="hidden" name="cron" value="<?php echo esc_attr($cron); ?>" />
-	<div class="wpematico-schedule" <?php echo $activated ? '' : 'hidden'; ?>>
-		<p class="wpematico-sched-row">
-			<label for="sched_mode" class="wpematico-sched-label"><?php esc_html_e('How often', 'wpematico'); ?></label>
-			<select name="sched_mode" id="sched_mode">
-				<option value="interval" <?php selected($sched['mode'], 'interval'); ?>><?php esc_html_e('At regular intervals', 'wpematico'); ?></option>
-				<option value="days" <?php selected($sched['mode'], 'days'); ?>><?php esc_html_e('On certain days of the week', 'wpematico'); ?></option>
-				<option value="month" <?php selected($sched['mode'], 'month'); ?>><?php esc_html_e('Once a month', 'wpematico'); ?></option>
-				<option value="custom" <?php selected($sched['mode'], 'custom'); ?>><?php esc_html_e('Advanced: cron expression', 'wpematico'); ?></option>
-			</select>
-			<span class="wpematico-sched-part" data-modes="interval">
-				<label for="sched_every" class="screen-reader-text"><?php esc_html_e('Interval', 'wpematico'); ?></label>
-				<select name="sched_every" id="sched_every">
-					<?php foreach (array_keys(WPeMatico_Schedule::intervals()) as $key) : ?>
-						<option value="<?php echo esc_attr($key); ?>" <?php selected($sched['every'], $key); ?>><?php echo esc_html(WPeMatico_Schedule::interval_label($key)); ?></option>
-					<?php endforeach; ?>
-				</select>
-			</span>
-			<span class="wpematico-sched-part" data-modes="month">
-				<label for="sched_mday"><?php esc_html_e('on day', 'wpematico'); ?></label>
-				<select name="sched_mday" id="sched_mday">
-					<?php for ($d = 1; $d <= 28; $d++) : ?>
-						<option value="<?php echo (int) $d; ?>" <?php selected((int) $sched['mday'], $d); ?>><?php echo (int) $d; ?></option>
-					<?php endfor; ?>
-				</select>
-				<?php esc_html_e('of every month', 'wpematico'); ?>
-			</span>
-		</p>
-		<fieldset class="wpematico-sched-row wpematico-sched-part" data-modes="days">
-			<legend class="wpematico-sched-label"><?php esc_html_e('Days', 'wpematico'); ?></legend>
-			<?php foreach (WPeMatico_Schedule::week_order() as $d) : ?>
-				<label class="wpematico-sched-day"><input type="checkbox" name="sched_days[]" value="<?php echo (int) $d; ?>" <?php checked(in_array($d, $sched['days'], true)); ?> /> <span title="<?php echo esc_attr($wp_locale->get_weekday($d)); ?>"><?php echo esc_html($wp_locale->get_weekday_abbrev($wp_locale->get_weekday($d))); ?></span></label>
-			<?php endforeach; ?>
-			<span class="wpematico-sched-presets">
-				<button type="button" class="button-link" data-days="0,1,2,3,4,5,6"><?php esc_html_e('Every day', 'wpematico'); ?></button>
-				<button type="button" class="button-link" data-days="1,2,3,4,5"><?php esc_html_e('Weekdays', 'wpematico'); ?></button>
-				<button type="button" class="button-link" data-days="0,6"><?php esc_html_e('Weekends', 'wpematico'); ?></button>
-			</span>
-		</fieldset>
-		<div class="wpematico-sched-row wpematico-sched-part" data-modes="days month" role="group" aria-labelledby="wpematico-times-label">
-			<span id="wpematico-times-label" class="wpematico-sched-label"><?php echo esc_html_x('At', 'time of the day', 'wpematico'); ?></span>
-			<span class="wpematico-time-list">
-				<?php foreach ($times as $i => $time) : ?>
-					<span class="wpematico-time">
-						<input type="time" name="sched_times[]" value="<?php echo esc_attr($time); ?>" aria-label="<?php echo esc_attr(sprintf(/* translators: %s: number of the time. */ __('Time %s', 'wpematico'), $i + 1)); ?>" />
-						<button type="button" class="button-link wpematico-time-remove" aria-label="<?php esc_attr_e('Remove this time', 'wpematico'); ?>" <?php echo count($times) > 1 ? '' : 'hidden'; ?>>&times;</button>
-					</span>
-				<?php endforeach; ?>
-			</span>
-			<button type="button" class="button-link wpematico-time-add" <?php echo count($times) >= WPeMatico_Schedule::MAX_TIMES ? 'hidden' : ''; ?>><?php esc_html_e('+ Add a time', 'wpematico'); ?></button>
-		</div>
-		<div class="wpematico-sched-row wpematico-sched-part" data-modes="custom">
-			<label for="cron_expr" class="wpematico-sched-label"><?php esc_html_e('Cron expression', 'wpematico'); ?></label>
-			<input type="text" name="cron_expr" id="cron_expr" value="<?php echo esc_attr($cron); ?>" class="code regular-text" spellcheck="false" autocomplete="off" aria-describedby="wpematico-cron-help wpematico-sched-preview" />
-			<?php if ($presets) : ?>
-				<label for="cronperiod" class="screen-reader-text"><?php esc_html_e('Preset schedules', 'wpematico'); ?></label>
-				<select id="cronperiod">
-					<option value=""><?php esc_html_e('Preset schedules', 'wpematico'); ?></option>
-					<?php foreach ($presets as $preset) : ?>
-						<option value="<?php echo esc_attr(implode(' ', array($preset['min'], $preset['hours'], $preset['days'], $preset['months'], $preset['weeks']))); ?>"><?php echo esc_html($preset['text']); ?></option>
-					<?php endforeach; ?>
-				</select>
-			<?php endif; ?>
-			<p id="wpematico-cron-help" class="description">
-				<?php
-				echo wp_kses(
-					/* translators: 1, 2: examples of cron expressions. */
-					sprintf(__('Five parts separated by spaces: minute, hour, day of the month, month and day of the week. For example, %1$s runs every Monday at 02:30 and %2$s runs on the 1st and 15th of every month at 06:00.', 'wpematico'), '<code>30 2 * * 1</code>', '<code>0 6 1,15 * *</code>'),
-					array('code' => array())
-				);
-				?>
-			</p>
-		</div>
-		<div class="wpematico-sched-preview" id="wpematico-sched-preview" aria-live="polite">
-			<?php
-			$preview = WPeMatico_Schedule::preview(WPeMatico_Schedule::validate($cron));
-			if ($preview['valid']) : ?>
-				<p class="wpematico-sched-summary"><?php echo esc_html($preview['summary']); ?></p>
-				<p class="wpematico-sched-next-title"><?php esc_html_e('Next runs:', 'wpematico'); ?></p>
-				<ul class="wpematico-sched-next">
-					<?php foreach ($preview['next'] as $when) : ?>
-						<li><?php echo esc_html($when); ?></li>
-					<?php endforeach; ?>
-				</ul>
-			<?php else : ?>
-				<p class="wpematico-sched-error"><?php echo esc_html($preview['message']); ?></p>
-			<?php endif; ?>
-		</div>
-		<p class="description">
-			<?php
-			echo wp_kses(
-				sprintf(
-					/* translators: 1: time zone name; 2: link to Settings > General. */
-					__('Times use the site time zone (%1$s). %2$s', 'wpematico'),
-					esc_html(wp_timezone_string()),
-					'<a href="' . esc_url(admin_url('options-general.php#timezone_string')) . '">' . esc_html__('Change it', 'wpematico') . '</a>'
-				),
-				array('a' => array('href' => array()))
-			);
-			?>
-		</p>
-	</div>
+	<?php
+	WPeMatico_Schedule::render_fields($cron, array('toggle' => '#activated', 'hidden' => !$activated, 'presets' => $presets));
+	?>
 </div>
 <?php
 }

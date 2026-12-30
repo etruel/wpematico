@@ -238,6 +238,8 @@ We welcome tutorials, videos, PDFs, and feature suggestions. Send contributions 
 * **Improved:** A redesigned Campaign Wizard: every box of your campaign as a step in its own color, with a list to jump to any of them, on phones too.
 * **Improved:** Large images, audio and video files are imported with a light, steady use of memory.
 * **Improved:** Every box of the campaign editor has its own color.
+* **Improved:** The campaign editor fits phones better: feed rows, their buttons, checkboxes and image filters arrange themselves to the screen.
+* **Improved:** Buttons with icons have their icons centered across the plugin screens.
 * **Improved:** The dashboard Summary widget focuses on your published campaigns.
 * **Improved:** The code is reviewed against the latest WordPress Plugin Check rules, with every value shown on screen and every request value cleaned where it is used.
 * **Improved:** Schedule times follow your site time zone, as set in Settings > General.
